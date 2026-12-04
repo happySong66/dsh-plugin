@@ -1,0 +1,154 @@
+import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { realpath } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { buildHistory, exportMessages } from './history.js';
+import { registerSwitchRoutes } from './switch-routes.js';
+
+export const inject = ['agents', 'sessionPersistence', 'workspaceRegistry', 'webServer', 'connection'];
+
+function callBridge(executable, args, input, signal) {
+  return new Promise((resolve, reject) => {
+    const child = execFile(executable, args, { signal, windowsHide: true, timeout: 10_000, maxBuffer: 32 * 1024 * 1024 },
+      (error, stdout) => {
+        if (error) return reject(error);
+        try {
+          resolve(stdout ? JSON.parse(stdout) : undefined);
+        } catch (error) {
+          reject(error);
+        }
+      });
+    if (child.stdin) {
+      child.stdin.on('error', reject);
+      child.stdin.end(input);
+    }
+  });
+}
+
+async function projectPath(cwd) {
+  if (!cwd) throw new Error('DSH 会话缺少项目路径');
+  const path = await realpath(cwd);
+  return process.platform === 'win32' ? path.toLowerCase() : path;
+}
+
+// 只在会话关闭后用 DSH 自己的写句柄持久化，避免活 Agent 的回合计数落后。
+export async function receive(ctx, target, call) {
+  if (ctx.agents.get(target.sessionId)) return;
+  const snapshot = await prepareTarget(ctx, target);
+  if (!snapshot || await projectPath(snapshot.header.cwd) !== target.project) {
+    throw new Error('DSH 会话与项目配对不符');
+  }
+  const endpoint = ['--project', target.project, '--client', 'dsh', '--session', target.sessionId];
+  const deliveries = await call(['pending', ...endpoint]);
+  if (!deliveries.length) return;
+  if (ctx.agents.get(target.sessionId)) return;
+  const writer = await ctx.sessionPersistence.open(target.sessionId, 'write');
+  try {
+    const { events } = await writer.read();
+    const batch = buildHistory(events, deliveries);
+    if (batch.length) await writer.append(batch);
+    await writer.flush();
+  } finally {
+    await writer.close();
+  }
+  await call(['ack', ...endpoint], JSON.stringify(deliveries.map(({ id }) => id)));
+}
+
+async function prepareTarget(ctx, target) {
+  const stored = await ctx.sessionPersistence.stat(target.sessionId);
+  if (stored || !/^session-bridge-[a-f0-9]{32}$/.test(target.sessionId)) return stored;
+
+  const cwd = await realpath(target.project);
+  const header = { version: 4, id: target.sessionId, cwd, createdAt: Date.now(), isSeeded: false };
+  const workspace = await ctx.workspaceRegistry.create(cwd);
+  const handle = await ctx.sessionPersistence.create(header);
+  try {
+    await handle.flush();
+  } finally {
+    await handle.close();
+  }
+  await workspace.attachSession(target.sessionId);
+  return { header };
+}
+
+// 反向只导出 DSH 原有消息，桥接导入的消息 ID 不会被回传。
+export async function send(ctx, target, call) {
+  const snapshot = await ctx.sessionPersistence.stat(target.sessionId);
+  if (!snapshot || await projectPath(snapshot.header.cwd) !== target.project) {
+    throw new Error('DSH 导出会话与项目配对不符');
+  }
+  await stageDSH(ctx, target, call);
+  await call(['finish-dsh-export', '--project', target.project, '--id', String(target.id)]);
+}
+
+async function stageDSH(ctx, target, call) {
+  const live = ctx.agents.get(target.sessionId);
+  if (live && live.status !== 'idle') throw new Error('请等这轮 DSH 回复完成后再切换');
+  if (live) await ctx.sessionPersistence.flush();
+  const reader = await ctx.sessionPersistence.open(target.sessionId, 'read');
+  let events;
+  try {
+    ({ events } = await reader.read());
+  } finally {
+    await reader.close();
+  }
+  const endpoint = ['--project', target.project, '--client', 'dsh', '--session', target.sessionId];
+  await call(['stage', ...endpoint], JSON.stringify(exportMessages(events)));
+}
+
+export function apply(ctx, config = {}) {
+  const macLauncher = join(homedir(), '.local', 'bin', 'codex-dsh-bridge');
+  const defaultCommand = process.platform === 'darwin' && existsSync(macLauncher) ? macLauncher : 'codex-dsh-bridge';
+  const executable = config.bridgeCommand || process.env.CODEX_DSH_BRIDGE_COMMAND || defaultCommand;
+  const logger = ctx.logger('codex-dsh-bridge');
+  ctx.effect(() => {
+    const abort = new AbortController();
+    const call = (args, input) => callBridge(executable, args, input, abort.signal);
+    let timer;
+    let lastError = '';
+    const tick = async () => {
+      try {
+        const targets = await call(['inbox', '--client', 'dsh']);
+        let failure = '';
+        for (const target of targets) {
+          if (abort.signal.aborted) return;
+          try {
+            await receive(ctx, target, call);
+          } catch (error) {
+            failure = error.message;
+          }
+        }
+        const requests = await call(['dsh-exports']);
+        for (const target of requests) {
+          if (abort.signal.aborted) return;
+          try {
+            await send(ctx, target, call);
+          } catch (error) {
+            failure = error.message;
+          }
+        }
+        if (failure && failure !== lastError) logger.warn('Codex 交接仍在等待接收：%s', failure);
+        lastError = failure;
+      } catch (error) {
+        if (!abort.signal.aborted && error.message !== lastError) logger.warn('无法读取 Codex 交接账本：%s', error.message);
+        lastError = error.message;
+      } finally {
+        if (!abort.signal.aborted) timer = setTimeout(tick, 2500);
+      }
+    };
+    timer = setTimeout(tick, 0);
+    const removeRoutes = registerSwitchRoutes(ctx, call, async (sessionId) => {
+      const snapshot = await ctx.sessionPersistence.stat(sessionId);
+      const project = await projectPath(snapshot?.header.cwd);
+      await call(['match-codex', '--project', project, '--session', sessionId]);
+      await stageDSH(ctx, { project, sessionId }, call);
+      await call(['open-codex', '--project', project, '--session', sessionId]);
+    });
+    return () => {
+      removeRoutes();
+      abort.abort();
+      clearTimeout(timer);
+    };
+  });
+}

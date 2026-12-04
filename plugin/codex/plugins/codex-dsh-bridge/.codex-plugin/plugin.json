@@ -1,0 +1,12 @@
+{
+  "name": "codex-dsh-bridge",
+  "version": "0.2.0",
+  "description": "Send this project's Codex chat history to its paired DSH session.",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Codex × DSH Bridge",
+    "shortDescription": "Send this chat to DeepSeek Harness",
+    "category": "Developer Tools"
+  }
+}

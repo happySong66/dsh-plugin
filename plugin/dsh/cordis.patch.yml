@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-bridge-host
+      name: '@local/dsh-bridge-host'
