@@ -48,23 +48,41 @@ type server struct {
 	id    int
 }
 
+// ChatHistory 保存 Codex 聊天的显示名称和有序文字消息。
+type ChatHistory struct {
+	Title    string
+	Messages []ledger.Message
+}
+
 // ReadHistory 通过 Codex app-server 读出指定项目下会话的有序文字消息。
-func ReadHistory(ctx context.Context, source ledger.Conversation) (messages []ledger.Message, err error) {
+func ReadHistory(ctx context.Context, source ledger.Conversation) ([]ledger.Message, error) {
+	history, err := ReadChatHistory(ctx, source)
+	return history.Messages, err
+}
+
+// ReadChatHistory 在同一 app-server 连接上读取并核对聊天元数据和文字消息。
+func ReadChatHistory(ctx context.Context, source ledger.Conversation) (history ChatHistory, err error) {
 	client, closeServer, err := openServer(ctx, source.Project)
 	if err != nil {
-		return nil, err
+		return history, err
 	}
 	defer func() {
 		err = errors.Join(err, closeServer())
 	}()
-	if err := client.checkSource(source); err != nil {
-		return nil, err
+	history.Title, err = client.sourceTitle(source)
+	if err != nil {
+		return history, err
 	}
-	return client.readMessages(source.SessionID)
+	history.Messages, err = client.readMessages(source.SessionID)
+	return history, err
 }
 
 func openServer(ctx context.Context, project string) (*server, func() error, error) {
-	cmd := exec.CommandContext(ctx, "codex", "app-server", "--listen", "stdio://")
+	executable, err := findCodex(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	cmd := exec.CommandContext(ctx, executable, "app-server", "--listen", "stdio://")
 	cmd.Dir = project
 	cmd.WaitDelay = 2 * time.Second
 	stdin, err := cmd.StdinPipe()
@@ -124,28 +142,33 @@ func (s *server) initialize() error {
 	return nil
 }
 
-func (s *server) checkSource(source ledger.Conversation) error {
+func (s *server) sourceTitle(source ledger.Conversation) (string, error) {
 	result, err := s.call("thread/read", params{ThreadID: source.SessionID})
 	if err != nil {
-		return err
+		return "", err
 	}
 	var metadata struct {
 		Thread struct {
-			ID  string `json:"id"`
-			CWD string `json:"cwd"`
+			ID      string `json:"id"`
+			CWD     string `json:"cwd"`
+			Name    string `json:"name"`
+			Preview string `json:"preview"`
 		} `json:"thread"`
 	}
 	if err := json.Unmarshal(result, &metadata); err != nil {
-		return fmt.Errorf("读取 Codex 会话元数据: %w", err)
+		return "", fmt.Errorf("读取 Codex 会话元数据: %w", err)
 	}
 	project, err := ledger.ProjectPath(metadata.Thread.CWD)
 	if err != nil {
-		return fmt.Errorf("核对 Codex 会话目录: %w", err)
+		return "", fmt.Errorf("核对 Codex 会话目录: %w", err)
 	}
 	if project != source.Project || metadata.Thread.ID != source.SessionID {
-		return errors.New("Codex 会话与项目配对不符")
+		return "", errors.New("Codex 会话与项目配对不符")
 	}
-	return nil
+	if name := strings.TrimSpace(metadata.Thread.Name); name != "" {
+		return name, nil
+	}
+	return strings.TrimSpace(metadata.Thread.Preview), nil
 }
 
 type historyItem struct {

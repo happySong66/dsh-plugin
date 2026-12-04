@@ -31,12 +31,21 @@ func executeSwitch(ctx context.Context, store *ledger.Store, cmd command) error 
 		return json.NewEncoder(os.Stdout).Encode(target)
 	case "finish-navigation":
 		return store.FinishNavigation(ctx, cmd.token)
+	case "ack-dsh-title":
+		return store.AcknowledgeDSHTitle(ctx, cmd.token)
 	default:
 		return fmt.Errorf("未知命令 %q", cmd.action)
 	}
 }
 
 func switchDSH(ctx context.Context, store *ledger.Store, source ledger.Conversation) error {
+	if source.SessionID == "" {
+		thread, err := projectCodexThread(ctx, store, source.Project)
+		if err != nil {
+			return err
+		}
+		source.SessionID = thread
+	}
 	count, err := navigateDSH(ctx, store, source)
 	if err != nil {
 		return err
@@ -46,15 +55,26 @@ func switchDSH(ctx context.Context, store *ledger.Store, source ledger.Conversat
 	}{Queued: count})
 }
 
+func projectCodexThread(ctx context.Context, store *ledger.Store, project string) (string, error) {
+	pair, err := store.Lookup(ctx, project)
+	if errors.Is(err, ledger.ErrNoPair) {
+		return codex.LatestProjectChat(ctx, project)
+	}
+	if err != nil {
+		return "", err
+	}
+	return pair.Codex, nil
+}
+
 func navigateDSH(ctx context.Context, store *ledger.Store, source ledger.Conversation) (int64, error) {
 	if source.SessionID == "" {
 		return 0, errors.New("无法从当前 Codex 聊天识别会话")
 	}
-	messages, err := codex.ReadHistory(ctx, source)
+	history, err := codex.ReadChatHistory(ctx, source)
 	if err != nil {
 		return 0, err
 	}
-	if len(messages) == 0 {
+	if len(history.Messages) == 0 {
 		return 0, errors.New("当前 Codex 聊天还没有可交接的文字")
 	}
 	pair, err := store.EnsureCodexPair(ctx, source)
@@ -64,11 +84,11 @@ func navigateDSH(ctx context.Context, store *ledger.Store, source ledger.Convers
 	if pair.Codex != source.SessionID {
 		return 0, errors.New("当前项目已经绑定另一个 Codex 聊天，请从已绑定的聊天切换")
 	}
-	count, err := store.Stage(ctx, source, messages)
+	count, err := store.Stage(ctx, source, history.Messages)
 	if err != nil {
 		return 0, err
 	}
-	if err := store.NavigateDSH(ctx, pair); err != nil {
+	if err := store.NavigateDSHWithTitle(ctx, pair, history.Title); err != nil {
 		return 0, err
 	}
 	if err := openDesktop(ctx, "dsh://open"); err != nil {

@@ -24,15 +24,19 @@ window.__ModuleLoader__.load({
           if (!response.ok) return;
           const target = await response.json();
           if (!target || abort.signal.aborted) return;
-          if (target.pending) {
-            if (activeSession(ctx) === target.sessionId) ctx.uiWorkspace.clearMain();
-            return;
-          }
+          const receiving = target.pending || target.title;
+          // DSH 的页面引用和 Host Agent 独立，清掉页面不能释放写入权。
+          if (receiving && !target.live) return;
           if (handled !== target.token) {
-            ctx.uiWorkspace.openSession(target.sessionId);
+            // 直接写入的会话不会触发活会话创建事件，打开前刷新侧栏目录。
+            await ctx.sessions.refresh();
+            if (abort.signal.aborted) return;
+            if (!ctx.sessions.list.getSnapshot().byId[target.sessionId]) return;
+            if (activeSession(ctx) !== target.sessionId) ctx.uiWorkspace.openSession(target.sessionId);
+            if (activeSession(ctx) !== target.sessionId) return;
             handled = target.token;
           }
-          await post({ action: 'finishNavigation', token: target.token });
+          if (!receiving) await post({ action: 'finishNavigation', token: target.token });
         } catch (error) {
           if (!abort.signal.aborted) console.warn('Codex × DSH Bridge:', error);
         } finally {
@@ -50,6 +54,7 @@ window.__ModuleLoader__.load({
       inject: ['slots', 'sessions', 'uiWorkspace'],
       apply(ctx) {
         const Switch = () => {
+          const { Button } = require('@deepseek-ai/dsh-client-ui-primitives');
           const [busy, setBusy] = React.useState(false);
           const [error, setError] = React.useState('');
           const switchApp = async () => {
@@ -59,23 +64,26 @@ window.__ModuleLoader__.load({
             setError('');
             try {
               await post({ action: 'openCodex', sessionId });
-              if (activeSession(ctx) === sessionId) ctx.uiWorkspace.clearMain();
             } catch (cause) {
               setError(cause.message);
             } finally {
               setBusy(false);
             }
           };
-          return React.createElement('div', { style: { padding: '3px 0' } },
-            React.createElement('button', {
-              type: 'button', disabled: busy, onClick: switchApp,
-              style: { font: 'inherit', color: 'inherit', cursor: 'pointer' },
+          return React.createElement(React.Fragment, null,
+            React.createElement(Button, {
+              type: 'button', size: 'sm', variant: 'ghost', disabled: busy, onClick: switchApp,
+              'aria-busy': busy, title: '切回配对的 Codex 会话',
+              style: { flexShrink: 0, whiteSpace: 'nowrap' },
             }, busy ? '正在切换…' : '切回 Codex'),
-            error && React.createElement('div', { role: 'alert' }, error));
+            error && React.createElement('span', {
+              role: 'alert', title: error,
+              style: { maxWidth: '12em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+            }, error));
         };
         ctx.effect(() => trackNavigation(ctx));
-        ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
-          name: 'conversation.composer.dock', id: 'codex-dsh-bridge-switch', order: 5,
+        ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
+          name: 'conversation.input.right', id: 'codex-dsh-bridge-switch', order: 5,
         }, Switch));
       },
     };

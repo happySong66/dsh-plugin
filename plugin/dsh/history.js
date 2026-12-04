@@ -1,5 +1,25 @@
 export const importedMessageId = (delivery) => `codex-dsh-bridge-${delivery.id}`;
 
+// 标题写入 DSH 自己的会话事件，已有标题时保留原值。
+export function appendImportedTitle(events, appended, sourceTitle) {
+  if (!sourceTitle || events.some((event) => event.type === 'session/title')) return;
+  const normalized = sourceTitle.replace(/[\p{Cf}\p{Cc}]/gu, ' ').replace(/\s+/gu, ' ').trim();
+  let title = '';
+  let size = 0;
+  for (const character of normalized) {
+    size += Buffer.byteLength(character);
+    if (size > 120) break;
+    title += character;
+  }
+  if (!title) return;
+  appended.push({
+    seq: events.length + appended.length,
+    time: Math.max(Date.now(), (appended.at(-1) ?? events.at(-1))?.time ?? 0),
+    type: 'session/title',
+    data: { title: title.trimEnd(), messageSeqs: [], source: { kind: 'user' } },
+  });
+}
+
 export function exportMessages(events) {
   const messages = [];
   for (const event of events) {

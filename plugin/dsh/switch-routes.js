@@ -26,7 +26,9 @@ export function registerSwitchRoutes(ctx, call, switchToCodex) {
       }
       try {
         if (request.method === 'GET') {
-          sendJSON(response, 200, await call(['dsh-target']));
+          const target = await call(['dsh-target']);
+          const live = target && Boolean(ctx.agents.get(target.sessionId));
+          sendJSON(response, 200, target ? { ...target, live } : null);
           return;
         }
         if (request.method !== 'POST' || request.headers['content-type'] !== 'application/json') {

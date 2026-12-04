@@ -54,7 +54,7 @@ func runHook(ctx context.Context) (err error) {
 		err = errors.Join(err, store.Close())
 	}()
 	current := ledger.Conversation{Client: "codex", Project: project, SessionID: input.SessionID}
-	if strings.EqualFold(strings.TrimSpace(input.Prompt), "切到 DSH") {
+	if isDSHSwitchPrompt(input.Prompt) {
 		reason := "已打开 DSH，正在接收当前聊天。"
 		if _, err := navigateDSH(ctx, store, current); err != nil {
 			reason = err.Error()
@@ -62,6 +62,15 @@ func runHook(ctx context.Context) (err error) {
 		return encoder.Encode(hookOutput{Decision: "block", Reason: reason})
 	}
 	return returnDSHContext(ctx, store, current, encoder)
+}
+
+func isDSHSwitchPrompt(prompt string) bool {
+	switch strings.ToLower(strings.Join(strings.Fields(prompt), "")) {
+	case "切到dsh", "切换到dsh":
+		return true
+	default:
+		return false
+	}
 }
 
 func returnDSHContext(ctx context.Context, store *ledger.Store, current ledger.Conversation, encoder *json.Encoder) error {

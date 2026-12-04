@@ -7,14 +7,20 @@ let plugin;
 let timer;
 let button;
 let selected = 'session-current';
-let navigation = { token: 'token-a', sessionId: 'session-current', pending: true };
+let navigation = { token: 'token-a', sessionId: 'session-new', pending: false, title: '待写入的标题', live: false };
+let refreshCanSeeNew = false;
+const catalog = new Set(['session-current', 'session-previous', 'session-manually-opened']);
 const actions = [];
+const nativeButton = Symbol('DSH Button');
 const react = {
+  Fragment: Symbol('React.Fragment'),
   createElement: (type, props, ...children) => ({ type, props, children }),
   useState: (value) => [value, () => {}],
 };
 runInNewContext(source, {
-  window: { __ModuleLoader__: { load: ({ factory }) => { plugin = factory(() => react); } } },
+  window: { __ModuleLoader__: { load: ({ factory }) => {
+    plugin = factory((name) => name === 'react' ? react : { Button: nativeButton });
+  } } },
   AbortController,
   console,
   setTimeout: (callback) => { timer = callback; },
@@ -30,28 +36,56 @@ let dispose;
 plugin.apply({
   slots: {
     inject: (_name, register) => register(),
-    register: (_definition, component) => { button = component; },
+    register: (definition, component) => {
+      assert.equal(definition.name, 'conversation.input.right');
+      button = component;
+    },
   },
   effect: (start) => { dispose = start(); },
-  sessions: { list: { getSnapshot: () => ({
-    byId: selected ? { [selected]: { id: selected, retainedBy: { mainView: 1 } } } : {},
-  }) } },
+  sessions: {
+    refresh: async () => { if (refreshCanSeeNew) catalog.add('session-new'); },
+    list: { getSnapshot: () => ({
+      byId: Object.fromEntries([...catalog].map((id) =>
+        [id, { id, retainedBy: { mainView: Number(id === selected) } }])),
+    }) },
+  },
   uiWorkspace: {
-    clearMain: () => { selected = undefined; },
-    openSession: (id) => { selected = id; },
+    openSession: (id) => {
+      assert(catalog.has(id));
+      selected = id;
+    },
   },
 });
 
 await timer();
-assert.equal(selected, undefined);
+assert.equal(selected, 'session-current');
 assert.deepEqual(actions, []);
-navigation = { ...navigation, pending: false };
+navigation = { ...navigation, title: '' };
 await timer();
 assert.equal(selected, 'session-current');
+assert.deepEqual(actions, []);
+refreshCanSeeNew = true;
+await timer();
+assert.equal(selected, 'session-new');
 assert.deepEqual(actions, [{ action: 'finishNavigation', token: 'token-a' }]);
 
-await button().children[0].props.onClick();
-assert.deepEqual(actions.at(-1), { action: 'openCodex', sessionId: 'session-current' });
-assert.equal(selected, undefined);
+navigation = { token: 'token-b', sessionId: 'session-previous', pending: true, live: true };
+await timer();
+assert.equal(selected, 'session-previous');
+assert.equal(actions.length, 1);
+selected = 'session-manually-opened';
+await timer();
+assert.equal(selected, 'session-manually-opened');
+navigation = { ...navigation, pending: false };
+await timer();
+assert.equal(selected, 'session-manually-opened');
+assert.deepEqual(actions.at(-1), { action: 'finishNavigation', token: 'token-b' });
+
+const control = button().children[0];
+assert.equal(control.type, nativeButton);
+assert.equal(control.props.variant, 'ghost');
+await control.props.onClick();
+assert.deepEqual(actions.at(-1), { action: 'openCodex', sessionId: 'session-manually-opened' });
+assert.equal(selected, 'session-manually-opened');
 dispose();
-console.log('切换界面按状态释放并打开 DSH 会话，回程按钮自动取得当前会话');
+console.log('刷新目录后打开新会话、定位活会话及保留手动选择均通过');

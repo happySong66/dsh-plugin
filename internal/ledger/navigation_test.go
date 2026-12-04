@@ -47,4 +47,25 @@ func TestNavigateDSH_AutomaticPairAndReadiness(t *testing.T) {
 	if err != nil || ready == nil || ready.Pending || ready.Token == first.Token {
 		t.Fatalf("旧请求回执影响了新切换: %+v, %v", ready, err)
 	}
+	if err := store.NavigateDSHWithTitle(ctx, pair, "Codex 会话名称"); err != nil {
+		t.Fatal(err)
+	}
+	named, err := store.LatestNavigation(ctx)
+	if err != nil || named == nil || named.Pending || named.Title != "Codex 会话名称" || named.Project != project {
+		t.Fatalf("预期单独收到标题和项目目录: %+v, %v", named, err)
+	}
+	if err := store.AcknowledgeDSHTitle(ctx, ready.Token); err != nil {
+		t.Fatal(err)
+	}
+	unread, err := store.LatestNavigation(ctx)
+	if err != nil || unread == nil || unread.Title != named.Title {
+		t.Fatalf("旧回执清除了新标题: %+v, %v", unread, err)
+	}
+	if err := store.AcknowledgeDSHTitle(ctx, named.Token); err != nil {
+		t.Fatal(err)
+	}
+	acknowledged, err := store.LatestNavigation(ctx)
+	if err != nil || acknowledged == nil || acknowledged.Title != "" {
+		t.Fatalf("当前标题没有确认: %+v, %v", acknowledged, err)
+	}
 }

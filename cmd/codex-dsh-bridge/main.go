@@ -50,7 +50,7 @@ func parseCommand(args []string) (command, error) {
 		flags.StringVar(&cmd.codex, "codex", "", "Codex 会话 ID")
 		flags.StringVar(&cmd.dsh, "dsh", "", "DSH 会话 ID")
 	case "status", "send-dsh", "dsh-exports", "dsh-target":
-	case "finish-navigation":
+	case "finish-navigation", "ack-dsh-title":
 		flags.StringVar(&cmd.token, "token", "", "导航请求标记")
 	case "finish-dsh-export":
 		flags.Int64Var(&cmd.deliveryID, "id", 0, "导出请求 ID")

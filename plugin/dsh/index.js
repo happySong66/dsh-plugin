@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { buildHistory, exportMessages } from './history.js';
+import { appendImportedTitle, buildHistory, exportMessages } from './history.js';
 import { registerSwitchRoutes } from './switch-routes.js';
 
 export const inject = ['agents', 'sessionPersistence', 'workspaceRegistry', 'webServer', 'connection'];
@@ -41,18 +41,37 @@ export async function receive(ctx, target, call) {
   }
   const endpoint = ['--project', target.project, '--client', 'dsh', '--session', target.sessionId];
   const deliveries = await call(['pending', ...endpoint]);
-  if (!deliveries.length) return;
+  if (!deliveries.length && !target.title) return;
   if (ctx.agents.get(target.sessionId)) return;
   const writer = await ctx.sessionPersistence.open(target.sessionId, 'write');
   try {
     const { events } = await writer.read();
     const batch = buildHistory(events, deliveries);
+    appendImportedTitle(events, batch, target.title);
     if (batch.length) await writer.append(batch);
     await writer.flush();
+    if (batch.length) refreshImportedProjection(ctx, snapshot.header, [...events, ...batch]);
   } finally {
     await writer.close();
   }
-  await call(['ack', ...endpoint], JSON.stringify(deliveries.map(({ id }) => id)));
+  if (deliveries.length) await call(['ack', ...endpoint], JSON.stringify(deliveries.map(({ id }) => id)));
+  if (target.title) await call(['ack-dsh-title', '--token', target.token]);
+}
+
+function refreshImportedProjection(ctx, header, events) {
+  if (header.isSeeded) return;
+  try {
+    ctx.get?.('sessionProjectionCache')?.coldSnapshot(header, 0, events);
+  } catch (error) {
+    ctx.logger('codex-dsh-bridge').warn('无法预热交接会话的侧栏信息：%s', error.message);
+  }
+}
+
+function mergeTitleTarget(targets, navigation) {
+  if (!navigation?.title) return targets;
+  const otherTargets = targets.filter((target) =>
+    target.sessionId !== navigation.sessionId || target.project !== navigation.project);
+  return [...otherTargets, navigation];
 }
 
 async function prepareTarget(ctx, target) {
@@ -109,7 +128,7 @@ export function apply(ctx, config = {}) {
     let lastError = '';
     const tick = async () => {
       try {
-        const targets = await call(['inbox', '--client', 'dsh']);
+        const targets = mergeTitleTarget(await call(['inbox', '--client', 'dsh']), await call(['dsh-target']));
         let failure = '';
         for (const target of targets) {
           if (abort.signal.aborted) return;

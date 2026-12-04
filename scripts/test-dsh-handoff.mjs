@@ -12,10 +12,11 @@ import { buildHistory } from '../plugin/dsh/history.js';
 const [modules, binary] = process.argv.slice(2);
 if (!modules || !binary) throw new Error('用法: node scripts/test-dsh-handoff.mjs <DSH 的 @deepseek-ai 包目录> <桥接可执行文件>');
 const load = (name) => import(pathToFileURL(resolve(modules, name, 'lib/index.js')));
-const [{ Context }, { Session }, persistence] = await Promise.all([
+const [{ Context }, { Session }, persistence, { foldSessionTitle }] = await Promise.all([
   load('cordis'),
   load('dsh-session'),
   load('dsh-session-persistence-jsonl'),
+  load('dsh-session-title'),
 ]);
 const root = await mkdtemp(join(tmpdir(), 'codex-dsh-test-'));
 const ctx = new Context();
@@ -115,7 +116,19 @@ try {
   await receive(automaticHost, checkInbox()[0], bridge);
   assert.equal(attached, automatic);
   assert.deepEqual(checkInbox(), []);
-  console.log('DSH 会话自动创建、原生消息、回执去重、Codex 回程 hook 通过');
+
+  const titleTarget = { project, sessionId: automatic, title: 'Codex 原会话名称', token: 'title-fixture' };
+  await receive(automaticHost, titleTarget, bridge);
+  await receive(automaticHost, { ...titleTarget, title: '不能覆盖已有名称' }, bridge);
+  const named = await ctx.sessionPersistence.open(automatic, 'read');
+  try {
+    const { events } = await named.read();
+    assert.equal(foldSessionTitle(events)?.title, 'Codex 原会话名称');
+    assert.equal(events.filter(({ type }) => type === 'session/title').length, 1);
+  } finally {
+    await named.close();
+  }
+  console.log('DSH 原生消息、回执去重、历史会话补名和已有标题保护通过');
 } finally {
   await ctx.fiber.dispose();
   await rm(root, { recursive: true, force: true, maxRetries: 5 });

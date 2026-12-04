@@ -24,6 +24,9 @@ var exportSchema string
 //go:embed 003.sql
 var navigationSchema string
 
+//go:embed 004.sql
+var navigationTitleSchema string
+
 // Store 管理桥接工具自己的 SQLite 账本，相当于 Java 中持有 DataSource 的存储类。
 type Store struct {
 	db *sql.DB
@@ -95,7 +98,7 @@ func (s *Store) initialize(ctx context.Context) error {
 	if err := tx.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version); err != nil {
 		return rollback(tx, fmt.Errorf("读取账本版本: %w", err))
 	}
-	migrations := []string{schema, exportSchema, navigationSchema}
+	migrations := []string{schema, exportSchema, navigationSchema, navigationTitleSchema}
 	if version < 0 || version > len(migrations) {
 		return rollback(tx, fmt.Errorf("不支持的账本版本 %d", version))
 	}

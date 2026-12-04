@@ -14,6 +14,8 @@ type Navigation struct {
 	Token     string `json:"token"`
 	SessionID string `json:"sessionId"`
 	Pending   bool   `json:"pending"`
+	Project   string `json:"project,omitempty"`
+	Title     string `json:"title,omitempty"`
 }
 
 // EnsureCodexPair 仅在项目尚未配对时登记由桥接创建的 DSH 会话 ID。
@@ -35,10 +37,15 @@ func (s *Store) EnsurePair(ctx context.Context, pair Pair) (Pair, error) {
 
 // NavigateDSH 告诉 DSH 界面在收件完成后打开配对会话。
 func (s *Store) NavigateDSH(ctx context.Context, pair Pair) error {
+	return s.NavigateDSHWithTitle(ctx, pair, "")
+}
+
+// NavigateDSHWithTitle 请求 DSH 在写完聊天和标题后打开配对会话。
+func (s *Store) NavigateDSHWithTitle(ctx context.Context, pair Pair, title string) error {
 	token := rand.Text()
-	_, err := s.db.ExecContext(ctx, `INSERT INTO dsh_navigation (slot, token, project, session_id) VALUES (1, ?, ?, ?)
-		ON CONFLICT(slot) DO UPDATE SET token=excluded.token, project=excluded.project, session_id=excluded.session_id`,
-		token, pair.Project, pair.DSH)
+	_, err := s.db.ExecContext(ctx, `INSERT INTO dsh_navigation (slot, token, project, session_id, title) VALUES (1, ?, ?, ?, ?)
+		ON CONFLICT(slot) DO UPDATE SET token=excluded.token, project=excluded.project, session_id=excluded.session_id, title=excluded.title`,
+		token, pair.Project, pair.DSH, title)
 	if err != nil {
 		return fmt.Errorf("登记 DSH 界面切换: %w", err)
 	}
@@ -48,11 +55,11 @@ func (s *Store) NavigateDSH(ctx context.Context, pair Pair) error {
 // LatestNavigation 返回最近的切换请求及其文字历史是否仍在收件箱中。
 func (s *Store) LatestNavigation(ctx context.Context) (*Navigation, error) {
 	var request Navigation
-	err := s.db.QueryRowContext(ctx, `SELECT n.token, n.session_id, EXISTS (
+	err := s.db.QueryRowContext(ctx, `SELECT n.token, n.session_id, n.project, n.title, EXISTS (
 		SELECT 1 FROM messages m WHERE m.project = p.project AND m.source = 'codex' AND m.source_session = p.codex
 		AND m.target_session = p.dsh AND m.received_at IS NULL)
 		FROM dsh_navigation n JOIN pairs p ON p.project = n.project AND p.dsh = n.session_id`).
-		Scan(&request.Token, &request.SessionID, &request.Pending)
+		Scan(&request.Token, &request.SessionID, &request.Project, &request.Title, &request.Pending)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -60,6 +67,14 @@ func (s *Store) LatestNavigation(ctx context.Context) (*Navigation, error) {
 		return nil, fmt.Errorf("读取待切换的 DSH 会话: %w", err)
 	}
 	return &request, nil
+}
+
+// AcknowledgeDSHTitle 确认这个导航请求的标题已处理，保留更新的请求。
+func (s *Store) AcknowledgeDSHTitle(ctx context.Context, token string) error {
+	if _, err := s.db.ExecContext(ctx, "UPDATE dsh_navigation SET title = '' WHERE token = ?", token); err != nil {
+		return fmt.Errorf("确认 DSH 会话标题: %w", err)
+	}
+	return nil
 }
 
 // FinishNavigation 移除界面已经领取的切换，保留之后新建的请求。
