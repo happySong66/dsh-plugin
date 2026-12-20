@@ -18,6 +18,8 @@ GitHub 仓库：<https://github.com/happySong66/dsh-plugin>
 ```text
 dsh-plugin/
 ├── README.md                    # 本文件
+├── index.json                   # DSH 插件索引（发现页与更新）
+├── scripts/sync-index.mjs       # 发布时同步索引版本与 commit
 ├── dsh-flow-queue/              # 任务队列插件
 │   ├── README.md                # 使用和开发入口
 │   ├── src/                     # Host 插件、状态机、客户端页面
@@ -47,7 +49,29 @@ DSH 按 bundle 的包名识别和更新插件，而不是按仓库目录。插�
 - 发布时只提升改动插件的 `version`；索引里该插件的 `source.commit` 指向包含该版本号的提交，其它插件条目保持原样。
 - 每个插件必须自包含，不依赖 `workspace:` 或插件目录外的源码；不要跨包共享可变状态。
 
-当前仓库还没有配置 `index.json` 插件索引；没有索引时，DSH 插件页不会自动发现 Git 仓库的新提交。
+### DSH 插件索引
+
+根目录的 [`index.json`](index.json) 是 DSH「发现」页读取的插件索引。目前它只收录可以独立安装的 DSH bundle `dsh-flow-queue`；`codex-dsh-bridge` 还需要 Codex 插件和 Go CLI，不能只靠 DSH 插件索引安装。
+
+在其他机器上：
+
+1. 打开 DSH 的 **插件** 页，在实验性插件中启用 **自定义插件索引**；
+2. 打开 **发现 → 添加索引源**，填入下面的地址；
+3. 在索引里看到「任务队列」有新版本后点更新，DSH 会自动拉取 `index.json` 中固定的提交并重载插件。
+
+```text
+https://raw.githubusercontent.com/happySong66/dsh-plugin/main/index.json
+```
+
+当前维护的 DSH profile 已经启用并添加了这个索引源。
+
+发布新版本时：
+
+1. 只修改目标插件的 `package.json` 的 `version`，然后提交；
+2. 在仓库根目录运行 `node scripts/sync-index.mjs dsh-flow-queue`，把新版本号、当前 HEAD 的 commit 和提交时间写入 `index.json`；
+3. 提交 `index.json` 并推送。
+
+其它插件的索引条目和固定 commit 不动，DSH 只会把版本号变大的插件标为可更新。DSH 在打开或刷新「发现」时读取索引，成功读取的索引会缓存约 10 分钟，可以点刷新绕过。它不会在后台轮询 Git 仓库。
 
 ## 环境要求
 
