@@ -27,14 +27,15 @@ test('任务模型通过会话级 model.select 生效，不传给 prompt', async
 test('未指定任务模型时不调用 select，沿用新会话默认模型', async () => {
   const calls = []
   const ctx = {
-    permissionPresets: { setPreset: () => {} },
+    permissionPresets: { setPreset: value => calls.push(['permission', value]) },
     sessionController: {
       rename: async () => {},
-      prompt: async () => { calls.push('prompt'); return { accepted: true } },
+      prompt: async () => { calls.push(['prompt']); return { accepted: true } },
     },
     agents: { get: () => { throw Error('should not resolve an agent for default model') } },
     get: () => undefined,
   }
   await send(ctx, 's', 'T', 'title', 'prompt', new AbortController().signal)
-  assert.deepEqual(calls, ['prompt'])
+  assert.deepEqual(calls.map(call => call[0]), ['permission', 'prompt'])
+  assert.equal(calls[0][1].preset, 'danger-full-access')
 })
