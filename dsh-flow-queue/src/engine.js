@@ -78,6 +78,19 @@ export function message(plan, task) {
     .join('\n\n');
 }
 
+export function resumeMessage(task) {
+  return [
+    '继续当前编号 ' + task.id + '。上次执行被中断，请基于当前会话已有上下文和工作区里已有的修改继续，不要从头重做。',
+    '不要创建后续会话、目标、定时任务或其他代理，默认不要提交或推送。',
+    task.evidence ? '验收文件仍需保持存在、非空，并相对首次派发时发生变化：' + task.evidence + '。' : '',
+    '完成后简述实际结果、检查与未验证项。仅在完全通过时，最后单独一行原样写 FLOW_DONE ' +
+      task.id +
+      '。若阻塞或未通过，说明原因，不写完成标记。',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
 export function outcome(events, id) {
   const end = events.findLast((e) => e.type === 'turn/end');
   if (!end || events.findLastIndex((e) => e.type === 'turn/start') > events.lastIndexOf(end)) return 'running';
@@ -104,7 +117,6 @@ export function control(q, verb, arg = '') {
     q.phase = 'ready';
     q.enabled = true;
     delete q.error;
-    if (!q.submit) delete q.session;
   } else throw Error('未知控制命令');
 }
 export function block(q, reason) {
@@ -133,6 +145,15 @@ export async function step(q, api, save) {
     return;
   }
   if (!q.enabled || q.phase !== 'ready' || (await api.busy())) return;
+  if (q.session) {
+    q.phase = 'creating';
+    q.request = randomUUID();
+    save();
+    await api.resume(q.session, q.request, task, resumeMessage(task));
+    q.phase = 'running';
+    save();
+    return;
+  }
   q.phase = 'creating';
   q.request = randomUUID();
   q.before = api.evidence(task.evidence);

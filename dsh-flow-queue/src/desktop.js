@@ -36,3 +36,15 @@ export async function send(
   );
   if (!reply?.accepted) throw Error('DSH 未确认接收');
 }
+
+export async function resume(ctx, sessionId, id, prompt, signal) {
+  const reply = await ctx.sessionController.prompt(
+    {
+      sessionId,
+      requestId: id + '-prompt',
+      content: [{ type: 'text', text: prompt }],
+    },
+    signal,
+  );
+  if (!reply?.accepted) throw Error('DSH 未确认接收');
+}

@@ -7,7 +7,14 @@ import { createHash } from 'node:crypto';
 import { initial, control, step, outcome, block } from '../src/engine.js';
 import { editTask, setQueueModel, removeTask } from '../src/index.js';
 const tasks = ['A', 'B'].map((id) => ({ id, prompt: '检查' }));
-const api = { busy: () => false, create: (id) => id, send: () => {}, outcome: () => 'done', evidence: () => null };
+const api = {
+  busy: () => false,
+  create: (id) => id,
+  send: () => {},
+  resume: () => {},
+  outcome: () => 'done',
+  evidence: () => null,
+};
 const tick = (q, overrides) => step(q, { ...api, ...overrides }, () => {});
 test('独立会话、暂停和恢复', async () => {
   const q = initial({ tasks });
@@ -51,6 +58,52 @@ test('旧证据拦截和指定编号重试', async () => {
   await tick(q);
   await tick(q, { evidence: () => 2 });
   assert.equal(q.phase, 'done');
+});
+test('重试沿用原会话，不新建会话也不重置证据基线', async () => {
+  const q = initial({ tasks: [{ ...tasks[0], evidence: 'result.md' }] });
+  let creates = 0;
+  const create = (id) => {
+    creates++;
+    return `session-${id}`;
+  };
+  control(q, 'start');
+  await tick(q, { create, evidence: () => 1 });
+  const session = q.session;
+  const baseline = q.before;
+  assert.equal(q.phase, 'running');
+  assert.equal(session, `session-${q.request}`);
+
+  block(q, 'Error: 会话中止或截断');
+  const resumed = [];
+  control(q, 'retry', 'A');
+  assert.equal(q.session, session);
+  await tick(q, {
+    create: () => {
+      throw Error('重试不应新建会话');
+    },
+    resume: (...args) => resumed.push(args),
+  });
+  assert.equal(q.phase, 'running');
+  assert.equal(q.session, session);
+  assert.equal(q.before, baseline);
+  assert.equal(creates, 1);
+  assert.equal(resumed.length, 1);
+  assert.equal(resumed[0][0], session);
+  assert.match(resumed[0][3], /继续当前编号 A/);
+  assert.match(resumed[0][3], /FLOW_DONE A/);
+
+  await tick(q, { evidence: () => 2 });
+  assert.equal(q.phase, 'done');
+  assert.equal(q.cursor, 1);
+  assert.equal(q.history[0].session, session);
+});
+test('没有原会话时重试仍创建新会话', async () => {
+  const q = initial({ tasks });
+  block(q, '派发中断');
+  control(q, 'retry', 'A');
+  await tick(q);
+  assert.equal(q.phase, 'running');
+  assert.ok(q.session);
 });
 test('中断派发不会自动重发', async () => {
   const q = initial({ tasks });

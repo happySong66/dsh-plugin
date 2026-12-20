@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { send } from '../src/desktop.js';
+import { resume, send } from '../src/desktop.js';
 
 test('任务模型通过会话级 model.select 生效，不传给 prompt', async () => {
   const calls = [];
@@ -56,4 +56,23 @@ test('未指定任务模型时不调用 select，沿用新会话默认模型', a
     ['permission', 'prompt'],
   );
   assert.equal(calls[0][1].preset, 'danger-full-access');
+});
+
+test('重试向原会话发送继续提示，不重新选择模型或改标题', async () => {
+  const calls = [];
+  const ctx = {
+    sessionController: {
+      prompt: async (request) => {
+        calls.push(request);
+        return { accepted: true };
+      },
+    },
+  };
+  await resume(ctx, 'session-old', 'request-new', '继续当前编号 A', new AbortController().signal);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0], {
+    sessionId: 'session-old',
+    requestId: 'request-new-prompt',
+    content: [{ type: 'text', text: '继续当前编号 A' }],
+  });
 });

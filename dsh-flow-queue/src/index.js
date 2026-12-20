@@ -3,7 +3,7 @@ import path from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID, createHash } from 'node:crypto';
 import { initial, control, block, step, outcome, evidenceAt } from './engine.js';
-import { create, send } from './desktop.js';
+import { create, resume, send } from './desktop.js';
 import { deliver } from './external.js';
 import { afterTask } from './t25a.js';
 
@@ -513,6 +513,7 @@ export function apply(ctx, config = {}) {
                     t.modelSelection || q.modelSelection || config.modelSelection,
                     t.permission || (config.readOnly ? 'read-only' : 'danger-full-access'),
                   ),
+                resume: (sid, id, _task, prompt) => resume(ctx, sid, id, prompt, signal),
                 outcome: async (sid, id) => {
                   const a = ctx.agents.get(sid);
                   if (!a) throw Error('原会话未载入，请先核实原任务后再重试');
