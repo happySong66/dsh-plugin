@@ -238,7 +238,7 @@ dsh plugin --profile desktop add ./dsh-flow-queue
 它在原有完成条件之外增加了一个持久化的后置阶段状态 `q.submit`：
 
 1. **review**：检查改动范围（允许的文件路径）、审计记录与状态文件的更新、T25A 勾选、历史索引只追加、回归测试，以及是否残留暂存区内容。
-2. **verify**：依次运行 `cargo fmt --all -- --check`、`cargo check --workspace --locked --offline`、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`、`cargo test --workspace --locked --offline`；涉及前端时再运行 `npm run typecheck`、`npm test` 和 `npm run build`。
+2. **verify**：依次运行 `cargo fmt --all -- --check`、`cargo check --workspace --locked --offline`、`cargo clippy --workspace --all-targets --locked --offline -- -D warnings`、`cargo test --workspace --locked --offline`；涉及前端时再运行 `npm run typecheck`、`npm test -- --maxWorkers=1 --minWorkers=1` 和 `npm run build`。
 3. **commit**：只暂存并提交检查过的文件，提交信息为 `<编号>: <标题>`（审计项带 `T25A-` 前缀）。
 4. **push**：推送 `origin HEAD:refs/heads/main`，再用 `git ls-remote` 确认远端 HEAD 与本地一致。
 

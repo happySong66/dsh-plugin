@@ -38,15 +38,17 @@ dsh-plugin/
 - **`dsh-flow-queue`**：Node.js 22 及以上（DSH 自带运行时即可），没有第三方运行时依赖。
 - **`codex-dsh-bridge`**：macOS 或 Windows 桌面端，另需 Codex（带 CLI 与 hook 支持）。只有从源码构建时才需要 Go 1.24+；仓库不提交 `bin/`、`dist/` 下的编译产物。
 - 两个插件都通过 DSH 的本机接口工作，不启动独立服务，也不监听额外端口；桥接数据保存在本机文件中，使用前请确认本机可信。
-- 从私有 Gitee 仓库安装时，运行 DSH 的机器需要有可用的 SSH key。
+- 从 Gitee 的 SSH 地址安装时，运行 DSH 的机器需要有可用的 SSH key。
 
 ## 安装
 
-推荐在 DSH 的 **插件 → 添加插件** 中选择插件目录；也可以使用 DSH CLI。下面的示例使用已在 `PATH` 中的 `dsh` 命令。macOS 没有加入 `PATH` 时，可以使用应用内的 CLI：
+推荐在 DSH 的 **插件 → 添加插件** 中选择插件目录；也可以使用 DSH CLI。下面的示例假设 `dsh` 命令已在 `PATH` 中。macOS 上如果命令不在 `PATH`，可以用应用内 CLI 的完整路径：
 
-```bash
-DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
+```text
+/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh
 ```
+
+把下面命令中的 `dsh` 换成这个路径（记得给路径加引号）即可。
 
 ### 从 Git 远程安装
 
@@ -90,7 +92,7 @@ cd dsh-flow-queue && node --test
 cd codex-dsh-bridge && go test ./... && go vet ./... && go build ./...
 ```
 
-`codex-dsh-bridge` 还有依赖 DSH 包目录的 DSH 集成测试和界面测试，具体命令见其 README 的「验证」一节。`dsh-flow-queue` 不需要构建步骤；`codex-dsh-bridge` 的 macOS 打包脚本见该目录的安装说明。
+`codex-dsh-bridge` 还有依赖 DSH 包目录的 DSH 集成测试和界面测试，具体命令见其 README 的「开发与验证」一节。`dsh-flow-queue` 不需要构建步骤；`codex-dsh-bridge` 的 macOS 打包脚本见该目录的安装说明。
 
 ## 文档
 
