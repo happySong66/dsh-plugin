@@ -1,19 +1,23 @@
 window.__ModuleLoader__.load({
   id: 'dsh-flow-queue',
   factory(require) {
-    const React = require('react')
-    const h = React.createElement
-    const { useEffect, useState } = React
-    const NS = 'dsh-flow-queue'
-    const STORAGE_KEY = 'dsh-flow-queue.selected-workspace'
-    const API_ROOT = 'dsh-flow-queue/api/'
-    const SAMPLE_PLAN = JSON.stringify({
-      rules: '只回复，不调用工具，不读写文件。',
-      tasks: [
-        { id: 'QTEST1', title: '队列验证一', prompt: '计算 2+3。' },
-        { id: 'QTEST2', title: '队列验证二', prompt: '计算 6+7。' },
-      ],
-    }, null, 2)
+    const React = require('react');
+    const h = React.createElement;
+    const { useEffect, useState } = React;
+    const NS = 'dsh-flow-queue';
+    const STORAGE_KEY = 'dsh-flow-queue.selected-workspace';
+    const API_ROOT = 'dsh-flow-queue/api/';
+    const SAMPLE_PLAN = JSON.stringify(
+      {
+        rules: '只回复，不调用工具，不读写文件。',
+        tasks: [
+          { id: 'QTEST1', title: '队列验证一', prompt: '计算 2+3。' },
+          { id: 'QTEST2', title: '队列验证二', prompt: '计算 6+7。' },
+        ],
+      },
+      null,
+      2,
+    );
     const COMMANDS = [
       '/flow add 编号 任务说明',
       '/flow load <JSON>',
@@ -23,7 +27,7 @@ window.__ModuleLoader__.load({
       '/flow retry 编号',
       '/flow reset CONFIRM',
       '/flow help',
-    ].join('\n')
+    ].join('\n');
 
     const zh = {
       panelLabel: '任务队列',
@@ -147,12 +151,17 @@ window.__ModuleLoader__.load({
       finishedAt: '完成于',
       doneHint: '全部完成。可以归档队列，然后加载新的计划。',
       helpTitle: '使用说明',
-      helpHow: '选择工作区 → 导入计划或添加任务 → 开始调度。当前项完成并确认后，自动派发下一项；每项都会创建一个新的标准会话。',
-      helpFields: '计划字段：tasks（1–500 项）；每项 id（1–48 位字母、数字、下划线或短横线）、prompt（最多 12000 字符），可选 title（最多 70 字符）、evidence（工作区内相对路径）、modelSelection（配置的 provider/model）和 permission（访问权限预设）。rules 最多 8000 字符。追加任务不要求队列停止。',
-      helpComplete: '推进条件：本轮正常完成，最后一条回复的最后一行单独写 FLOW_DONE 编号，并且（若填写 evidence）验收文件存在、非空、相对派发前发生变化。元数据变化不代表内容正确。',
-      helpBoundary: '新会话不继承上项回答，需要交接时请用 evidence 文件。默认使用完全访问权限；提示词里“不提交、不推送”等约定不是权限隔离。',
+      helpHow:
+        '选择工作区 → 导入计划或添加任务 → 开始调度。当前项完成并确认后，自动派发下一项；每项都会创建一个新的标准会话。',
+      helpFields:
+        '计划字段：tasks（1–500 项）；每项 id（1–48 位字母、数字、下划线或短横线）、prompt（最多 12000 字符），可选 title（最多 70 字符）、evidence（工作区内相对路径）、modelSelection（配置的 provider/model）和 permission（访问权限预设）。rules 最多 8000 字符。追加任务不要求队列停止。',
+      helpComplete:
+        '推进条件：本轮正常完成，最后一条回复的最后一行单独写 FLOW_DONE 编号，并且（若填写 evidence）验收文件存在、非空、相对派发前发生变化。元数据变化不代表内容正确。',
+      helpBoundary:
+        '新会话不继承上项回答，需要交接时请用 evidence 文件。默认使用完全访问权限；提示词里“不提交、不推送”等约定不是权限隔离。',
       helpCommands: '命令行仍可使用：',
-      helpState: '状态和任务原文保存在本机 ~/.dsh/flow-queue 下。归档只移除队列状态，不会删除会话或项目文件。加载计划不会覆盖已有队列；blocked 和 done 时不能追加，其余阶段（包括运行中）可以追加任务。',
+      helpState:
+        '状态和任务原文保存在本机 ~/.dsh/flow-queue 下。归档只移除队列状态，不会删除会话或项目文件。加载计划不会覆盖已有队列；blocked 和 done 时不能追加，其余阶段（包括运行中）可以追加任务。',
       helpExternal: '配置了 external 的工作区由外部调度器管理，这里只读显示状态。',
       footer: 'DSH Flow Queue · 状态保存在本机 · 每 2 秒自动刷新',
       externalBadge: '外部调度器',
@@ -165,12 +174,13 @@ window.__ModuleLoader__.load({
       readErrorTitle: '读取队列文件失败',
       dismiss: '关闭提示',
       noTasks: '计划里没有任务。',
-    }
+    };
 
     const en = {
       panelLabel: 'Flow queue',
       pageTitle: 'Flow queue',
-      pageLead: 'Hand a plan to fresh sessions, one at a time. The next task is dispatched only after the current one checks out. View progress and run every queue action here.',
+      pageLead:
+        'Hand a plan to fresh sessions, one at a time. The next task is dispatched only after the current one checks out. View progress and run every queue action here.',
       refresh: 'Refresh',
       refreshing: 'Refreshing…',
       refreshedAt: 'Refreshed',
@@ -218,7 +228,8 @@ window.__ModuleLoader__.load({
       filterDone: 'Done',
       noFilteredTasks: 'No tasks match this filter.',
       planLabel: 'Plan JSON',
-      planHint: 'JSON with rules and tasks; each task has id, title, prompt and evidence. A new plan cannot replace an existing queue.',
+      planHint:
+        'JSON with rules and tasks; each task has id, title, prompt and evidence. A new plan cannot replace an existing queue.',
       useSample: 'Use example',
       loadPlan: 'Load plan',
       addIdLabel: 'Task ID',
@@ -244,12 +255,15 @@ window.__ModuleLoader__.load({
       openSessionFailed: 'Couldn’t open the session: this UI has no session navigation service.',
       progressLabel: 'Queue progress',
       completedSuffix: 'done',
-      waitingHint: 'Another session is active in this workspace, so dispatch waits for it. This check repeats automatically.',
+      waitingHint:
+        'Another session is active in this workspace, so dispatch waits for it. This check repeats automatically.',
       blockedTitle: 'This task did not pass the automatic check; the queue has stopped.',
-      blockedHelp: 'Review the original session, file changes and side effects before retrying. A retry starts a fresh session; the old session stays.',
+      blockedHelp:
+        'Review the original session, file changes and side effects before retrying. A retry starts a fresh session; the old session stays.',
       retryTask: 'Retry current task',
       confirmRetryTitle: 'Retry the current task?',
-      confirmRetryBody: 'A new session will run this task again. The old session and existing file changes will not be rolled back.',
+      confirmRetryBody:
+        'A new session will run this task again. The old session and existing file changes will not be rolled back.',
       confirmRetry: 'Retry task',
       cancel: 'Cancel',
       start: 'Start queue',
@@ -261,11 +275,13 @@ window.__ModuleLoader__.load({
       retrySuccess: 'The current task was dispatched again in a fresh session.',
       archive: 'Archive queue',
       confirmResetTitle: 'Archive this queue?',
-      confirmResetBody: 'The queue state will be removed from the list; its sessions and project files stay. You can load a new plan afterwards.',
+      confirmResetBody:
+        'The queue state will be removed from the list; its sessions and project files stay. You can load a new plan afterwards.',
       confirmReset: 'Confirm archive',
       resetSuccess: 'Queue archived. Sessions and project files were kept.',
       addBlockedHint: 'Tasks cannot be added right now. Refresh the status or try again later.',
-      addBlockedStopped: 'A blocked or completed queue cannot accept more tasks. Archive it, then load a new plan with the remaining tasks.',
+      addBlockedStopped:
+        'A blocked or completed queue cannot accept more tasks. Archive it, then load a new plan with the remaining tasks.',
       addSection: 'Add a task',
       rulesTitle: 'Shared rules',
       evidence: 'Evidence file',
@@ -278,7 +294,8 @@ window.__ModuleLoader__.load({
       deleteConfirmBody: 'This cannot be undone; later tasks move up.',
       deleteSuccess: 'Task deleted.',
       saveEdit: 'Save changes',
-      editHint: 'Not-yet-started tasks and the current task of a stopped or paused queue are editable. The task ID stays unchanged.',
+      editHint:
+        'Not-yet-started tasks and the current task of a stopped or paused queue are editable. The task ID stays unchanged.',
       editSaved: 'Changes saved.',
       editTitleLabel: 'Title',
       editEvidenceHint: 'Leave blank for no evidence file',
@@ -289,17 +306,24 @@ window.__ModuleLoader__.load({
       finishedAt: 'Finished',
       doneHint: 'All done. Archive this queue to load a new plan.',
       helpTitle: 'How it works',
-      helpHow: 'Choose a workspace → import a plan or add a task → start the queue. After a task checks out, the next one is dispatched to a fresh standard session.',
-      helpFields: 'Plan fields: tasks (1–500). Each task needs id (1–48 letters, digits, underscores or hyphens) and prompt (up to 12,000 characters), plus optional title (up to 70), evidence (a workspace-relative path), modelSelection (configured provider/model) and permission (access preset). rules is capped at 8,000 characters. Tasks can be added while the queue is running.',
-      helpComplete: 'A task advances only when its turn completed normally, the last line of its final reply is FLOW_DONE <id> on its own line, and — when evidence is set — that file exists, is non-empty and changed since dispatch. A metadata change is not proof the content is correct.',
-      helpBoundary: 'A new session does not inherit the previous answer; use an evidence file for handoff. Tasks run with full access by default. Prompt instructions such as “do not commit or push” are not permission isolation.',
+      helpHow:
+        'Choose a workspace → import a plan or add a task → start the queue. After a task checks out, the next one is dispatched to a fresh standard session.',
+      helpFields:
+        'Plan fields: tasks (1–500). Each task needs id (1–48 letters, digits, underscores or hyphens) and prompt (up to 12,000 characters), plus optional title (up to 70), evidence (a workspace-relative path), modelSelection (configured provider/model) and permission (access preset). rules is capped at 8,000 characters. Tasks can be added while the queue is running.',
+      helpComplete:
+        'A task advances only when its turn completed normally, the last line of its final reply is FLOW_DONE <id> on its own line, and — when evidence is set — that file exists, is non-empty and changed since dispatch. A metadata change is not proof the content is correct.',
+      helpBoundary:
+        'A new session does not inherit the previous answer; use an evidence file for handoff. Tasks run with full access by default. Prompt instructions such as “do not commit or push” are not permission isolation.',
       helpCommands: 'The commands are still available:',
-      helpState: 'State and the original task text live under ~/.dsh/flow-queue on this machine. Archiving removes only queue state, not sessions or project files. Loading never overwrites an existing queue. Blocked and completed queues cannot accept tasks; all other phases, including a running queue, can.',
-      helpExternal: 'Workspaces configured for an external scheduler are managed there; this page only displays the state it publishes.',
+      helpState:
+        'State and the original task text live under ~/.dsh/flow-queue on this machine. Archiving removes only queue state, not sessions or project files. Loading never overwrites an existing queue. Blocked and completed queues cannot accept tasks; all other phases, including a running queue, can.',
+      helpExternal:
+        'Workspaces configured for an external scheduler are managed there; this page only displays the state it publishes.',
       footer: 'DSH Flow Queue · state stays on this machine · refreshes every 2 seconds',
       externalBadge: 'External scheduler',
       externalTitle: 'This workspace is managed by an external scheduler',
-      externalBody: 'Task dispatch and pause are controlled by the external scheduler. This page only shows the state it publishes.',
+      externalBody:
+        'Task dispatch and pause are controlled by the external scheduler. This page only shows the state it publishes.',
       externalItem: 'Current item',
       externalPhase: 'Phase',
       externalSession: 'Session',
@@ -307,7 +331,7 @@ window.__ModuleLoader__.load({
       readErrorTitle: 'Couldn’t read the queue file',
       dismiss: 'Dismiss',
       noTasks: 'The plan has no tasks.',
-    }
+    };
 
     const CSS = `
 .fq-page{height:100%;overflow-y:auto;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.55;text-align:left}
@@ -486,909 +510,1712 @@ window.__ModuleLoader__.load({
   .fq-foldBody{padding:0 14px 14px}
   .fq-helpSummary,.fq-helpBody{padding-left:14px;padding-right:14px}
 }
-`
+`;
 
     function Icon({ name, size = 16, className }) {
       const base = {
-        width: size, height: size, viewBox: '0 0 24 24', fill: 'none',
-        stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round',
-        strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false',
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.8,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': true,
+        focusable: 'false',
         className,
-      }
+      };
       switch (name) {
         case 'refresh':
-          return h('svg', base, h('path', { d: 'M20 11a8 8 0 1 0-2.35 5.65' }), h('path', { d: 'M20 4v7h-7' }))
+          return h('svg', base, h('path', { d: 'M20 11a8 8 0 1 0-2.35 5.65' }), h('path', { d: 'M20 4v7h-7' }));
         case 'play':
-          return h('svg', base, h('path', { d: 'M8 5.5v13l10.5-6.5z', fill: 'currentColor', stroke: 'none' }))
+          return h('svg', base, h('path', { d: 'M8 5.5v13l10.5-6.5z', fill: 'currentColor', stroke: 'none' }));
         case 'pause':
-          return h('svg', base, h('rect', { x: 7, y: 5, width: 3.5, height: 14, rx: 1.2, fill: 'currentColor', stroke: 'none' }), h('rect', { x: 13.5, y: 5, width: 3.5, height: 14, rx: 1.2, fill: 'currentColor', stroke: 'none' }))
+          return h(
+            'svg',
+            base,
+            h('rect', { x: 7, y: 5, width: 3.5, height: 14, rx: 1.2, fill: 'currentColor', stroke: 'none' }),
+            h('rect', { x: 13.5, y: 5, width: 3.5, height: 14, rx: 1.2, fill: 'currentColor', stroke: 'none' }),
+          );
         case 'retry':
-          return h('svg', base, h('path', { d: 'M20 11a8 8 0 0 0-14.5-2' }), h('path', { d: 'M4 4v5h5' }))
+          return h('svg', base, h('path', { d: 'M20 11a8 8 0 0 0-14.5-2' }), h('path', { d: 'M4 4v5h5' }));
         case 'archive':
-          return h('svg', base, h('path', { d: 'M4 7h16v3H4z' }), h('path', { d: 'M6 10v9h12v-9' }), h('path', { d: 'M10 13h4' }))
+          return h(
+            'svg',
+            base,
+            h('path', { d: 'M4 7h16v3H4z' }),
+            h('path', { d: 'M6 10v9h12v-9' }),
+            h('path', { d: 'M10 13h4' }),
+          );
         case 'plus':
-          return h('svg', base, h('path', { d: 'M12 5v14M5 12h14' }))
+          return h('svg', base, h('path', { d: 'M12 5v14M5 12h14' }));
         case 'check':
-          return h('svg', base, h('path', { d: 'M5 12.5l4.2 4.2L19 7' }))
+          return h('svg', base, h('path', { d: 'M5 12.5l4.2 4.2L19 7' }));
         case 'chevron':
-          return h('svg', base, h('path', { d: 'M6 9l6 6 6-6' }))
+          return h('svg', base, h('path', { d: 'M6 9l6 6 6-6' }));
         case 'alert':
-          return h('svg', base, h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 7.5v5.5M12 16.3v.2' }))
+          return h('svg', base, h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 7.5v5.5M12 16.3v.2' }));
         case 'info':
-          return h('svg', base, h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 11v5M12 7.7v.2' }))
+          return h('svg', base, h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 11v5M12 7.7v.2' }));
         case 'x':
-          return h('svg', base, h('path', { d: 'M6 6l12 12M18 6L6 18' }))
+          return h('svg', base, h('path', { d: 'M6 6l12 12M18 6L6 18' }));
         case 'queue':
-          return h('svg', base, h('path', { d: 'M5 7h14M5 12h10M5 17h6' }), h('path', { d: 'M16 17h3M17.5 15.5V19' }))
+          return h('svg', base, h('path', { d: 'M5 7h14M5 12h10M5 17h6' }), h('path', { d: 'M16 17h3M17.5 15.5V19' }));
         default:
-          return null
+          return null;
       }
     }
 
     function apiPath(name) {
-      const relative = API_ROOT + name
-      if (typeof document === 'undefined') return '/' + relative
-      return new URL(relative, document.baseURI).pathname
+      const relative = API_ROOT + name;
+      if (typeof document === 'undefined') return '/' + relative;
+      return new URL(relative, document.baseURI).pathname;
     }
 
     async function requestJson(url, options) {
-      let response
+      let response;
       try {
-        response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options })
+        response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options });
       } catch (error) {
-        throw new Error(error && error.message ? error.message : String(error))
+        throw new Error(error && error.message ? error.message : String(error));
       }
-      let body = null
-      try { body = await response.json() } catch {}
+      let body = null;
+      try {
+        body = await response.json();
+      } catch {}
       if (!response.ok || !body || body.ok !== true) {
-        throw new Error(body && body.error ? body.error : 'HTTP ' + response.status)
+        throw new Error(body && body.error ? body.error : 'HTTP ' + response.status);
       }
-      return body
+      return body;
     }
 
     function useFlowSnapshot(refreshTick) {
-      const [snapshot, setSnapshot] = useState(null)
-      const [failure, setFailure] = useState(null)
-      const [loading, setLoading] = useState(true)
+      const [snapshot, setSnapshot] = useState(null);
+      const [failure, setFailure] = useState(null);
+      const [loading, setLoading] = useState(true);
       useEffect(() => {
-        let stopped = false
-        const controller = new AbortController()
-        let timer = null
+        let stopped = false;
+        const controller = new AbortController();
+        let timer = null;
         async function load() {
           try {
-            const next = await requestJson(apiPath('state'), { signal: controller.signal })
-            if (stopped) return
-            setSnapshot(next)
-            setFailure(null)
+            const next = await requestJson(apiPath('state'), { signal: controller.signal });
+            if (stopped) return;
+            setSnapshot(next);
+            setFailure(null);
           } catch (error) {
-            if (stopped || (error && error.name === 'AbortError')) return
-            setFailure(String(error && error.message ? error.message : error))
+            if (stopped || (error && error.name === 'AbortError')) return;
+            setFailure(String(error && error.message ? error.message : error));
           } finally {
             if (!stopped) {
-              setLoading(false)
-              timer = setTimeout(load, 2000)
+              setLoading(false);
+              timer = setTimeout(load, 2000);
             }
           }
         }
-        setLoading(true)
-        load()
+        setLoading(true);
+        load();
         return () => {
-          stopped = true
-          controller.abort()
-          if (timer) clearTimeout(timer)
-        }
-      }, [refreshTick])
-      return { snapshot, failure, loading }
+          stopped = true;
+          controller.abort();
+          if (timer) clearTimeout(timer);
+        };
+      }, [refreshTick]);
+      return { snapshot, failure, loading };
     }
 
     function formatClock(ms) {
-      if (!ms) return ''
-      try { return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) } catch { return '' }
+      if (!ms) return '';
+      try {
+        return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch {
+        return '';
+      }
     }
 
     function formatDate(ms) {
-      if (!ms) return ''
-      try { return new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) } catch { return '' }
+      if (!ms) return '';
+      try {
+        return new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return '';
+      }
     }
 
     function badgeTone(phase, enabled, waiting) {
-      if (phase === 'done') return 'success'
-      if (phase === 'blocked') return 'error'
-      if (phase === 'running' || phase === 'creating') return enabled ? 'brand' : 'warn'
-      if (phase === 'ready') return enabled ? (waiting ? 'warn' : 'brand') : 'idle'
-      return 'idle'
+      if (phase === 'done') return 'success';
+      if (phase === 'blocked') return 'error';
+      if (phase === 'running' || phase === 'creating') return enabled ? 'brand' : 'warn';
+      if (phase === 'ready') return enabled ? (waiting ? 'warn' : 'brand') : 'idle';
+      return 'idle';
     }
 
     function phaseLabel(workspace, t) {
-      if (workspace.isExternal) return t('externalBadge')
-      const q = workspace.queue
-      if (!q) return t('noQueue')
-      if (q.phase === 'done') return t('phaseDone')
-      if (q.phase === 'blocked') return t('phaseBlocked')
-      if (q.phase === 'creating') return t('phaseCreating')
-      if (q.phase === 'running') return q.enabled ? t('phaseRunning') : t('phasePausedRunning')
+      if (workspace.isExternal) return t('externalBadge');
+      const q = workspace.queue;
+      if (!q) return t('noQueue');
+      if (q.phase === 'done') return t('phaseDone');
+      if (q.phase === 'blocked') return t('phaseBlocked');
+      if (q.phase === 'creating') return t('phaseCreating');
+      if (q.phase === 'running') return q.enabled ? t('phaseRunning') : t('phasePausedRunning');
       if (q.phase === 'ready') {
-        if (q.enabled) return workspace.waiting ? t('phaseWaiting') : t('phaseQueued')
-        return q.cursor === 0 ? t('phaseReady') : t('phasePaused')
+        if (q.enabled) return workspace.waiting ? t('phaseWaiting') : t('phaseQueued');
+        return q.cursor === 0 ? t('phaseReady') : t('phasePaused');
       }
-      return String(q.phase)
+      return String(q.phase);
     }
 
     function phaseTone(workspace) {
-      if (workspace.isExternal) return 'brand'
-      const q = workspace.queue
-      if (!q) return 'idle'
-      return badgeTone(q.phase, q.enabled, workspace.waiting)
+      if (workspace.isExternal) return 'brand';
+      const q = workspace.queue;
+      if (!q) return 'idle';
+      return badgeTone(q.phase, q.enabled, workspace.waiting);
     }
 
     function permissionName(value, t) {
-      if (value === 'read-only') return t('permReadOnly')
-      if (value === 'workspace-write') return t('permWorkspace')
-      if (value === 'danger-full-access') return t('permFull')
-      return value
+      if (value === 'read-only') return t('permReadOnly');
+      if (value === 'workspace-write') return t('permWorkspace');
+      if (value === 'danger-full-access') return t('permFull');
+      return value;
     }
 
     function headlineFor(workspace, t) {
-      const q = workspace.queue
-      if (q.phase === 'done') return t('headlineDone')
-      if (q.phase === 'blocked') return t('headlineBlocked')
-      if (q.phase === 'creating') return t('headlineCreating')
-      if (q.phase === 'running') return q.enabled ? t('headlineRunning') : t('headlinePausedRunning')
+      const q = workspace.queue;
+      if (q.phase === 'done') return t('headlineDone');
+      if (q.phase === 'blocked') return t('headlineBlocked');
+      if (q.phase === 'creating') return t('headlineCreating');
+      if (q.phase === 'running') return q.enabled ? t('headlineRunning') : t('headlinePausedRunning');
       if (q.phase === 'ready') {
-        if (q.enabled) return workspace.waiting ? t('phaseWaiting') : t('headlineQueued')
-        return q.cursor === 0 ? t('headlineReady') : t('headlinePaused')
+        if (q.enabled) return workspace.waiting ? t('phaseWaiting') : t('headlineQueued');
+        return q.cursor === 0 ? t('headlineReady') : t('headlinePaused');
       }
-      return ''
+      return '';
     }
 
     function Button(props) {
-      const { variant, icon, children, ...rest } = props
-      const tone = variant === 'primary' ? ' fq-btn--primary' : variant === 'quiet' ? ' fq-btn--quiet' : ''
-      return h('button', { type: 'button', className: 'fq-btn' + tone, ...rest },
-        icon ? h(Icon, { name: icon, size: 14 }) : null, children)
+      const { variant, icon, children, ...rest } = props;
+      const tone = variant === 'primary' ? ' fq-btn--primary' : variant === 'quiet' ? ' fq-btn--quiet' : '';
+      return h(
+        'button',
+        { type: 'button', className: 'fq-btn' + tone, ...rest },
+        icon ? h(Icon, { name: icon, size: 14 }) : null,
+        children,
+      );
     }
 
     function Notice({ kind, text, detail, t, onDismiss, children }) {
-      const icon = kind === 'error' ? 'alert' : kind === 'success' ? 'check' : 'info'
-      return h('div', { className: 'fq-notice fq-notice--' + kind, role: kind === 'error' ? 'alert' : 'status', 'aria-live': kind === 'error' ? 'assertive' : 'polite' },
+      const icon = kind === 'error' ? 'alert' : kind === 'success' ? 'check' : 'info';
+      return h(
+        'div',
+        {
+          className: 'fq-notice fq-notice--' + kind,
+          role: kind === 'error' ? 'alert' : 'status',
+          'aria-live': kind === 'error' ? 'assertive' : 'polite',
+        },
         h(Icon, { name: icon, size: 16, className: 'fq-noticeIcon' }),
-        h('div', { className: 'fq-noticeBody' },
+        h(
+          'div',
+          { className: 'fq-noticeBody' },
           h('div', { className: 'fq-noticeText' }, text),
           children || null,
-          detail ? h('details', { className: 'fq-noticeDetail' },
-            h('summary', null, t('commandReply')),
-            h('pre', { className: 'fq-pre fq-code' }, detail)) : null),
-        onDismiss ? h('button', {
-          type: 'button', className: 'fq-btn fq-btn--quiet fq-btn--icon',
-          onClick: onDismiss, 'aria-label': t('dismiss'), title: t('dismiss'),
-        }, h(Icon, { name: 'x', size: 14 })) : null)
+          detail
+            ? h(
+                'details',
+                { className: 'fq-noticeDetail' },
+                h('summary', null, t('commandReply')),
+                h('pre', { className: 'fq-pre fq-code' }, detail),
+              )
+            : null,
+        ),
+        onDismiss
+          ? h(
+              'button',
+              {
+                type: 'button',
+                className: 'fq-btn fq-btn--quiet fq-btn--icon',
+                onClick: onDismiss,
+                'aria-label': t('dismiss'),
+                title: t('dismiss'),
+              },
+              h(Icon, { name: 'x', size: 14 }),
+            )
+          : null,
+      );
     }
 
-    function TaskDetail({ workspaceId, index, task, t, history, session, onOpenSession, editable, modelChoices, permissionOptions, onChanged }) {
-      const [detail, setDetail] = useState(null)
-      const [failure, setFailure] = useState(null)
-      const [attempt, setAttempt] = useState(0)
-      const [editing, setEditing] = useState(false)
-      const [draft, setDraft] = useState(null)
-      const [saving, setSaving] = useState(false)
-      const [saveError, setSaveError] = useState(null)
-      const [saved, setSaved] = useState(false)
-      const [confirmDelete, setConfirmDelete] = useState(false)
-      const [deleting, setDeleting] = useState(false)
-      const [deleteError, setDeleteError] = useState(null)
+    function TaskDetail({
+      workspaceId,
+      index,
+      task,
+      t,
+      history,
+      session,
+      onOpenSession,
+      editable,
+      modelChoices,
+      permissionOptions,
+      onChanged,
+    }) {
+      const [detail, setDetail] = useState(null);
+      const [failure, setFailure] = useState(null);
+      const [attempt, setAttempt] = useState(0);
+      const [editing, setEditing] = useState(false);
+      const [draft, setDraft] = useState(null);
+      const [saving, setSaving] = useState(false);
+      const [saveError, setSaveError] = useState(null);
+      const [saved, setSaved] = useState(false);
+      const [confirmDelete, setConfirmDelete] = useState(false);
+      const [deleting, setDeleting] = useState(false);
+      const [deleteError, setDeleteError] = useState(null);
       useEffect(() => {
-        let stopped = false
-        const controller = new AbortController()
-        setDetail(null)
-        setFailure(null)
-        const query = new URLSearchParams({ workspaceId, id: task.id }).toString()
+        let stopped = false;
+        const controller = new AbortController();
+        setDetail(null);
+        setFailure(null);
+        const query = new URLSearchParams({ workspaceId, id: task.id }).toString();
         requestJson(apiPath('task') + '?' + query, { signal: controller.signal })
-          .then(body => { if (!stopped) setDetail(body.task) })
-          .catch(error => {
-            if (!stopped) setFailure(String(error && error.message ? error.message : error))
+          .then((body) => {
+            if (!stopped) setDetail(body.task);
           })
-        return () => { stopped = true; controller.abort() }
-      }, [workspaceId, task.id, attempt])
+          .catch((error) => {
+            if (!stopped) setFailure(String(error && error.message ? error.message : error));
+          });
+        return () => {
+          stopped = true;
+          controller.abort();
+        };
+      }, [workspaceId, task.id, attempt]);
 
-      const currentModel = detail && detail.modelSelection ? detail.modelSelection : null
-      const currentModelKey = currentModel ? currentModel.provider + '\u0000' + currentModel.model : ''
-      const currentPermission = detail && detail.permission ? detail.permission : ''
-      const editModelChoices = (Array.isArray(modelChoices) ? modelChoices : []).map(choice =>
-        currentModelKey && choice.key === currentModelKey ? { ...choice, selection: currentModel } : choice)
-      if (currentModel && !editModelChoices.some(choice => choice.key === currentModelKey)) {
+      const currentModel = detail && detail.modelSelection ? detail.modelSelection : null;
+      const currentModelKey = currentModel ? currentModel.provider + '\u0000' + currentModel.model : '';
+      const currentPermission = detail && detail.permission ? detail.permission : '';
+      const editModelChoices = (Array.isArray(modelChoices) ? modelChoices : []).map((choice) =>
+        currentModelKey && choice.key === currentModelKey ? { ...choice, selection: currentModel } : choice,
+      );
+      if (currentModel && !editModelChoices.some((choice) => choice.key === currentModelKey)) {
         editModelChoices.push({
           key: currentModelKey,
           label: currentModel.provider + ' · ' + currentModel.model,
           selection: currentModel,
-        })
+        });
       }
-      const editPermissionOptions = Array.isArray(permissionOptions) ? permissionOptions : []
-      if (currentPermission && !editPermissionOptions.some(option => option.value === currentPermission)) {
-        editPermissionOptions.push({ value: currentPermission, name: currentPermission })
+      const editPermissionOptions = Array.isArray(permissionOptions) ? permissionOptions : [];
+      if (currentPermission && !editPermissionOptions.some((option) => option.value === currentPermission)) {
+        editPermissionOptions.push({ value: currentPermission, name: currentPermission });
       }
 
       function beginEdit() {
-        if (!detail || !editable) return
+        if (!detail || !editable) return;
         setDraft({
           title: detail.title || '',
           prompt: detail.prompt || '',
           evidence: detail.evidence || '',
           model: currentModelKey,
           permission: detail.permission || '',
-        })
-        setSaveError(null)
-        setSaved(false)
-        setConfirmDelete(false)
-        setEditing(true)
+        });
+        setSaveError(null);
+        setSaved(false);
+        setConfirmDelete(false);
+        setEditing(true);
       }
 
       async function saveEdit() {
-        if (!draft || saving) return
-        if (!draft.prompt.trim()) { setSaveError(t('promptRequired')); return }
-        setSaving(true)
-        setSaveError(null)
+        if (!draft || saving) return;
+        if (!draft.prompt.trim()) {
+          setSaveError(t('promptRequired'));
+          return;
+        }
+        setSaving(true);
+        setSaveError(null);
         try {
-          const modelChoice = editModelChoices.find(choice => choice.key === draft.model)
+          const modelChoice = editModelChoices.find((choice) => choice.key === draft.model);
           const patch = {
             title: draft.title.trim() || null,
             prompt: draft.prompt,
             evidence: draft.evidence.trim() || null,
             modelSelection: modelChoice ? modelChoice.selection : null,
             permission: draft.permission || null,
-          }
+          };
           await requestJson(apiPath('edit'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ workspaceId, index, task: patch }),
-          })
-          setEditing(false)
-          setDraft(null)
-          setSaved(true)
-          setAttempt(value => value + 1)
-          if (onChanged) onChanged()
+          });
+          setEditing(false);
+          setDraft(null);
+          setSaved(true);
+          setAttempt((value) => value + 1);
+          if (onChanged) onChanged();
         } catch (error) {
-          setSaveError(String(error && error.message ? error.message : error))
+          setSaveError(String(error && error.message ? error.message : error));
         } finally {
-          setSaving(false)
+          setSaving(false);
         }
       }
 
       async function removeThisTask() {
-        if (deleting) return
-        setDeleting(true)
-        setDeleteError(null)
+        if (deleting) return;
+        setDeleting(true);
+        setDeleteError(null);
         try {
           await requestJson(apiPath('remove-task'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ workspaceId, index }),
-          })
-          setConfirmDelete(false)
-          setDeleting(false)
-          if (onChanged) onChanged(t('deleteSuccess'))
+          });
+          setConfirmDelete(false);
+          setDeleting(false);
+          if (onChanged) onChanged(t('deleteSuccess'));
         } catch (error) {
-          setDeleteError(String(error && error.message ? error.message : error))
-          setDeleting(false)
+          setDeleteError(String(error && error.message ? error.message : error));
+          setDeleting(false);
         }
       }
 
       if (editing && draft) {
-        return h('div', { className: 'fq-taskDetail' },
-          h('div', { className: 'fq-editForm' },
-            h('div', { className: 'fq-editHead' },
+        return h(
+          'div',
+          { className: 'fq-taskDetail' },
+          h(
+            'div',
+            { className: 'fq-editForm' },
+            h(
+              'div',
+              { className: 'fq-editHead' },
               h('strong', null, t('editTask')),
-              h('span', { className: 'fq-muted' }, t('editHint'))),
-            h('label', { className: 'fq-field' },
+              h('span', { className: 'fq-muted' }, t('editHint')),
+            ),
+            h(
+              'label',
+              { className: 'fq-field' },
               h('span', { className: 'fq-fieldLabel' }, t('editTitleLabel')),
               h('input', {
-                className: 'fq-input', value: draft.title, disabled: saving,
-                onChange: event => setDraft({ ...draft, title: event.target.value }),
-              })),
-            h('label', { className: 'fq-field' },
+                className: 'fq-input',
+                value: draft.title,
+                disabled: saving,
+                onChange: (event) => setDraft({ ...draft, title: event.target.value }),
+              }),
+            ),
+            h(
+              'label',
+              { className: 'fq-field' },
               h('span', { className: 'fq-fieldLabel' }, t('addPromptLabel')),
               h('textarea', {
-                className: 'fq-textarea', value: draft.prompt, disabled: saving,
-                onChange: event => setDraft({ ...draft, prompt: event.target.value }),
-              })),
-            h('label', { className: 'fq-field' },
+                className: 'fq-textarea',
+                value: draft.prompt,
+                disabled: saving,
+                onChange: (event) => setDraft({ ...draft, prompt: event.target.value }),
+              }),
+            ),
+            h(
+              'label',
+              { className: 'fq-field' },
               h('span', { className: 'fq-fieldLabel' }, t('evidence')),
               h('span', { className: 'fq-fieldHint' }, t('editEvidenceHint')),
               h('input', {
-                className: 'fq-input', value: draft.evidence, disabled: saving,
-                onChange: event => setDraft({ ...draft, evidence: event.target.value }),
-              })),
-            h('label', { className: 'fq-field' },
+                className: 'fq-input',
+                value: draft.evidence,
+                disabled: saving,
+                onChange: (event) => setDraft({ ...draft, evidence: event.target.value }),
+              }),
+            ),
+            h(
+              'label',
+              { className: 'fq-field' },
               h('span', { className: 'fq-fieldLabel' }, t('modelLabel')),
-              h('select', {
-                className: 'fq-select', value: draft.model, disabled: saving,
-                onChange: event => setDraft({ ...draft, model: event.target.value }),
-              },
+              h(
+                'select',
+                {
+                  className: 'fq-select',
+                  value: draft.model,
+                  disabled: saving,
+                  onChange: (event) => setDraft({ ...draft, model: event.target.value }),
+                },
                 h('option', { value: '' }, t('modelDefaultOption')),
-                ...editModelChoices.map(choice => h('option', { key: choice.key, value: choice.key }, choice.label)))),
-            h('label', { className: 'fq-field' },
+                ...editModelChoices.map((choice) => h('option', { key: choice.key, value: choice.key }, choice.label)),
+              ),
+            ),
+            h(
+              'label',
+              { className: 'fq-field' },
               h('span', { className: 'fq-fieldLabel' }, t('permissionLabel')),
-              h('select', {
-                className: 'fq-select', value: draft.permission, disabled: saving,
-                onChange: event => setDraft({ ...draft, permission: event.target.value }),
-              },
+              h(
+                'select',
+                {
+                  className: 'fq-select',
+                  value: draft.permission,
+                  disabled: saving,
+                  onChange: (event) => setDraft({ ...draft, permission: event.target.value }),
+                },
                 h('option', { value: '' }, t('permissionDefaultOption')),
-                ...editPermissionOptions.map(option => h('option', {
-                  key: option.value, value: option.value, title: option.description || option.name,
-                }, ['read-only', 'workspace-write', 'danger-full-access'].includes(option.value)
-                  ? permissionName(option.value, t) : (option.name || option.value))))),
+                ...editPermissionOptions.map((option) =>
+                  h(
+                    'option',
+                    {
+                      key: option.value,
+                      value: option.value,
+                      title: option.description || option.name,
+                    },
+                    ['read-only', 'workspace-write', 'danger-full-access'].includes(option.value)
+                      ? permissionName(option.value, t)
+                      : option.name || option.value,
+                  ),
+                ),
+              ),
+            ),
             saveError ? h('p', { className: 'fq-errorText' }, saveError) : null,
-            h('div', { className: 'fq-formRow' },
-              h(Button, { variant: 'primary', disabled: saving, onClick: saveEdit }, saving ? t('needing') : t('saveEdit')),
-              h(Button, { disabled: saving, onClick: () => { setEditing(false); setDraft(null); setSaveError(null) } }, t('cancel')))))
+            h(
+              'div',
+              { className: 'fq-formRow' },
+              h(
+                Button,
+                { variant: 'primary', disabled: saving, onClick: saveEdit },
+                saving ? t('needing') : t('saveEdit'),
+              ),
+              h(
+                Button,
+                {
+                  disabled: saving,
+                  onClick: () => {
+                    setEditing(false);
+                    setDraft(null);
+                    setSaveError(null);
+                  },
+                },
+                t('cancel'),
+              ),
+            ),
+          ),
+        );
       }
 
-      return h('div', { className: 'fq-taskDetail' },
+      return h(
+        'div',
+        { className: 'fq-taskDetail' },
         h('div', { className: 'fq-detailLabel' }, t('promptTitle')),
-        failure ? h('div', null,
-          h('p', { className: 'fq-errorText' }, t('loadFailed') + failure),
-          h('button', { type: 'button', className: 'fq-btn', onClick: () => setAttempt(value => value + 1) }, t('retryLoad'))) :
-          detail ? h('pre', { className: 'fq-pre' }, detail.prompt) :
-            h('p', { className: 'fq-muted' }, t('needing')),
-        task.modelSelection ? h('div', { className: 'fq-evidence' },
-          h('span', { className: 'fq-detailLabel' }, t('modelLabel')),
-          h('code', { className: 'fq-mono' },
-            task.modelSelection.provider + ' / ' + task.modelSelection.model +
-            (task.modelSelection.reasoningEffort ? ' · ' + task.modelSelection.reasoningEffort : ''))) : null,
-        task.permission ? h('div', { className: 'fq-evidence' },
-          h('span', { className: 'fq-detailLabel' }, t('permissionLabel')),
-          h('span', null, permissionName(task.permission, t))) : null,
-        task.evidence ? h('div', { className: 'fq-evidence' },
-          h('span', { className: 'fq-detailLabel' }, t('evidence')),
-          h('code', { className: 'fq-mono' }, task.evidence),
-          h('span', { className: 'fq-detailLabel' }, t('evidenceNote'))) : null,
+        failure
+          ? h(
+              'div',
+              null,
+              h('p', { className: 'fq-errorText' }, t('loadFailed') + failure),
+              h(
+                'button',
+                { type: 'button', className: 'fq-btn', onClick: () => setAttempt((value) => value + 1) },
+                t('retryLoad'),
+              ),
+            )
+          : detail
+            ? h('pre', { className: 'fq-pre' }, detail.prompt)
+            : h('p', { className: 'fq-muted' }, t('needing')),
+        task.modelSelection
+          ? h(
+              'div',
+              { className: 'fq-evidence' },
+              h('span', { className: 'fq-detailLabel' }, t('modelLabel')),
+              h(
+                'code',
+                { className: 'fq-mono' },
+                task.modelSelection.provider +
+                  ' / ' +
+                  task.modelSelection.model +
+                  (task.modelSelection.reasoningEffort ? ' · ' + task.modelSelection.reasoningEffort : ''),
+              ),
+            )
+          : null,
+        task.permission
+          ? h(
+              'div',
+              { className: 'fq-evidence' },
+              h('span', { className: 'fq-detailLabel' }, t('permissionLabel')),
+              h('span', null, permissionName(task.permission, t)),
+            )
+          : null,
+        task.evidence
+          ? h(
+              'div',
+              { className: 'fq-evidence' },
+              h('span', { className: 'fq-detailLabel' }, t('evidence')),
+              h('code', { className: 'fq-mono' }, task.evidence),
+              h('span', { className: 'fq-detailLabel' }, t('evidenceNote')),
+            )
+          : null,
         saved ? h('p', { className: 'fq-muted' }, t('editSaved')) : null,
-        confirmDelete ? h('div', { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('deleteConfirm') },
-          h('h4', null, t('deleteConfirm')),
-          h('p', null, t('deleteConfirmBody')),
-          deleteError ? h('p', { className: 'fq-errorText' }, deleteError) : null,
-          h('div', { className: 'fq-formRow' },
-            h(Button, { variant: 'primary', disabled: deleting, onClick: removeThisTask }, deleting ? t('needing') : t('confirmDelete')),
-            h(Button, { disabled: deleting, onClick: () => { setConfirmDelete(false); setDeleteError(null) } }, t('cancel')))) : null,
-        h('div', { className: 'fq-taskFoot' },
+        confirmDelete
+          ? h(
+              'div',
+              { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('deleteConfirm') },
+              h('h4', null, t('deleteConfirm')),
+              h('p', null, t('deleteConfirmBody')),
+              deleteError ? h('p', { className: 'fq-errorText' }, deleteError) : null,
+              h(
+                'div',
+                { className: 'fq-formRow' },
+                h(
+                  Button,
+                  { variant: 'primary', disabled: deleting, onClick: removeThisTask },
+                  deleting ? t('needing') : t('confirmDelete'),
+                ),
+                h(
+                  Button,
+                  {
+                    disabled: deleting,
+                    onClick: () => {
+                      setConfirmDelete(false);
+                      setDeleteError(null);
+                    },
+                  },
+                  t('cancel'),
+                ),
+              ),
+            )
+          : null,
+        h(
+          'div',
+          { className: 'fq-taskFoot' },
           history && history.finished ? h('span', null, t('finishedAt') + ' ' + formatDate(history.finished)) : null,
-          editable && detail ? h('button', { type: 'button', className: 'fq-link', onClick: beginEdit }, t('editTask')) : null,
-          editable && detail ? h('button', {
-            type: 'button', className: 'fq-link fq-dangerLink',
-            onClick: () => { setConfirmDelete(true); setDeleteError(null) },
-          }, t('deleteTask')) : null,
-          session ? h('button', { type: 'button', className: 'fq-link', onClick: () => onOpenSession(session) }, t('openSession')) : null))
+          editable && detail
+            ? h('button', { type: 'button', className: 'fq-link', onClick: beginEdit }, t('editTask'))
+            : null,
+          editable && detail
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fq-link fq-dangerLink',
+                  onClick: () => {
+                    setConfirmDelete(true);
+                    setDeleteError(null);
+                  },
+                },
+                t('deleteTask'),
+              )
+            : null,
+          session
+            ? h(
+                'button',
+                { type: 'button', className: 'fq-link', onClick: () => onOpenSession(session) },
+                t('openSession'),
+              )
+            : null,
+        ),
+      );
     }
 
-    function TaskRow({ task, index, state, history, q, workspaceId, t, expanded, onToggle, onOpenSession, modelChoices, permissionOptions, onChanged }) {
-      const label = state === 'done' ? t('taskDone') : state === 'active' ? t('taskCurrent') : t('taskUpcoming')
-      const editable = state === 'upcoming' ||
-        (state === 'active' && (q.phase === 'blocked' || (q.phase === 'ready' && !q.enabled)))
-      let session = null
-      if (state === 'active') session = q.session
-      if (history) session = history.session
-      return h('li', { className: 'fq-task fq-task--' + state },
-        h('div', { className: 'fq-taskRow' },
-          h('button', {
-            type: 'button', className: 'fq-taskToggle',
-            'aria-expanded': expanded ? 'true' : 'false',
-            onClick: () => onToggle(task.id),
-          },
-            h('span', { className: 'fq-taskIndex', 'aria-hidden': true },
-              state === 'done' ? h(Icon, { name: 'check', size: 14 }) : String(index + 1).padStart(2, '0')),
-            h('span', { className: 'fq-taskText' },
+    function TaskRow({
+      task,
+      index,
+      state,
+      history,
+      q,
+      workspaceId,
+      t,
+      expanded,
+      onToggle,
+      onOpenSession,
+      modelChoices,
+      permissionOptions,
+      onChanged,
+    }) {
+      const label = state === 'done' ? t('taskDone') : state === 'active' ? t('taskCurrent') : t('taskUpcoming');
+      const editable =
+        state === 'upcoming' || (state === 'active' && (q.phase === 'blocked' || (q.phase === 'ready' && !q.enabled)));
+      let session = null;
+      if (state === 'active') session = q.session;
+      if (history) session = history.session;
+      return h(
+        'li',
+        { className: 'fq-task fq-task--' + state },
+        h(
+          'div',
+          { className: 'fq-taskRow' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'fq-taskToggle',
+              'aria-expanded': expanded ? 'true' : 'false',
+              onClick: () => onToggle(task.id),
+            },
+            h(
+              'span',
+              { className: 'fq-taskIndex', 'aria-hidden': true },
+              state === 'done' ? h(Icon, { name: 'check', size: 14 }) : String(index + 1).padStart(2, '0'),
+            ),
+            h(
+              'span',
+              { className: 'fq-taskText' },
               h('span', { className: 'fq-taskTitle' }, task.title || task.id),
-              h('span', { className: 'fq-taskSub' }, task.id + (task.evidence ? ' · ' + task.evidence : ''))),
+              h('span', { className: 'fq-taskSub' }, task.id + (task.evidence ? ' · ' + task.evidence : '')),
+            ),
             h('span', { className: 'fq-taskState' }, label),
-            h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }))),
-        expanded ? h(TaskDetail, {
-          workspaceId, index, task, t, history, session, onOpenSession,
-          editable, modelChoices, permissionOptions, onChanged,
-        }) : null)
+            h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
+          ),
+        ),
+        expanded
+          ? h(TaskDetail, {
+              workspaceId,
+              index,
+              task,
+              t,
+              history,
+              session,
+              onOpenSession,
+              editable,
+              modelChoices,
+              permissionOptions,
+              onChanged,
+            })
+          : null,
+      );
     }
 
     function FlowQueuePage(props) {
-      const { t } = props
+      const { t } = props;
       const [selectedId, setSelectedId] = useState(() => {
-        try { return window.localStorage.getItem(STORAGE_KEY) || '' } catch { return '' }
-      })
-      const [refreshTick, setRefreshTick] = useState(0)
-      const { snapshot, failure, loading } = useFlowSnapshot(refreshTick)
-      const [notice, setNotice] = useState(null)
-      const [pending, setPending] = useState(null)
-      const [confirm, setConfirm] = useState(null)
-      const [entryTab, setEntryTab] = useState('plan')
-      const [taskFilter, setTaskFilter] = useState('all')
-      const [planText, setPlanText] = useState('')
-      const [addId, setAddId] = useState('')
-      const [addPrompt, setAddPrompt] = useState('')
-      const [expandedTask, setExpandedTask] = useState(null)
-      const [addModel, setAddModel] = useState('')
-      const [addPermission, setAddPermission] = useState('')
-      const [modelCatalog, setModelCatalog] = useState(null)
-      const [permissionCatalog, setPermissionCatalog] = useState(null)
+        try {
+          return window.localStorage.getItem(STORAGE_KEY) || '';
+        } catch {
+          return '';
+        }
+      });
+      const [refreshTick, setRefreshTick] = useState(0);
+      const { snapshot, failure, loading } = useFlowSnapshot(refreshTick);
+      const [notice, setNotice] = useState(null);
+      const [pending, setPending] = useState(null);
+      const [confirm, setConfirm] = useState(null);
+      const [entryTab, setEntryTab] = useState('plan');
+      const [taskFilter, setTaskFilter] = useState('all');
+      const [planText, setPlanText] = useState('');
+      const [addId, setAddId] = useState('');
+      const [addPrompt, setAddPrompt] = useState('');
+      const [expandedTask, setExpandedTask] = useState(null);
+      const [addModel, setAddModel] = useState('');
+      const [addPermission, setAddPermission] = useState('');
+      const [modelCatalog, setModelCatalog] = useState(null);
+      const [permissionCatalog, setPermissionCatalog] = useState(null);
 
       useEffect(() => {
-        let alive = true
-        const controller = new AbortController()
+        let alive = true;
+        const controller = new AbortController();
         requestJson(apiPath('catalog'), { signal: controller.signal })
-          .then(body => {
-            if (!alive) return
-            setModelCatalog(body.models)
-            setPermissionCatalog(body.permissions)
+          .then((body) => {
+            if (!alive) return;
+            setModelCatalog(body.models);
+            setPermissionCatalog(body.permissions);
           })
-          .catch(() => {})
-        return () => { alive = false; controller.abort() }
-      }, [])
+          .catch(() => {});
+        return () => {
+          alive = false;
+          controller.abort();
+        };
+      }, []);
 
-      const modelChoices = []
+      const modelChoices = [];
       if (modelCatalog && Array.isArray(modelCatalog.groups)) {
         for (const group of modelCatalog.groups) {
-          for (const model of (group.models || [])) {
+          for (const model of group.models || []) {
             modelChoices.push({
               key: group.id + '\u0000' + model.id,
               label: (group.name || group.id) + ' · ' + (model.name || model.id),
-              selection: { provider: group.id, model: model.id,
-                ...(model.reasoning && model.reasoning.defaultEffort ? { reasoningEffort: model.reasoning.defaultEffort } : {}) },
-            })
+              selection: {
+                provider: group.id,
+                model: model.id,
+                ...(model.reasoning && model.reasoning.defaultEffort
+                  ? { reasoningEffort: model.reasoning.defaultEffort }
+                  : {}),
+              },
+            });
           }
         }
       }
-      const catalogPermissions = permissionCatalog && Array.isArray(permissionCatalog.options) ? permissionCatalog.options : null
-      const permissionOptions = catalogPermissions && catalogPermissions.length
-        ? catalogPermissions
-        : [{ value: 'read-only', name: t('permReadOnly') }, { value: 'workspace-write', name: t('permWorkspace') }, { value: 'danger-full-access', name: t('permFull') }]
+      const catalogPermissions =
+        permissionCatalog && Array.isArray(permissionCatalog.options) ? permissionCatalog.options : null;
+      const permissionOptions =
+        catalogPermissions && catalogPermissions.length
+          ? catalogPermissions
+          : [
+              { value: 'read-only', name: t('permReadOnly') },
+              { value: 'workspace-write', name: t('permWorkspace') },
+              { value: 'danger-full-access', name: t('permFull') },
+            ];
 
-      const workspaces = snapshot && Array.isArray(snapshot.workspaces) ? snapshot.workspaces : []
-      const selected = workspaces.find(w => w.id === selectedId) ||
-        workspaces.find(w => w.queue || w.isExternal) || workspaces[0] || null
-      const q = selected && selected.queue ? selected.queue : null
-      const current = q && q.cursor < q.total ? q.tasks[q.cursor] : null
-      const canReset = Boolean(q && !q.enabled && q.phase !== 'creating' && q.phase !== 'running')
-      const canAdd = Boolean(selected && !selected.isExternal && !selected.readError && (!q || !['blocked', 'done'].includes(q.phase)))
-      const queueModelValue = q && q.modelSelection
-        ? q.modelSelection.provider + '\u0000' + q.modelSelection.model
-        : ''
-      const queueModelChoices = modelChoices.map(choice => queueModelValue && choice.key === queueModelValue
-        ? { ...choice, selection: q.modelSelection } : choice)
-      if (queueModelValue && !queueModelChoices.some(choice => choice.key === queueModelValue)) {
+      const workspaces = snapshot && Array.isArray(snapshot.workspaces) ? snapshot.workspaces : [];
+      const selected =
+        workspaces.find((w) => w.id === selectedId) ||
+        workspaces.find((w) => w.queue || w.isExternal) ||
+        workspaces[0] ||
+        null;
+      const q = selected && selected.queue ? selected.queue : null;
+      const current = q && q.cursor < q.total ? q.tasks[q.cursor] : null;
+      const canReset = Boolean(q && !q.enabled && q.phase !== 'creating' && q.phase !== 'running');
+      const canAdd = Boolean(
+        selected && !selected.isExternal && !selected.readError && (!q || !['blocked', 'done'].includes(q.phase)),
+      );
+      const queueModelValue =
+        q && q.modelSelection ? q.modelSelection.provider + '\u0000' + q.modelSelection.model : '';
+      const queueModelChoices = modelChoices.map((choice) =>
+        queueModelValue && choice.key === queueModelValue ? { ...choice, selection: q.modelSelection } : choice,
+      );
+      if (queueModelValue && !queueModelChoices.some((choice) => choice.key === queueModelValue)) {
         queueModelChoices.push({
           key: queueModelValue,
           label: q.modelSelection.provider + ' · ' + q.modelSelection.model,
           selection: q.modelSelection,
-        })
+        });
       }
 
       useEffect(() => {
-        setNotice(null)
-        setConfirm(null)
-        setExpandedTask(null)
-        setEntryTab('plan')
-        setTaskFilter('all')
-      }, [selected && selected.id])
+        setNotice(null);
+        setConfirm(null);
+        setExpandedTask(null);
+        setEntryTab('plan');
+        setTaskFilter('all');
+      }, [selected && selected.id]);
 
       useEffect(() => {
-        if (confirm === 'retry' && !(q && q.phase === 'blocked')) setConfirm(null)
-        if (confirm === 'reset' && !canReset) setConfirm(null)
-      }, [confirm, q && q.phase, q && q.enabled, canReset])
+        if (confirm === 'retry' && !(q && q.phase === 'blocked')) setConfirm(null);
+        if (confirm === 'reset' && !canReset) setConfirm(null);
+      }, [confirm, q && q.phase, q && q.enabled, canReset]);
 
       async function run(key, input, successText, extra) {
-        if (!selected || pending) return
-        setPending(key)
-        setNotice(null)
+        if (!selected || pending) return;
+        setPending(key);
+        setNotice(null);
         try {
           const body = await requestJson(apiPath('command'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify(extra ? { workspaceId: selected.id, ...extra } : { workspaceId: selected.id, input }),
-          })
-          setNotice({ kind: 'success', text: successText || t('actionDone'), detail: body.text })
-          if (key === 'load') setPlanText('')
-          if (key === 'add') { setAddId(''); setAddPrompt(''); setAddModel(''); setAddPermission('') }
-          setConfirm(null)
+          });
+          setNotice({ kind: 'success', text: successText || t('actionDone'), detail: body.text });
+          if (key === 'load') setPlanText('');
+          if (key === 'add') {
+            setAddId('');
+            setAddPrompt('');
+            setAddModel('');
+            setAddPermission('');
+          }
+          setConfirm(null);
         } catch (error) {
-          setNotice({ kind: 'error', text: String(error && error.message ? error.message : error) })
+          setNotice({ kind: 'error', text: String(error && error.message ? error.message : error) });
         } finally {
-          setPending(null)
-          setRefreshTick(value => value + 1)
+          setPending(null);
+          setRefreshTick((value) => value + 1);
         }
       }
 
       async function changeQueueModel(value) {
-        if (!selected || !q || pending) return
-        const choice = queueModelChoices.find(choice => choice.key === value)
-        setPending('queue-model')
-        setNotice(null)
+        if (!selected || !q || pending) return;
+        const choice = queueModelChoices.find((choice) => choice.key === value);
+        setPending('queue-model');
+        setNotice(null);
         try {
           const body = await requestJson(apiPath('queue-model'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ workspaceId: selected.id, modelSelection: choice ? choice.selection : null }),
-          })
-          setNotice({ kind: 'success', text: t('queueModelSaved'), detail: body.text })
-          setRefreshTick(value => value + 1)
+          });
+          setNotice({ kind: 'success', text: t('queueModelSaved'), detail: body.text });
+          setRefreshTick((value) => value + 1);
         } catch (error) {
-          setNotice({ kind: 'error', text: String(error && error.message ? error.message : error) })
+          setNotice({ kind: 'error', text: String(error && error.message ? error.message : error) });
         } finally {
-          setPending(null)
+          setPending(null);
         }
       }
 
       function chooseWorkspace(id) {
-        if (pending) return
-        setSelectedId(id)
-        try { window.localStorage.setItem(STORAGE_KEY, id) } catch {}
+        if (pending) return;
+        setSelectedId(id);
+        try {
+          window.localStorage.setItem(STORAGE_KEY, id);
+        } catch {}
       }
 
       function tryOpenSession(sessionId) {
-        if (!sessionId) return
-        let opened = false
-        try { opened = props.openSession(sessionId) } catch { opened = false }
-        if (!opened) setNotice({ kind: 'error', text: t('openSessionFailed') })
+        if (!sessionId) return;
+        let opened = false;
+        try {
+          opened = props.openSession(sessionId);
+        } catch {
+          opened = false;
+        }
+        if (!opened) setNotice({ kind: 'error', text: t('openSessionFailed') });
       }
 
       function submitPlan() {
-        if (pending) return
-        const text = planText.trim()
-        if (!text) { setNotice({ kind: 'error', text: t('planRequired') }); return }
-        try { JSON.parse(text) } catch (error) {
-          setNotice({ kind: 'error', text: t('jsonInvalid') + ' ' + String(error && error.message ? error.message : error) })
-          return
+        if (pending) return;
+        const text = planText.trim();
+        if (!text) {
+          setNotice({ kind: 'error', text: t('planRequired') });
+          return;
         }
-        run('load', 'load ' + text, t('loadSuccess'))
+        try {
+          JSON.parse(text);
+        } catch (error) {
+          setNotice({
+            kind: 'error',
+            text: t('jsonInvalid') + ' ' + String(error && error.message ? error.message : error),
+          });
+          return;
+        }
+        run('load', 'load ' + text, t('loadSuccess'));
       }
 
       function submitAdd() {
-        if (pending) return
-        const id = addId.trim()
-        const prompt = addPrompt.trim()
-        if (!id || !prompt) { setNotice({ kind: 'error', text: t('addRequired') }); return }
-        const modelChoice = modelChoices.find(choice => choice.key === addModel)
-        const task = { id, prompt }
-        if (modelChoice) task.modelSelection = modelChoice.selection
-        if (addPermission) task.permission = addPermission
-        run('add', undefined, t('addSuccess'), { task })
+        if (pending) return;
+        const id = addId.trim();
+        const prompt = addPrompt.trim();
+        if (!id || !prompt) {
+          setNotice({ kind: 'error', text: t('addRequired') });
+          return;
+        }
+        const modelChoice = modelChoices.find((choice) => choice.key === addModel);
+        const task = { id, prompt };
+        if (modelChoice) task.modelSelection = modelChoice.selection;
+        if (addPermission) task.permission = addPermission;
+        run('add', undefined, t('addSuccess'), { task });
       }
 
       function addOptionFields() {
         const optionElements = [
           h('option', { key: 'model-default', value: '' }, t('modelDefaultOption')),
-          ...modelChoices.map(choice => h('option', { key: choice.key, value: choice.key }, choice.label)),
-        ]
-        const modelField = h('label', { key: 'model', className: 'fq-field' },
+          ...modelChoices.map((choice) => h('option', { key: choice.key, value: choice.key }, choice.label)),
+        ];
+        const modelField = h(
+          'label',
+          { key: 'model', className: 'fq-field' },
           h('span', { className: 'fq-fieldLabel' }, t('modelLabel')),
-          h('select', {
-            className: 'fq-select', value: addModel, disabled: Boolean(pending),
-            onChange: event => setAddModel(event.target.value),
-          }, ...optionElements))
+          h(
+            'select',
+            {
+              className: 'fq-select',
+              value: addModel,
+              disabled: Boolean(pending),
+              onChange: (event) => setAddModel(event.target.value),
+            },
+            ...optionElements,
+          ),
+        );
         const permissionElements = [
           h('option', { key: 'permission-default', value: '' }, t('permissionDefaultOption')),
-          ...permissionOptions.map(option => h('option', {
-            key: option.value, value: option.value, title: option.description || option.name,
-          }, ['read-only', 'workspace-write', 'danger-full-access'].includes(option.value)
-            ? permissionName(option.value, t) : (option.name || option.value))),
-        ]
-        const permissionField = h('label', { key: 'permission', className: 'fq-field' },
+          ...permissionOptions.map((option) =>
+            h(
+              'option',
+              {
+                key: option.value,
+                value: option.value,
+                title: option.description || option.name,
+              },
+              ['read-only', 'workspace-write', 'danger-full-access'].includes(option.value)
+                ? permissionName(option.value, t)
+                : option.name || option.value,
+            ),
+          ),
+        ];
+        const permissionField = h(
+          'label',
+          { key: 'permission', className: 'fq-field' },
           h('span', { className: 'fq-fieldLabel' }, t('permissionLabel')),
-          h('select', {
-            className: 'fq-select', value: addPermission, disabled: Boolean(pending),
-            onChange: event => setAddPermission(event.target.value),
-          }, ...permissionElements))
-        return [modelField, permissionField]
+          h(
+            'select',
+            {
+              className: 'fq-select',
+              value: addPermission,
+              disabled: Boolean(pending),
+              onChange: (event) => setAddPermission(event.target.value),
+            },
+            ...permissionElements,
+          ),
+        );
+        return [modelField, permissionField];
       }
 
-      const sideItems = workspaces.map(workspace => {
-        const isActive = Boolean(selected && workspace.id === selected.id)
-        const qq = workspace.queue
-        let meta
-        if (workspace.isExternal) meta = t('externalBadge')
-        else if (!qq) meta = t('noQueue')
-        else meta = qq.cursor + '/' + qq.total
-        return h('button', {
-          key: workspace.id, type: 'button', className: 'fq-ws',
-          'aria-current': isActive ? 'page' : undefined,
-          'aria-label': (workspace.title || workspace.path) + ' — ' + phaseLabel(workspace, t),
-          disabled: Boolean(pending),
-          title: workspace.path,
-          onClick: () => chooseWorkspace(workspace.id),
-        },
+      const sideItems = workspaces.map((workspace) => {
+        const isActive = Boolean(selected && workspace.id === selected.id);
+        const qq = workspace.queue;
+        let meta;
+        if (workspace.isExternal) meta = t('externalBadge');
+        else if (!qq) meta = t('noQueue');
+        else meta = qq.cursor + '/' + qq.total;
+        return h(
+          'button',
+          {
+            key: workspace.id,
+            type: 'button',
+            className: 'fq-ws',
+            'aria-current': isActive ? 'page' : undefined,
+            'aria-label': (workspace.title || workspace.path) + ' — ' + phaseLabel(workspace, t),
+            disabled: Boolean(pending),
+            title: workspace.path,
+            onClick: () => chooseWorkspace(workspace.id),
+          },
           h('span', { className: 'fq-wsDot', 'data-tone': phaseTone(workspace), 'aria-hidden': true }),
-          h('span', { className: 'fq-wsCopy' },
+          h(
+            'span',
+            { className: 'fq-wsCopy' },
             h('span', { className: 'fq-wsTitle' }, workspace.title || workspace.path),
-            h('span', { className: 'fq-wsPath' }, workspace.path)),
-          h('span', { className: 'fq-wsMeta' }, meta))
-      })
+            h('span', { className: 'fq-wsPath' }, workspace.path),
+          ),
+          h('span', { className: 'fq-wsMeta' }, meta),
+        );
+      });
 
-      let mainContent = null
+      let mainContent = null;
       if (!snapshot) {
-        mainContent = h('section', { className: 'fq-card fq-workspaceEmpty' },
-          h('div', null, loading ? t('refreshing') : t('loadFailed') + (failure || '')))
+        mainContent = h(
+          'section',
+          { className: 'fq-card fq-workspaceEmpty' },
+          h('div', null, loading ? t('refreshing') : t('loadFailed') + (failure || '')),
+        );
       } else if (!selected) {
-        mainContent = h('section', { className: 'fq-card fq-workspaceEmpty' }, h('p', null, t('noWorkspaces')))
+        mainContent = h('section', { className: 'fq-card fq-workspaceEmpty' }, h('p', null, t('noWorkspaces')));
       } else if (selected.isExternal) {
-        const ext = selected.external || {}
-        mainContent = h('section', { className: 'fq-card' },
-          h('div', { className: 'fq-badges' }, h('span', { className: 'fq-badge fq-badge--brand' }, t('externalBadge'))),
+        const ext = selected.external || {};
+        mainContent = h(
+          'section',
+          { className: 'fq-card' },
+          h(
+            'div',
+            { className: 'fq-badges' },
+            h('span', { className: 'fq-badge fq-badge--brand' }, t('externalBadge')),
+          ),
           h('h2', { className: 'fq-headline' }, t('externalTitle')),
           h('p', { className: 'fq-sub' }, t('externalBody')),
           ext.error ? h('p', { className: 'fq-muted' }, t('externalReadFailed') + ext.error) : null,
-          h('dl', { className: 'fq-facts' },
+          h(
+            'dl',
+            { className: 'fq-facts' },
             h('div', { className: 'fq-fact' }, h('dt', null, t('externalItem')), h('dd', null, ext.item || '—')),
             h('div', { className: 'fq-fact' }, h('dt', null, t('externalPhase')), h('dd', null, ext.phase || '—')),
-            h('div', { className: 'fq-fact' }, h('dt', null, t('externalSession')),
-              h('dd', null, ext.session ? h('span', { className: 'fq-sessionRow' },
-                h('span', { className: 'fq-mono' }, ext.session),
-                h('button', { type: 'button', className: 'fq-link', onClick: () => tryOpenSession(ext.session) }, t('openSession'))) : '—'))))
+            h(
+              'div',
+              { className: 'fq-fact' },
+              h('dt', null, t('externalSession')),
+              h(
+                'dd',
+                null,
+                ext.session
+                  ? h(
+                      'span',
+                      { className: 'fq-sessionRow' },
+                      h('span', { className: 'fq-mono' }, ext.session),
+                      h(
+                        'button',
+                        { type: 'button', className: 'fq-link', onClick: () => tryOpenSession(ext.session) },
+                        t('openSession'),
+                      ),
+                    )
+                  : '—',
+              ),
+            ),
+          ),
+        );
       } else if (selected.readError) {
-        mainContent = h('section', { className: 'fq-card' },
+        mainContent = h(
+          'section',
+          { className: 'fq-card' },
           h('h2', { className: 'fq-headline' }, t('readErrorTitle')),
           h('pre', { className: 'fq-errorText' }, selected.readError),
-          h('p', { className: 'fq-muted' }, '~/.dsh/flow-queue'))
+          h('p', { className: 'fq-muted' }, '~/.dsh/flow-queue'),
+        );
       } else if (!q) {
-        mainContent = h('section', { className: 'fq-card' },
+        mainContent = h(
+          'section',
+          { className: 'fq-card' },
           h('div', { className: 'fq-emptyIcon', 'aria-hidden': true }, h(Icon, { name: 'queue', size: 24 })),
           h('h2', { className: 'fq-headline' }, t('headlineEmpty')),
           h('p', { className: 'fq-sub' }, t('emptyHint')),
-          h('div', { className: 'fq-tabRow', role: 'tablist', 'aria-label': t('headlineEmpty') },
-            h('button', { type: 'button', role: 'tab', className: 'fq-tab', 'aria-selected': entryTab === 'plan' ? 'true' : 'false', onClick: () => setEntryTab('plan') }, t('tabPlan')),
-            h('button', { type: 'button', role: 'tab', className: 'fq-tab', 'aria-selected': entryTab === 'add' ? 'true' : 'false', onClick: () => setEntryTab('add') }, t('tabAdd'))),
-          entryTab === 'plan' ? h('div', { className: 'fq-form' },
-            h('label', { className: 'fq-field', htmlFor: 'fq-plan-json' },
-              h('span', { className: 'fq-fieldLabel' }, t('planLabel')),
-              h('span', { className: 'fq-fieldHint' }, t('planHint')),
-              h('textarea', { id: 'fq-plan-json', className: 'fq-textarea fq-textarea--code', value: planText, onChange: event => setPlanText(event.target.value), spellCheck: false, placeholder: SAMPLE_PLAN })),
-            h('div', { className: 'fq-formRow' },
-              h(Button, { variant: 'primary', icon: 'plus', disabled: Boolean(pending), onClick: submitPlan }, pending === 'load' ? t('needing') : t('loadPlan')),
-              h(Button, { variant: 'quiet', onClick: () => setPlanText(SAMPLE_PLAN), disabled: Boolean(pending) }, t('useSample')))) :
-            h('div', { className: 'fq-form' },
-              h('label', { className: 'fq-field', htmlFor: 'fq-add-id' },
-                h('span', { className: 'fq-fieldLabel' }, t('addIdLabel')),
-                h('span', { className: 'fq-fieldHint' }, t('addIdHint')),
-                h('input', { id: 'fq-add-id', className: 'fq-input', value: addId, onChange: event => setAddId(event.target.value), placeholder: 'MAP', autoCapitalize: 'off', spellCheck: false })),
-              h('label', { className: 'fq-field', htmlFor: 'fq-add-prompt' },
-                h('span', { className: 'fq-fieldLabel' }, t('addPromptLabel')),
-                h('span', { className: 'fq-fieldHint' }, t('addPromptHint')),
-                h('textarea', { id: 'fq-add-prompt', className: 'fq-textarea', value: addPrompt, onChange: event => setAddPrompt(event.target.value) })),
-              ...addOptionFields(),
-              h('div', { className: 'fq-formRow' },
-                h(Button, { variant: 'primary', icon: 'plus', disabled: Boolean(pending), onClick: submitAdd }, pending === 'add' ? t('needing') : t('addTask'))),
-              h('p', { className: 'fq-muted' }, t('addFormHint'))))
+          h(
+            'div',
+            { className: 'fq-tabRow', role: 'tablist', 'aria-label': t('headlineEmpty') },
+            h(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                className: 'fq-tab',
+                'aria-selected': entryTab === 'plan' ? 'true' : 'false',
+                onClick: () => setEntryTab('plan'),
+              },
+              t('tabPlan'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                className: 'fq-tab',
+                'aria-selected': entryTab === 'add' ? 'true' : 'false',
+                onClick: () => setEntryTab('add'),
+              },
+              t('tabAdd'),
+            ),
+          ),
+          entryTab === 'plan'
+            ? h(
+                'div',
+                { className: 'fq-form' },
+                h(
+                  'label',
+                  { className: 'fq-field', htmlFor: 'fq-plan-json' },
+                  h('span', { className: 'fq-fieldLabel' }, t('planLabel')),
+                  h('span', { className: 'fq-fieldHint' }, t('planHint')),
+                  h('textarea', {
+                    id: 'fq-plan-json',
+                    className: 'fq-textarea fq-textarea--code',
+                    value: planText,
+                    onChange: (event) => setPlanText(event.target.value),
+                    spellCheck: false,
+                    placeholder: SAMPLE_PLAN,
+                  }),
+                ),
+                h(
+                  'div',
+                  { className: 'fq-formRow' },
+                  h(
+                    Button,
+                    { variant: 'primary', icon: 'plus', disabled: Boolean(pending), onClick: submitPlan },
+                    pending === 'load' ? t('needing') : t('loadPlan'),
+                  ),
+                  h(
+                    Button,
+                    { variant: 'quiet', onClick: () => setPlanText(SAMPLE_PLAN), disabled: Boolean(pending) },
+                    t('useSample'),
+                  ),
+                ),
+              )
+            : h(
+                'div',
+                { className: 'fq-form' },
+                h(
+                  'label',
+                  { className: 'fq-field', htmlFor: 'fq-add-id' },
+                  h('span', { className: 'fq-fieldLabel' }, t('addIdLabel')),
+                  h('span', { className: 'fq-fieldHint' }, t('addIdHint')),
+                  h('input', {
+                    id: 'fq-add-id',
+                    className: 'fq-input',
+                    value: addId,
+                    onChange: (event) => setAddId(event.target.value),
+                    placeholder: 'MAP',
+                    autoCapitalize: 'off',
+                    spellCheck: false,
+                  }),
+                ),
+                h(
+                  'label',
+                  { className: 'fq-field', htmlFor: 'fq-add-prompt' },
+                  h('span', { className: 'fq-fieldLabel' }, t('addPromptLabel')),
+                  h('span', { className: 'fq-fieldHint' }, t('addPromptHint')),
+                  h('textarea', {
+                    id: 'fq-add-prompt',
+                    className: 'fq-textarea',
+                    value: addPrompt,
+                    onChange: (event) => setAddPrompt(event.target.value),
+                  }),
+                ),
+                ...addOptionFields(),
+                h(
+                  'div',
+                  { className: 'fq-formRow' },
+                  h(
+                    Button,
+                    { variant: 'primary', icon: 'plus', disabled: Boolean(pending), onClick: submitAdd },
+                    pending === 'add' ? t('needing') : t('addTask'),
+                  ),
+                ),
+                h('p', { className: 'fq-muted' }, t('addFormHint')),
+              ),
+        );
       }
 
       if (selected && q) {
-          const actions = []
-          if (q.enabled) {
-            actions.push(h(Button, { key: 'pause', icon: 'pause', disabled: Boolean(pending), onClick: () => run('pause', 'pause', t('pauseSuccess')) }, pending === 'pause' ? t('needing') : t('pause')))
-          } else if (q.phase === 'ready' || q.phase === 'running') {
-            actions.push(h(Button, {
-              key: 'start', variant: 'primary', icon: 'play', disabled: Boolean(pending),
-              onClick: () => run('start', 'start', q.cursor === 0 ? t('startSuccess') : t('resumeSuccess')),
-            }, pending === 'start' ? t('needing') : (q.cursor === 0 ? t('start') : t('resume'))))
-          }
-          if (q.phase === 'blocked' && current) {
-            actions.push(h(Button, { key: 'retry', variant: 'primary', icon: 'retry', disabled: Boolean(pending), onClick: () => setConfirm('retry') }, t('retryTask')))
-          }
-          if (canReset) {
-            actions.push(h(Button, { key: 'archive', variant: q.phase === 'done' ? 'primary' : undefined, icon: 'archive', disabled: Boolean(pending), onClick: () => setConfirm('reset') }, t('archive')))
-          }
-
-          const pct = q.total ? Math.round(q.cursor / q.total * 100) : 0
-          const sub = q.phase === 'done' ? t('doneHint') :
-            (q.phase === 'ready' && q.enabled && selected.waiting ? t('waitingHint') : '')
-          const history = taskId => {
-            if (!Array.isArray(q.history)) return null
-            return q.history.find(entry => entry.id === taskId) || null
-          }
-          const taskRows = q.tasks
-            .map((task, index) => ({task, index}))
-            .filter(({index}) => taskFilter === 'all' ? true : taskFilter === 'done' ? index < q.cursor : index >= q.cursor)
-            .map(({task, index}) => h(TaskRow, {
-              key: task.id,
-              task, index,
-              state: index < q.cursor ? 'done' : index === q.cursor && q.phase !== 'done' ? 'active' : 'upcoming',
-              history: history(task.id), q, workspaceId: selected.id, t,
-              expanded: expandedTask === task.id,
-              onToggle: id => setExpandedTask(value => value === id ? null : id),
-              onOpenSession: tryOpenSession,
-              modelChoices, permissionOptions,
-              onChanged: message => {
-                setRefreshTick(value => value + 1)
-                if (message) setNotice({ kind: 'success', text: message })
+        const actions = [];
+        if (q.enabled) {
+          actions.push(
+            h(
+              Button,
+              {
+                key: 'pause',
+                icon: 'pause',
+                disabled: Boolean(pending),
+                onClick: () => run('pause', 'pause', t('pauseSuccess')),
               },
-            }))
-          const statusTone = phaseTone(selected)
-          const resetConfirm = confirm === 'reset' && canReset
-          const retryConfirm = confirm === 'retry' && q.phase === 'blocked' && current
-          const showAppend = canAdd
-
-          mainContent = [
-            h('section', { key: 'summary', className: 'fq-card' },
-              h('div', { className: 'fq-summaryHead' },
-                h('div', null,
-                  h('div', { className: 'fq-badges' }, h('span', { className: 'fq-badge fq-badge--' + statusTone }, phaseLabel(selected, t))),
-                  h('h2', { className: 'fq-headline' }, headlineFor(selected, t)),
-                  sub ? h('p', { className: 'fq-sub' }, sub) : null),
-                h('div', { className: 'fq-actions' }, ...actions)),
-              h('div', { className: 'fq-progress', role: 'progressbar', 'aria-label': t('progressLabel'), 'aria-valuemin': 0, 'aria-valuemax': q.total, 'aria-valuenow': q.cursor },
-                h('div', { className: 'fq-progressFill', style: { width: pct + '%' } })),
-              h('div', { className: 'fq-progressMeta' },
-                h('span', null, q.cursor + ' / ' + q.total + ' ' + t('completedSuffix')),
-                h('span', null, pct + '%')),
-              h('div', { className: 'fq-modelSetting' },
-                h('label', { className: 'fq-fieldLabel', htmlFor: 'fq-queue-default-model' }, t('queueDefaultModel')),
-                h('select', {
-                  id: 'fq-queue-default-model', className: 'fq-select fq-queueSelect',
-                  value: queueModelValue, disabled: Boolean(pending),
-                  onChange: event => changeQueueModel(event.target.value),
-                },
-                  h('option', { value: '' }, t('queueModelDefaultOption')),
-                  ...queueModelChoices.map(choice => h('option', { key: choice.key, value: choice.key }, choice.label))),
-                h('span', { className: 'fq-fieldHint' }, t('queueModelHint'))),
-              h('dl', { className: 'fq-facts' },
-                h('div', { className: 'fq-fact' },
-                  h('dt', null, t('currentTask')),
-                  h('dd', null, current ? current.id + ' · ' + (current.title || current.id) : t('noCurrentTask'))),
-                h('div', { className: 'fq-fact' },
-                  h('dt', null, t('currentSession')),
-                  h('dd', null, q.session ? h('span', { className: 'fq-sessionRow' },
-                    h('span', { className: 'fq-mono' }, q.session),
-                    h('button', { type: 'button', className: 'fq-link', onClick: () => tryOpenSession(q.session) }, t('openSession'))) : t('noSession'))),
-                h('div', { className: 'fq-fact' },
-                  h('dt', null, t('stateUpdatedAt')),
-                  h('dd', null, selected.updatedAt ? formatDate(selected.updatedAt) : '—'))),
-              q.phase === 'blocked' ? h('div', { className: 'fq-blocked', role: 'alert' },
-                h(Icon, { name: 'alert', size: 16, className: 'fq-noticeIcon' }),
-                h('div', { className: 'fq-blockedBody' },
-                  h('strong', null, t('blockedTitle')),
-                  h('pre', { className: 'fq-errorText' }, q.error || '—'),
-                  h('p', null, t('blockedHelp')))) : null,
-              retryConfirm ? h('div', { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('confirmRetryTitle') },
-                h('h4', null, t('confirmRetryTitle')),
-                h('p', null, t('confirmRetryBody')),
-                h('div', { className: 'fq-formRow' },
-                  h(Button, { variant: 'primary', icon: 'retry', disabled: Boolean(pending), onClick: () => run('retry', 'retry ' + current.id, t('retrySuccess')) }, pending === 'retry' ? t('needing') : t('confirmRetry')),
-                  h(Button, { onClick: () => setConfirm(null), disabled: Boolean(pending) }, t('cancel')))) : null,
-              resetConfirm ? h('div', { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('confirmResetTitle') },
-                h('h4', null, t('confirmResetTitle')),
-                h('p', null, t('confirmResetBody')),
-                h('div', { className: 'fq-formRow' },
-                  h(Button, { variant: 'primary', icon: 'archive', disabled: Boolean(pending), onClick: () => run('reset', 'reset CONFIRM', t('resetSuccess')) }, pending === 'reset' ? t('needing') : t('confirmReset')),
-                  h(Button, { onClick: () => setConfirm(null), disabled: Boolean(pending) }, t('cancel')))) : null),
-            h('section', { key: 'tasks', className: 'fq-card' },
-              h('div', { className: 'fq-cardHeader' },
-                h('h3', { className: 'fq-h3' }, t('tasksTitle')),
-                h('span', { className: 'fq-count' }, q.cursor + '/' + q.total)),
-              h('div', { className: 'fq-filterRow', role: 'group', 'aria-label': t('tasksTitle') },
-                ...[['all', 'filterAll'], ['open', 'filterOpen'], ['done', 'filterDone']].map(([value, key]) =>
-                  h('button', {
-                    key: value, type: 'button', className: 'fq-filter',
-                    'aria-pressed': taskFilter === value ? 'true' : 'false',
-                    onClick: () => setTaskFilter(value),
-                  }, t(key)))),
-              q.tasks.length ? (taskRows.length ? h('ol', { className: 'fq-taskList' }, ...taskRows) :
-                h('p', { className: 'fq-muted' }, t('noFilteredTasks'))) : h('p', { className: 'fq-muted' }, t('noTasks')),
-              q.rules ? h('details', { className: 'fq-fold', style: { marginTop: '12px' } },
-                h('summary', { className: 'fq-summary fq-foldHead', style: { padding: '10px 0 0' } },
-                  h('span', null, t('rulesTitle')),
-                  h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' })),
-                h('pre', { className: 'fq-pre', style: { marginBottom: 0 } }, q.rules)) : null),
-            h('section', { key: 'add', className: 'fq-card fq-fold', style: { padding: 0 } },
-              h('details', null,
-                h('summary', { className: 'fq-summary fq-foldHead' },
-                  h('span', { className: 'fq-inline', style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } }, h(Icon, { name: 'plus', size: 14 }), t('addSection')),
-                  h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' })),
-                h('div', { className: 'fq-foldBody' },
-                  showAppend ? h('div', { className: 'fq-form' },
-                    h('label', { className: 'fq-field', htmlFor: 'fq-add-id' },
-                      h('span', { className: 'fq-fieldLabel' }, t('addIdLabel')),
-                      h('span', { className: 'fq-fieldHint' }, t('addIdHint')),
-                      h('input', { id: 'fq-add-id', className: 'fq-input', value: addId, onChange: event => setAddId(event.target.value), placeholder: 'MAP', autoCapitalize: 'off', spellCheck: false })),
-                    h('label', { className: 'fq-field', htmlFor: 'fq-add-prompt' },
-                      h('span', { className: 'fq-fieldLabel' }, t('addPromptLabel')),
-                      h('span', { className: 'fq-fieldHint' }, t('addPromptHint')),
-                      h('textarea', { id: 'fq-add-prompt', className: 'fq-textarea', value: addPrompt, onChange: event => setAddPrompt(event.target.value) })),
-                    ...addOptionFields(),
-                    h('div', { className: 'fq-formRow' },
-                      h(Button, { variant: 'primary', icon: 'plus', disabled: Boolean(pending), onClick: submitAdd }, pending === 'add' ? t('needing') : t('addTask'))),
-                    h('p', { className: 'fq-muted' }, t('addFormHint'))) :
-                    h('p', { className: 'fq-muted', style: { marginTop: 0 } }, q.phase === 'blocked' || q.phase === 'done' ? t('addBlockedStopped') : t('addBlockedHint')))))
-          ]
+              pending === 'pause' ? t('needing') : t('pause'),
+            ),
+          );
+        } else if (q.phase === 'ready' || q.phase === 'running') {
+          actions.push(
+            h(
+              Button,
+              {
+                key: 'start',
+                variant: 'primary',
+                icon: 'play',
+                disabled: Boolean(pending),
+                onClick: () => run('start', 'start', q.cursor === 0 ? t('startSuccess') : t('resumeSuccess')),
+              },
+              pending === 'start' ? t('needing') : q.cursor === 0 ? t('start') : t('resume'),
+            ),
+          );
+        }
+        if (q.phase === 'blocked' && current) {
+          actions.push(
+            h(
+              Button,
+              {
+                key: 'retry',
+                variant: 'primary',
+                icon: 'retry',
+                disabled: Boolean(pending),
+                onClick: () => setConfirm('retry'),
+              },
+              t('retryTask'),
+            ),
+          );
+        }
+        if (canReset) {
+          actions.push(
+            h(
+              Button,
+              {
+                key: 'archive',
+                variant: q.phase === 'done' ? 'primary' : undefined,
+                icon: 'archive',
+                disabled: Boolean(pending),
+                onClick: () => setConfirm('reset'),
+              },
+              t('archive'),
+            ),
+          );
         }
 
-      const header = h('header', { className: 'fq-top' },
-        h('div', null,
+        const pct = q.total ? Math.round((q.cursor / q.total) * 100) : 0;
+        const sub =
+          q.phase === 'done'
+            ? t('doneHint')
+            : q.phase === 'ready' && q.enabled && selected.waiting
+              ? t('waitingHint')
+              : '';
+        const history = (taskId) => {
+          if (!Array.isArray(q.history)) return null;
+          return q.history.find((entry) => entry.id === taskId) || null;
+        };
+        const taskRows = q.tasks
+          .map((task, index) => ({ task, index }))
+          .filter(({ index }) =>
+            taskFilter === 'all' ? true : taskFilter === 'done' ? index < q.cursor : index >= q.cursor,
+          )
+          .map(({ task, index }) =>
+            h(TaskRow, {
+              key: task.id,
+              task,
+              index,
+              state: index < q.cursor ? 'done' : index === q.cursor && q.phase !== 'done' ? 'active' : 'upcoming',
+              history: history(task.id),
+              q,
+              workspaceId: selected.id,
+              t,
+              expanded: expandedTask === task.id,
+              onToggle: (id) => setExpandedTask((value) => (value === id ? null : id)),
+              onOpenSession: tryOpenSession,
+              modelChoices,
+              permissionOptions,
+              onChanged: (message) => {
+                setRefreshTick((value) => value + 1);
+                if (message) setNotice({ kind: 'success', text: message });
+              },
+            }),
+          );
+        const statusTone = phaseTone(selected);
+        const resetConfirm = confirm === 'reset' && canReset;
+        const retryConfirm = confirm === 'retry' && q.phase === 'blocked' && current;
+        const showAppend = canAdd;
+
+        mainContent = [
+          h(
+            'section',
+            { key: 'summary', className: 'fq-card' },
+            h(
+              'div',
+              { className: 'fq-summaryHead' },
+              h(
+                'div',
+                null,
+                h(
+                  'div',
+                  { className: 'fq-badges' },
+                  h('span', { className: 'fq-badge fq-badge--' + statusTone }, phaseLabel(selected, t)),
+                ),
+                h('h2', { className: 'fq-headline' }, headlineFor(selected, t)),
+                sub ? h('p', { className: 'fq-sub' }, sub) : null,
+              ),
+              h('div', { className: 'fq-actions' }, ...actions),
+            ),
+            h(
+              'div',
+              {
+                className: 'fq-progress',
+                role: 'progressbar',
+                'aria-label': t('progressLabel'),
+                'aria-valuemin': 0,
+                'aria-valuemax': q.total,
+                'aria-valuenow': q.cursor,
+              },
+              h('div', { className: 'fq-progressFill', style: { width: pct + '%' } }),
+            ),
+            h(
+              'div',
+              { className: 'fq-progressMeta' },
+              h('span', null, q.cursor + ' / ' + q.total + ' ' + t('completedSuffix')),
+              h('span', null, pct + '%'),
+            ),
+            h(
+              'div',
+              { className: 'fq-modelSetting' },
+              h('label', { className: 'fq-fieldLabel', htmlFor: 'fq-queue-default-model' }, t('queueDefaultModel')),
+              h(
+                'select',
+                {
+                  id: 'fq-queue-default-model',
+                  className: 'fq-select fq-queueSelect',
+                  value: queueModelValue,
+                  disabled: Boolean(pending),
+                  onChange: (event) => changeQueueModel(event.target.value),
+                },
+                h('option', { value: '' }, t('queueModelDefaultOption')),
+                ...queueModelChoices.map((choice) => h('option', { key: choice.key, value: choice.key }, choice.label)),
+              ),
+              h('span', { className: 'fq-fieldHint' }, t('queueModelHint')),
+            ),
+            h(
+              'dl',
+              { className: 'fq-facts' },
+              h(
+                'div',
+                { className: 'fq-fact' },
+                h('dt', null, t('currentTask')),
+                h('dd', null, current ? current.id + ' · ' + (current.title || current.id) : t('noCurrentTask')),
+              ),
+              h(
+                'div',
+                { className: 'fq-fact' },
+                h('dt', null, t('currentSession')),
+                h(
+                  'dd',
+                  null,
+                  q.session
+                    ? h(
+                        'span',
+                        { className: 'fq-sessionRow' },
+                        h('span', { className: 'fq-mono' }, q.session),
+                        h(
+                          'button',
+                          { type: 'button', className: 'fq-link', onClick: () => tryOpenSession(q.session) },
+                          t('openSession'),
+                        ),
+                      )
+                    : t('noSession'),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'fq-fact' },
+                h('dt', null, t('stateUpdatedAt')),
+                h('dd', null, selected.updatedAt ? formatDate(selected.updatedAt) : '—'),
+              ),
+            ),
+            q.phase === 'blocked'
+              ? h(
+                  'div',
+                  { className: 'fq-blocked', role: 'alert' },
+                  h(Icon, { name: 'alert', size: 16, className: 'fq-noticeIcon' }),
+                  h(
+                    'div',
+                    { className: 'fq-blockedBody' },
+                    h('strong', null, t('blockedTitle')),
+                    h('pre', { className: 'fq-errorText' }, q.error || '—'),
+                    h('p', null, t('blockedHelp')),
+                  ),
+                )
+              : null,
+            retryConfirm
+              ? h(
+                  'div',
+                  { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('confirmRetryTitle') },
+                  h('h4', null, t('confirmRetryTitle')),
+                  h('p', null, t('confirmRetryBody')),
+                  h(
+                    'div',
+                    { className: 'fq-formRow' },
+                    h(
+                      Button,
+                      {
+                        variant: 'primary',
+                        icon: 'retry',
+                        disabled: Boolean(pending),
+                        onClick: () => run('retry', 'retry ' + current.id, t('retrySuccess')),
+                      },
+                      pending === 'retry' ? t('needing') : t('confirmRetry'),
+                    ),
+                    h(Button, { onClick: () => setConfirm(null), disabled: Boolean(pending) }, t('cancel')),
+                  ),
+                )
+              : null,
+            resetConfirm
+              ? h(
+                  'div',
+                  { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('confirmResetTitle') },
+                  h('h4', null, t('confirmResetTitle')),
+                  h('p', null, t('confirmResetBody')),
+                  h(
+                    'div',
+                    { className: 'fq-formRow' },
+                    h(
+                      Button,
+                      {
+                        variant: 'primary',
+                        icon: 'archive',
+                        disabled: Boolean(pending),
+                        onClick: () => run('reset', 'reset CONFIRM', t('resetSuccess')),
+                      },
+                      pending === 'reset' ? t('needing') : t('confirmReset'),
+                    ),
+                    h(Button, { onClick: () => setConfirm(null), disabled: Boolean(pending) }, t('cancel')),
+                  ),
+                )
+              : null,
+          ),
+          h(
+            'section',
+            { key: 'tasks', className: 'fq-card' },
+            h(
+              'div',
+              { className: 'fq-cardHeader' },
+              h('h3', { className: 'fq-h3' }, t('tasksTitle')),
+              h('span', { className: 'fq-count' }, q.cursor + '/' + q.total),
+            ),
+            h(
+              'div',
+              { className: 'fq-filterRow', role: 'group', 'aria-label': t('tasksTitle') },
+              ...[
+                ['all', 'filterAll'],
+                ['open', 'filterOpen'],
+                ['done', 'filterDone'],
+              ].map(([value, key]) =>
+                h(
+                  'button',
+                  {
+                    key: value,
+                    type: 'button',
+                    className: 'fq-filter',
+                    'aria-pressed': taskFilter === value ? 'true' : 'false',
+                    onClick: () => setTaskFilter(value),
+                  },
+                  t(key),
+                ),
+              ),
+            ),
+            q.tasks.length
+              ? taskRows.length
+                ? h('ol', { className: 'fq-taskList' }, ...taskRows)
+                : h('p', { className: 'fq-muted' }, t('noFilteredTasks'))
+              : h('p', { className: 'fq-muted' }, t('noTasks')),
+            q.rules
+              ? h(
+                  'details',
+                  { className: 'fq-fold', style: { marginTop: '12px' } },
+                  h(
+                    'summary',
+                    { className: 'fq-summary fq-foldHead', style: { padding: '10px 0 0' } },
+                    h('span', null, t('rulesTitle')),
+                    h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
+                  ),
+                  h('pre', { className: 'fq-pre', style: { marginBottom: 0 } }, q.rules),
+                )
+              : null,
+          ),
+          h(
+            'section',
+            { key: 'add', className: 'fq-card fq-fold', style: { padding: 0 } },
+            h(
+              'details',
+              null,
+              h(
+                'summary',
+                { className: 'fq-summary fq-foldHead' },
+                h(
+                  'span',
+                  { className: 'fq-inline', style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } },
+                  h(Icon, { name: 'plus', size: 14 }),
+                  t('addSection'),
+                ),
+                h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
+              ),
+              h(
+                'div',
+                { className: 'fq-foldBody' },
+                showAppend
+                  ? h(
+                      'div',
+                      { className: 'fq-form' },
+                      h(
+                        'label',
+                        { className: 'fq-field', htmlFor: 'fq-add-id' },
+                        h('span', { className: 'fq-fieldLabel' }, t('addIdLabel')),
+                        h('span', { className: 'fq-fieldHint' }, t('addIdHint')),
+                        h('input', {
+                          id: 'fq-add-id',
+                          className: 'fq-input',
+                          value: addId,
+                          onChange: (event) => setAddId(event.target.value),
+                          placeholder: 'MAP',
+                          autoCapitalize: 'off',
+                          spellCheck: false,
+                        }),
+                      ),
+                      h(
+                        'label',
+                        { className: 'fq-field', htmlFor: 'fq-add-prompt' },
+                        h('span', { className: 'fq-fieldLabel' }, t('addPromptLabel')),
+                        h('span', { className: 'fq-fieldHint' }, t('addPromptHint')),
+                        h('textarea', {
+                          id: 'fq-add-prompt',
+                          className: 'fq-textarea',
+                          value: addPrompt,
+                          onChange: (event) => setAddPrompt(event.target.value),
+                        }),
+                      ),
+                      ...addOptionFields(),
+                      h(
+                        'div',
+                        { className: 'fq-formRow' },
+                        h(
+                          Button,
+                          { variant: 'primary', icon: 'plus', disabled: Boolean(pending), onClick: submitAdd },
+                          pending === 'add' ? t('needing') : t('addTask'),
+                        ),
+                      ),
+                      h('p', { className: 'fq-muted' }, t('addFormHint')),
+                    )
+                  : h(
+                      'p',
+                      { className: 'fq-muted', style: { marginTop: 0 } },
+                      q.phase === 'blocked' || q.phase === 'done' ? t('addBlockedStopped') : t('addBlockedHint'),
+                    ),
+              ),
+            ),
+          ),
+        ];
+      }
+
+      const header = h(
+        'header',
+        { className: 'fq-top' },
+        h(
+          'div',
+          null,
           h('div', { className: 'fq-kicker' }, 'DSH Flow Queue'),
           h('h1', { className: 'fq-title' }, t('pageTitle')),
-          h('p', { className: 'fq-lead' }, t('pageLead'))),
-        h('div', { className: 'fq-topRight' },
-          h(Button, {
-            icon: 'info', variant: 'quiet',
-            onClick: () => {
-              const help = document.getElementById('fq-help')
-              if (help) { help.open = true; help.scrollIntoView({ block: 'start' }) }
+          h('p', { className: 'fq-lead' }, t('pageLead')),
+        ),
+        h(
+          'div',
+          { className: 'fq-topRight' },
+          h(
+            Button,
+            {
+              icon: 'info',
+              variant: 'quiet',
+              onClick: () => {
+                const help = document.getElementById('fq-help');
+                if (help) {
+                  help.open = true;
+                  help.scrollIntoView({ block: 'start' });
+                }
+              },
             },
-          }, t('helpTitle')),
-          h('span', { className: 'fq-statusText' },
-            loading ? t('refreshing') : snapshot && snapshot.now ? t('refreshedAt') + ' ' + formatClock(snapshot.now) : ''),
-          h(Button, {
-            icon: 'refresh', variant: 'quiet', disabled: loading,
-            onClick: () => setRefreshTick(value => value + 1),
-          }, loading ? t('refreshing') : t('refresh'))))
+            t('helpTitle'),
+          ),
+          h(
+            'span',
+            { className: 'fq-statusText' },
+            loading
+              ? t('refreshing')
+              : snapshot && snapshot.now
+                ? t('refreshedAt') + ' ' + formatClock(snapshot.now)
+                : '',
+          ),
+          h(
+            Button,
+            {
+              icon: 'refresh',
+              variant: 'quiet',
+              disabled: loading,
+              onClick: () => setRefreshTick((value) => value + 1),
+            },
+            loading ? t('refreshing') : t('refresh'),
+          ),
+        ),
+      );
 
-      const sidebar = h('aside', { className: 'fq-side' },
-        h('div', { className: 'fq-sideHead' },
+      const sidebar = h(
+        'aside',
+        { className: 'fq-side' },
+        h(
+          'div',
+          { className: 'fq-sideHead' },
           h('span', { className: 'fq-sideTitle' }, t('workspaces')),
-          h('span', { className: 'fq-sideCount' }, String(workspaces.length))),
+          h('span', { className: 'fq-sideCount' }, String(workspaces.length)),
+        ),
         h('div', { className: 'fq-workspaceList', role: 'navigation', 'aria-label': t('workspaces') }, ...sideItems),
-        h('p', { className: 'fq-sideNote' }, t('workspaceNote')))
+        h('p', { className: 'fq-sideNote' }, t('workspaceNote')),
+      );
 
-      return h('div', { className: 'fq-page' },
+      return h(
+        'div',
+        { className: 'fq-page' },
         h('style', null, CSS),
-        h('div', { className: 'fq-shell' },
+        h(
+          'div',
+          { className: 'fq-shell' },
           header,
-          failure && snapshot ? h('div', { style: { marginTop: '14px' } },
-            h(Notice, { kind: 'error', text: t('loadFailed') + failure, t },
-              h('button', { type: 'button', className: 'fq-btn', onClick: () => setRefreshTick(value => value + 1) }, t('retryLoad')))) : null,
-          notice ? h('div', { style: { marginTop: '14px' } },
-            h(Notice, { kind: notice.kind, text: notice.text, detail: notice.detail, t, onDismiss: () => setNotice(null) })) : null,
-          h('div', { className: 'fq-grid' }, sidebar,
-            h('main', { className: 'fq-main' },
-              Array.isArray(mainContent) ? mainContent : mainContent)),
-          h('details', { className: 'fq-help', id: 'fq-help' },
-            h('summary', { className: 'fq-helpSummary' },
+          failure && snapshot
+            ? h(
+                'div',
+                { style: { marginTop: '14px' } },
+                h(
+                  Notice,
+                  { kind: 'error', text: t('loadFailed') + failure, t },
+                  h(
+                    'button',
+                    { type: 'button', className: 'fq-btn', onClick: () => setRefreshTick((value) => value + 1) },
+                    t('retryLoad'),
+                  ),
+                ),
+              )
+            : null,
+          notice
+            ? h(
+                'div',
+                { style: { marginTop: '14px' } },
+                h(Notice, {
+                  kind: notice.kind,
+                  text: notice.text,
+                  detail: notice.detail,
+                  t,
+                  onDismiss: () => setNotice(null),
+                }),
+              )
+            : null,
+          h(
+            'div',
+            { className: 'fq-grid' },
+            sidebar,
+            h('main', { className: 'fq-main' }, Array.isArray(mainContent) ? mainContent : mainContent),
+          ),
+          h(
+            'details',
+            { className: 'fq-help', id: 'fq-help' },
+            h(
+              'summary',
+              { className: 'fq-helpSummary' },
               h('span', null, h(Icon, { name: 'info', size: 15 }), t('helpTitle')),
-              h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' })),
-            h('div', { className: 'fq-helpBody' },
+              h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
+            ),
+            h(
+              'div',
+              { className: 'fq-helpBody' },
               h('p', null, t('helpHow')),
-              h('ul', null,
+              h(
+                'ul',
+                null,
                 h('li', null, t('helpFields')),
                 h('li', null, t('helpComplete')),
                 h('li', null, t('helpBoundary')),
                 h('li', null, t('helpState')),
-                h('li', null, t('helpExternal'))),
+                h('li', null, t('helpExternal')),
+              ),
               h('p', null, t('helpCommands')),
-              h('pre', { className: 'fq-pre fq-code' }, COMMANDS))),
-          h('div', { className: 'fq-footer' }, t('footer'))))
+              h('pre', { className: 'fq-pre fq-code' }, COMMANDS),
+            ),
+          ),
+          h('div', { className: 'fq-footer' }, t('footer')),
+        ),
+      );
     }
 
     function QueueNavIcon({ size = 18, active }) {
-      return h('svg', {
-        width: size, height: size, viewBox: '0 0 36 36', fill: 'none',
-        'aria-hidden': true, focusable: 'false',
-        style: { display: 'block', opacity: active ? 1 : 0.82 },
-      },
+      return h(
+        'svg',
+        {
+          width: size,
+          height: size,
+          viewBox: '0 0 36 36',
+          fill: 'none',
+          'aria-hidden': true,
+          focusable: 'false',
+          style: { display: 'block', opacity: active ? 1 : 0.82 },
+        },
         h('rect', { x: 6.5, y: 5, width: 23, height: 7.5, rx: 3.75, fill: '#4f6fd8' }),
-        h('path', { d: 'M12 8.75l2.1 2.1 4-4.2', stroke: '#fff', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('path', {
+          d: 'M12 8.75l2.1 2.1 4-4.2',
+          stroke: '#fff',
+          strokeWidth: 2,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }),
         h('rect', { x: 6.5, y: 14.25, width: 23, height: 7.5, rx: 3.75, fill: '#4f6fd8', 'fill-opacity': 0.38 }),
         h('rect', { x: 6.5, y: 23.5, width: 23, height: 7.5, rx: 3.75, fill: '#4f6fd8', 'fill-opacity': 0.18 }),
         h('circle', { cx: 26, cy: 27.25, r: 6.25, fill: '#e8a33d' }),
-        h('path', { d: 'M26 23.8v6.4M23.6 27.8l2.4 2.4 2.4-2.4', stroke: '#fff', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }))
+        h('path', {
+          d: 'M26 23.8v6.4M23.6 27.8l2.4 2.4 2.4-2.4',
+          stroke: '#fff',
+          strokeWidth: 1.8,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }),
+      );
     }
 
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
-        ctx.effect(() => ctx.locale.register(NS, { zh, en }))
-        const t = ctx.locale.bind(NS)
-        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist',
-          id: 'dsh-flow-queue',
-          order: 30,
-          label: () => t('panelLabel'),
-        }, QueueNavIcon))
-        ctx.slots.inject('main', () => ctx.slots.register({
-          name: 'main',
-          key: 'dsh-flow-queue',
-          locale: NS,
-        }, props => h(FlowQueuePage, {
-          ...props,
-          openSession: sessionId => {
-            const service = ctx.get('uiWorkspace')
-            if (!service || typeof service.openSession !== 'function') return false
-            service.openSession(sessionId)
-            return true
-          },
-        })))
+        ctx.effect(() => ctx.locale.register(NS, { zh, en }));
+        const t = ctx.locale.bind(NS);
+        ctx.slots.inject('sidebar.panellist', () =>
+          ctx.slots.register(
+            {
+              name: 'sidebar.panellist',
+              id: 'dsh-flow-queue',
+              order: 30,
+              label: () => t('panelLabel'),
+            },
+            QueueNavIcon,
+          ),
+        );
+        ctx.slots.inject('main', () =>
+          ctx.slots.register(
+            {
+              name: 'main',
+              key: 'dsh-flow-queue',
+              locale: NS,
+            },
+            (props) =>
+              h(FlowQueuePage, {
+                ...props,
+                openSession: (sessionId) => {
+                  const service = ctx.get('uiWorkspace');
+                  if (!service || typeof service.openSession !== 'function') return false;
+                  service.openSession(sessionId);
+                  return true;
+                },
+              }),
+          ),
+        );
       },
-    }
+    };
   },
-})
+});

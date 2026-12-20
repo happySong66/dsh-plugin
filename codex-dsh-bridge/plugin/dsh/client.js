@@ -3,12 +3,14 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react');
     const route = 'codex-dsh-bridge/switch';
-    const activeSession = (ctx) => Object.values(ctx.sessions.list.getSnapshot().byId)
-      .find((row) => (row.retainedBy?.mainView ?? 0) > 0)?.id;
+    const activeSession = (ctx) =>
+      Object.values(ctx.sessions.list.getSnapshot().byId).find((row) => (row.retainedBy?.mainView ?? 0) > 0)?.id;
 
     async function post(data) {
       const response = await fetch(route, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
@@ -70,21 +72,46 @@ window.__ModuleLoader__.load({
               setBusy(false);
             }
           };
-          return React.createElement(React.Fragment, null,
-            React.createElement(Button, {
-              type: 'button', size: 'sm', variant: 'ghost', disabled: busy, onClick: switchApp,
-              'aria-busy': busy, title: '切回配对的 Codex 会话',
-              style: { flexShrink: 0, whiteSpace: 'nowrap' },
-            }, busy ? '正在切换…' : '切回 Codex'),
-            error && React.createElement('span', {
-              role: 'alert', title: error,
-              style: { maxWidth: '12em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-            }, error));
+          return React.createElement(
+            React.Fragment,
+            null,
+            React.createElement(
+              Button,
+              {
+                type: 'button',
+                size: 'sm',
+                variant: 'ghost',
+                disabled: busy,
+                onClick: switchApp,
+                'aria-busy': busy,
+                title: '切回配对的 Codex 会话',
+                style: { flexShrink: 0, whiteSpace: 'nowrap' },
+              },
+              busy ? '正在切换…' : '切回 Codex',
+            ),
+            error &&
+              React.createElement(
+                'span',
+                {
+                  role: 'alert',
+                  title: error,
+                  style: { maxWidth: '12em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+                },
+                error,
+              ),
+          );
         };
         ctx.effect(() => trackNavigation(ctx));
-        ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
-          name: 'conversation.input.right', id: 'codex-dsh-bridge-switch', order: 5,
-        }, Switch));
+        ctx.slots.inject('conversation.input.right', () =>
+          ctx.slots.register(
+            {
+              name: 'conversation.input.right',
+              id: 'codex-dsh-bridge-switch',
+              order: 5,
+            },
+            Switch,
+          ),
+        );
       },
     };
   },

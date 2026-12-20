@@ -10,7 +10,10 @@ export const inject = ['agents', 'sessionPersistence', 'workspaceRegistry', 'web
 
 function callBridge(executable, args, input, signal) {
   return new Promise((resolve, reject) => {
-    const child = execFile(executable, args, { signal, windowsHide: true, timeout: 10_000, maxBuffer: 32 * 1024 * 1024 },
+    const child = execFile(
+      executable,
+      args,
+      { signal, windowsHide: true, timeout: 10_000, maxBuffer: 32 * 1024 * 1024 },
       (error, stdout) => {
         if (error) return reject(error);
         try {
@@ -18,7 +21,8 @@ function callBridge(executable, args, input, signal) {
         } catch (error) {
           reject(error);
         }
-      });
+      },
+    );
     if (child.stdin) {
       child.stdin.on('error', reject);
       child.stdin.end(input);
@@ -36,7 +40,7 @@ async function projectPath(cwd) {
 export async function receive(ctx, target, call) {
   if (ctx.agents.get(target.sessionId)) return;
   const snapshot = await prepareTarget(ctx, target);
-  if (!snapshot || await projectPath(snapshot.header.cwd) !== target.project) {
+  if (!snapshot || (await projectPath(snapshot.header.cwd)) !== target.project) {
     throw new Error('DSH 会话与项目配对不符');
   }
   const endpoint = ['--project', target.project, '--client', 'dsh', '--session', target.sessionId];
@@ -69,8 +73,9 @@ function refreshImportedProjection(ctx, header, events) {
 
 function mergeTitleTarget(targets, navigation) {
   if (!navigation?.title) return targets;
-  const otherTargets = targets.filter((target) =>
-    target.sessionId !== navigation.sessionId || target.project !== navigation.project);
+  const otherTargets = targets.filter(
+    (target) => target.sessionId !== navigation.sessionId || target.project !== navigation.project,
+  );
   return [...otherTargets, navigation];
 }
 
@@ -94,7 +99,7 @@ async function prepareTarget(ctx, target) {
 // 反向只导出 DSH 原有消息，桥接导入的消息 ID 不会被回传。
 export async function send(ctx, target, call) {
   const snapshot = await ctx.sessionPersistence.stat(target.sessionId);
-  if (!snapshot || await projectPath(snapshot.header.cwd) !== target.project) {
+  if (!snapshot || (await projectPath(snapshot.header.cwd)) !== target.project) {
     throw new Error('DSH 导出会话与项目配对不符');
   }
   await stageDSH(ctx, target, call);
@@ -150,7 +155,8 @@ export function apply(ctx, config = {}) {
         if (failure && failure !== lastError) logger.warn('Codex 交接仍在等待接收：%s', failure);
         lastError = failure;
       } catch (error) {
-        if (!abort.signal.aborted && error.message !== lastError) logger.warn('无法读取 Codex 交接账本：%s', error.message);
+        if (!abort.signal.aborted && error.message !== lastError)
+          logger.warn('无法读取 Codex 交接账本：%s', error.message);
         lastError = error.message;
       } finally {
         if (!abort.signal.aborted) timer = setTimeout(tick, 2500);

@@ -1,7 +1,7 @@
 # Codex × DSH 桥接：三产物、Go + TypeScript、macOS/Windows 落地决策
 
 > 早期摘要交接方案。当前个人版范围见 [CODEX_HANDOFF.md](../CODEX_HANDOFF.md)。
-
+>
 > 状态：设计决策，未开发。
 >
 > 关联调研：[research.md](research.md)。
@@ -12,16 +12,16 @@
 
 ## 1. 决策摘要
 
-| 决策 | 结论 |
-|---|---|
-| 产品形态 | **三个产物**：独立桥接器 + Codex 插件 + DSH 插件 |
-| 桥接核心语言 | **Go** |
-| Codex 侧 | **Codex 插件包**（本地 marketplace + `.codex-plugin/plugin.json` + hooks + 打包好的 Go 二进制） |
-| DSH 侧 | **DSH Host 插件**，无构建的 ESM JavaScript（平台约束，不能用 Go/Rust 写） |
-| 支持系统 | macOS（arm64 + amd64，建议 universal binary）、Windows（x64；arm64 后续） |
-| 进程模型 | 文件 mailbox + 可选常驻 `bridge daemon`；不监听网络端口 |
-| 数据位置 | `~/.codex-dsh-bridge/`（Windows 为 `%USERPROFILE%\.codex-dsh-bridge`） |
-| 本轮 | 只做设计与打包规格；不写代码、不建仓库、不装依赖 |
+| 决策         | 结论                                                                                            |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| 产品形态     | **三个产物**：独立桥接器 + Codex 插件 + DSH 插件                                                |
+| 桥接核心语言 | **Go**                                                                                          |
+| Codex 侧     | **Codex 插件包**（本地 marketplace + `.codex-plugin/plugin.json` + hooks + 打包好的 Go 二进制） |
+| DSH 侧       | **DSH Host 插件**，无构建的 ESM JavaScript（平台约束，不能用 Go/Rust 写）                       |
+| 支持系统     | macOS（arm64 + amd64，建议 universal binary）、Windows（x64；arm64 后续）                       |
+| 进程模型     | 文件 mailbox + 可选常驻 `bridge daemon`；不监听网络端口                                         |
+| 数据位置     | `~/.codex-dsh-bridge/`（Windows 为 `%USERPROFILE%\.codex-dsh-bridge`）                          |
+| 本轮         | 只做设计与打包规格；不写代码、不建仓库、不装依赖                                                |
 
 一句话：**三个产物、两种语言（Go + JavaScript），Codex 侧以插件形态交付，DSH 侧以 Host 插件形态交付，桥接核心是独立 Go 单文件程序。**
 
@@ -87,21 +87,21 @@
 
 ### 3.1 对比
 
-| 维度 | Go | Rust | 本项目权重 |
-|---|---|---|---|
-| 运行时性能 | 足够；IO 密集型几乎无差异 | 略优；无 GC | 低（不是 CPU 密集） |
-| 启动/常驻开销 | 单文件，毫秒级启动 | 单文件，毫秒级启动 | 低 |
-| 二进制体积 | 约 8–15 MB（含 SQLite） | 约 3–8 MB | 中低；都可接受 |
-| 交叉编译 | `GOOS/GOARCH` 一条命令；CGO 关闭即可 | 需要 target、linker（Windows 常要 mingw/CI） | **高** |
-| Windows 支持 | 标准库 + `x/sys/windows` 成熟 | 成熟但生态选择更多、集成更费心 | **高** |
-| SQLite | `modernc.org/sqlite` 纯 Go，无需 CGO | `rusqlite` 常带 C，或纯 Rust 方案 | **高** |
-| zstd | `klauspost/compress/zstd` 纯 Go；多帧行为实现时验证，必要时按 frame 切分 | `zstd` crate 成熟 | 中 |
-| 文件锁 | `gofrs/flock` 跨平台 | `fs2` 等成熟 | 中 |
-| 并发模型 | goroutine/channel，简单 | async/tokio 强大但复杂 | 中 |
-| 编译速度 | 快，迭代快 | 慢，宏/泛型编译成本高 | **高** |
-| AI 代码生成效率 | 语言面小、模式稳定、stdlib 强，LLM 一次通过率高 | 类型系统强，但借用检查/async 生命周期容易反复 | **高** |
-| 代码可读性/维护 | 简单、显式错误处理 | 更严谨，但认知负担高 | 中 |
-| 跨平台 GUI/安装生态 | 一般（我们不需要 GUI） | 一般 | 低 |
+| 维度                | Go                                                                       | Rust                                          | 本项目权重          |
+| ------------------- | ------------------------------------------------------------------------ | --------------------------------------------- | ------------------- |
+| 运行时性能          | 足够；IO 密集型几乎无差异                                                | 略优；无 GC                                   | 低（不是 CPU 密集） |
+| 启动/常驻开销       | 单文件，毫秒级启动                                                       | 单文件，毫秒级启动                            | 低                  |
+| 二进制体积          | 约 8–15 MB（含 SQLite）                                                  | 约 3–8 MB                                     | 中低；都可接受      |
+| 交叉编译            | `GOOS/GOARCH` 一条命令；CGO 关闭即可                                     | 需要 target、linker（Windows 常要 mingw/CI）  | **高**              |
+| Windows 支持        | 标准库 + `x/sys/windows` 成熟                                            | 成熟但生态选择更多、集成更费心                | **高**              |
+| SQLite              | `modernc.org/sqlite` 纯 Go，无需 CGO                                     | `rusqlite` 常带 C，或纯 Rust 方案             | **高**              |
+| zstd                | `klauspost/compress/zstd` 纯 Go；多帧行为实现时验证，必要时按 frame 切分 | `zstd` crate 成熟                             | 中                  |
+| 文件锁              | `gofrs/flock` 跨平台                                                     | `fs2` 等成熟                                  | 中                  |
+| 并发模型            | goroutine/channel，简单                                                  | async/tokio 强大但复杂                        | 中                  |
+| 编译速度            | 快，迭代快                                                               | 慢，宏/泛型编译成本高                         | **高**              |
+| AI 代码生成效率     | 语言面小、模式稳定、stdlib 强，LLM 一次通过率高                          | 类型系统强，但借用检查/async 生命周期容易反复 | **高**              |
+| 代码可读性/维护     | 简单、显式错误处理                                                       | 更严谨，但认知负担高                          | 中                  |
+| 跨平台 GUI/安装生态 | 一般（我们不需要 GUI）                                                   | 一般                                          | 低                  |
 
 ### 3.2 结论
 
@@ -374,13 +374,7 @@ dsh-bridge-host/
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": [
-    "index.js",
-    "cordis.patch.yml",
-    "locale/*.json",
-    "docs",
-    "icon.svg"
-  ],
+  "files": ["index.js", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
 ```
@@ -431,22 +425,22 @@ MVP 可以先用简单图标和两段说明，不阻塞功能。
 
 ## 6. macOS / Windows 差异矩阵
 
-| 关注点 | macOS | Windows | 设计对策 |
-|---|---|---|---|
-| 用户目录 | `~/.codex`、`~/.dsh`、`~/.codex-dsh-bridge` | `%USERPROFILE%\.codex`、`%USERPROFILE%\.dsh`、`%USERPROFILE%\.codex-dsh-bridge` | 统一用 `os.UserHomeDir()` / `os.homedir()`；尊重 `CODEX_HOME`、`DSH_HOME` |
-| 路径分隔符 | `/` | `\` | Go `filepath`；JS `path.join`；JSON 内统一用 `/` 或相对路径 |
-| 文件锁 | `flock(2)` | `LockFileEx` | Go `gofrs/flock`；DSH 插件不抢会话锁，只用原子 rename/ack |
-| 原子写 | `rename` | `MoveFileEx` | 写临时文件 + rename + 重试；避免打开句柄时 rename |
-| Codex hook 启动 | `sh -c` + `$PLUGIN_ROOT` | `cmd /c` + `%PLUGIN_ROOT%` | `command` / `commandWindows` 双配置；启动器用 `%~dp0` 兜底 |
-| Codex 插件安装 | `codex plugin marketplace add <path>` | 同上（PowerShell 引号） | 文档给双平台命令 |
-| 二进制 | universal / arm64 / amd64 | x64（arm64 后续） | Go 交叉编译；macOS `lipo` |
-| 签名 | Developer ID + notarization | Authenticode | MVP 可先不签；分发前必须签 |
-| 常驻进程 | LaunchAgent | Task Scheduler / Windows Service | MVP 可选；先做手动/按需，再做服务安装 |
-| 文件监视 | FSEvents via `fs.watch` | `ReadDirectoryChangesW` via `fs.watch` | 轮询兜底；处理 rename/重复事件 |
-| 终端/编码 | UTF-8 | UTF-8（脚本避免 BOM） | JSON 全部 UTF-8；日志 UTF-8 |
-| 长路径 | 一般无问题 | 260 字符限制（可启用 long paths） | 桥接目录短；插件路径用 `\\?\` 兜底（实现时） |
-| 防病毒/信誉 | Gatekeeper | SmartScreen/Defender | 签名 + 校验和；文档说明首次运行提示 |
-| 权限 | 用户级 | 用户级（不要求管理员） | 安装到用户目录；服务安装才需要管理员 |
+| 关注点          | macOS                                       | Windows                                                                         | 设计对策                                                                  |
+| --------------- | ------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 用户目录        | `~/.codex`、`~/.dsh`、`~/.codex-dsh-bridge` | `%USERPROFILE%\.codex`、`%USERPROFILE%\.dsh`、`%USERPROFILE%\.codex-dsh-bridge` | 统一用 `os.UserHomeDir()` / `os.homedir()`；尊重 `CODEX_HOME`、`DSH_HOME` |
+| 路径分隔符      | `/`                                         | `\`                                                                             | Go `filepath`；JS `path.join`；JSON 内统一用 `/` 或相对路径               |
+| 文件锁          | `flock(2)`                                  | `LockFileEx`                                                                    | Go `gofrs/flock`；DSH 插件不抢会话锁，只用原子 rename/ack                 |
+| 原子写          | `rename`                                    | `MoveFileEx`                                                                    | 写临时文件 + rename + 重试；避免打开句柄时 rename                         |
+| Codex hook 启动 | `sh -c` + `$PLUGIN_ROOT`                    | `cmd /c` + `%PLUGIN_ROOT%`                                                      | `command` / `commandWindows` 双配置；启动器用 `%~dp0` 兜底                |
+| Codex 插件安装  | `codex plugin marketplace add <path>`       | 同上（PowerShell 引号）                                                         | 文档给双平台命令                                                          |
+| 二进制          | universal / arm64 / amd64                   | x64（arm64 后续）                                                               | Go 交叉编译；macOS `lipo`                                                 |
+| 签名            | Developer ID + notarization                 | Authenticode                                                                    | MVP 可先不签；分发前必须签                                                |
+| 常驻进程        | LaunchAgent                                 | Task Scheduler / Windows Service                                                | MVP 可选；先做手动/按需，再做服务安装                                     |
+| 文件监视        | FSEvents via `fs.watch`                     | `ReadDirectoryChangesW` via `fs.watch`                                          | 轮询兜底；处理 rename/重复事件                                            |
+| 终端/编码       | UTF-8                                       | UTF-8（脚本避免 BOM）                                                           | JSON 全部 UTF-8；日志 UTF-8                                               |
+| 长路径          | 一般无问题                                  | 260 字符限制（可启用 long paths）                                               | 桥接目录短；插件路径用 `\\?\` 兜底（实现时）                              |
+| 防病毒/信誉     | Gatekeeper                                  | SmartScreen/Defender                                                            | 签名 + 校验和；文档说明首次运行提示                                       |
+| 权限            | 用户级                                      | 用户级（不要求管理员）                                                          | 安装到用户目录；服务安装才需要管理员                                      |
 
 ---
 
@@ -454,13 +448,13 @@ MVP 可以先用简单图标和两段说明，不阻塞功能。
 
 ### 7.1 Go 依赖（建议）
 
-| 用途 | 包 | 说明 |
-|---|---|---|
-| SQLite | `modernc.org/sqlite` | 纯 Go，无 CGO；体积略大但省心 |
-| zstd | `github.com/klauspost/compress/zstd` | 纯 Go；DSH 多帧文件需验证/按 frame 切分 |
-| 文件锁 | `github.com/gofrs/flock` | 跨平台 |
-| CLI | 标准库 `flag` 或 `spf13/cobra` | 子命令多时 Cobra 更省事 |
-| Windows 服务 | `golang.org/x/sys/windows/svc`（可选） | MVP 可先用 Task Scheduler |
+| 用途         | 包                                     | 说明                                    |
+| ------------ | -------------------------------------- | --------------------------------------- |
+| SQLite       | `modernc.org/sqlite`                   | 纯 Go，无 CGO；体积略大但省心           |
+| zstd         | `github.com/klauspost/compress/zstd`   | 纯 Go；DSH 多帧文件需验证/按 frame 切分 |
+| 文件锁       | `github.com/gofrs/flock`               | 跨平台                                  |
+| CLI          | 标准库 `flag` 或 `spf13/cobra`         | 子命令多时 Cobra 更省事                 |
+| Windows 服务 | `golang.org/x/sys/windows/svc`（可选） | MVP 可先用 Task Scheduler               |
 
 如果二进制体积是硬指标，可把 SQLite 换成 `bbolt` 或 JSONL+fsync；MVP 建议 SQLite，事务/对账更稳。
 
@@ -478,13 +472,13 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o d
 
 ### 7.3 发布物
 
-| 产物 | 平台 | 内容 |
-|---|---|---|
-| `codex-dsh-bridge_<ver>_darwin-universal.tar.gz` | macOS | CLI + README + 校验和 |
-| `codex-dsh-bridge_<ver>_windows_amd64.zip` | Windows | CLI + README + 校验和 |
-| `codex-dsh-bridge-codex-plugin_<ver>.zip` | 双平台 | 本地 marketplace + 插件 + 双平台二进制 |
-| `dsh-bridge-host_<ver>.tgz` | 双平台 | DSH 插件目录 |
-| `SHA256SUMS` | 全部 | 校验 |
+| 产物                                             | 平台    | 内容                                   |
+| ------------------------------------------------ | ------- | -------------------------------------- |
+| `codex-dsh-bridge_<ver>_darwin-universal.tar.gz` | macOS   | CLI + README + 校验和                  |
+| `codex-dsh-bridge_<ver>_windows_amd64.zip`       | Windows | CLI + README + 校验和                  |
+| `codex-dsh-bridge-codex-plugin_<ver>.zip`        | 双平台  | 本地 marketplace + 插件 + 双平台二进制 |
+| `dsh-bridge-host_<ver>.tgz`                      | 双平台  | DSH 插件目录                           |
+| `SHA256SUMS`                                     | 全部    | 校验                                   |
 
 ### 7.4 签名
 
@@ -584,18 +578,18 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o d
 
 ## 10. 风险与待验证
 
-| 风险/未知 | 影响 | 下一步 |
-|---|---|---|
-| Codex Desktop 对本地 marketplace 的安装入口不明确 | 插件装不上 | POC：`codex plugin marketplace add` + Desktop Plugins 页确认 |
-| Windows 下 `PLUGIN_ROOT` 在 `commandWindows` 中的展开方式 | hook 找不到二进制 | POC：在 Windows Codex 里跑一个打印 env 的 hook |
-| Codex 插件 hooks 的 trust 流程在 Desktop 的交互 | 用户不会开 | 文档 + POC 截图/步骤 |
-| DSH 插件在 Windows 的安装与 `fs.watch` 行为 | 注入延迟/漏事件 | 轮询兜底 + Windows POC |
-| Go 纯 Go SQLite 体积 | 插件包偏大 | 可换 bbolt/JSONL；先量体积 |
-| macOS 签名/公证证书 | 分发被 Gatekeeper 拦 | 确认证书；无证书先本地使用 |
-| Windows 代码签名/SmartScreen | 首次运行警告 | 确认证书；文档说明 |
-| Codex CLI/Desktop 版本差异 | 协议/字段不兼容 | 版本探测 + 契约测试 + fail closed |
-| DSH 插件 API 预发布 | 升级破坏 | 锁定版本 + 运行时能力探测 |
-| 三个产物版本漂移 | 行为不一致 | 同一版本号、同一 CI、`doctor` 校验三者版本 |
+| 风险/未知                                                 | 影响                 | 下一步                                                       |
+| --------------------------------------------------------- | -------------------- | ------------------------------------------------------------ |
+| Codex Desktop 对本地 marketplace 的安装入口不明确         | 插件装不上           | POC：`codex plugin marketplace add` + Desktop Plugins 页确认 |
+| Windows 下 `PLUGIN_ROOT` 在 `commandWindows` 中的展开方式 | hook 找不到二进制    | POC：在 Windows Codex 里跑一个打印 env 的 hook               |
+| Codex 插件 hooks 的 trust 流程在 Desktop 的交互           | 用户不会开           | 文档 + POC 截图/步骤                                         |
+| DSH 插件在 Windows 的安装与 `fs.watch` 行为               | 注入延迟/漏事件      | 轮询兜底 + Windows POC                                       |
+| Go 纯 Go SQLite 体积                                      | 插件包偏大           | 可换 bbolt/JSONL；先量体积                                   |
+| macOS 签名/公证证书                                       | 分发被 Gatekeeper 拦 | 确认证书；无证书先本地使用                                   |
+| Windows 代码签名/SmartScreen                              | 首次运行警告         | 确认证书；文档说明                                           |
+| Codex CLI/Desktop 版本差异                                | 协议/字段不兼容      | 版本探测 + 契约测试 + fail closed                            |
+| DSH 插件 API 预发布                                       | 升级破坏             | 锁定版本 + 运行时能力探测                                    |
+| 三个产物版本漂移                                          | 行为不一致           | 同一版本号、同一 CI、`doctor` 校验三者版本                   |
 
 ### 需要用户确认的事（下一轮开始前）
 

@@ -1,7 +1,17 @@
 {
   "rules": "遵守项目规范。只用合成数据和假服务，避免真实账号与外部副作用。不要提交或推送。交接文件只写结论和必要证据。",
   "tasks": [
-    {"id":"MAP","title":"梳理入口","prompt":"检查项目结构，找出核心入口与测试命令，把证据写到 docs/flow-map.md。","evidence":"docs/flow-map.md"},
-    {"id":"CHECK","title":"独立复核","prompt":"先读 docs/flow-map.md，独立验证入口与测试方案。将通过情况和未验证项写到 docs/flow-check.md。","evidence":"docs/flow-check.md"}
+    {
+      "id": "MAP",
+      "title": "梳理入口",
+      "prompt": "检查项目结构，找出核心入口与测试命令，把证据写到 docs/flow-map.md。",
+      "evidence": "docs/flow-map.md"
+    },
+    {
+      "id": "CHECK",
+      "title": "独立复核",
+      "prompt": "先读 docs/flow-map.md，独立验证入口与测试方案。将通过情况和未验证项写到 docs/flow-check.md。",
+      "evidence": "docs/flow-check.md"
+    }
   ]
 }

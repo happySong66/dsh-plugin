@@ -1,16 +1,84 @@
 {
- "T25A": {},
- "T26": {"http":"HTTP 守卫、重定向、凭据隔离和响应上限","ssh":"SSH 主机校验、命令传输与取消","sftp":"SFTP 操作、路径隔离与释放","email":"邮件发送和附件","imap_receive":"IMAP 接收、mailcursor 持久化、重启和去重","notify":"通知节点与适配器"},
- "T27": {"command":"本地命令、最小环境、资源限制和进程树清理","git":"Git 节点与危险操作确认","docker":"Docker 节点与取消回收","file_op":"文件操作、受保护路径与归档安全"},
- "T28": {"A":"旧语义清单、隔离夹具、引擎对比及测量报告","B":"Worker 协议、长度边界与值转换","D":"supervisor、并发资源预算与进程回收","C":"javascript 节点和端到端隔离"},
- "T29": {"sql_query":"查询、只读限制和驱动矩阵","db_export":"流式导出及异常清理","local_table_upsert":"本地表写入和回滚"},
- "T30": {"rabbitmq":"队列、发布、消费、延迟确认与连接释放","redis":"只读命令与连接释放"},
- "T31": {"excel_read":"Excel 读取及边界","excel_write":"Excel 写入及安全发布","text_crypto":"text_crypto 既有格式互操作与错误处理"},
- "T32": {"ai":"独立 ai 节点及回环假服务，不涉及助手","mcp_tool":"出站 mcp_tool 节点、取消和资源边界","analysis":"独立执行分析，排除助手功能"},
- "T33": {"registry":"36 类型注册表、目录、Schema 和对账夹具","validation":"配置、引用、草稿与发布执行准入","ui":"前端调色板和 36 类型配置渲染联测"},
- "T34": {"edit":"工作流编辑保存及对应 UI","version":"发布、版本与回滚","template":"模板、预设和分组","recycle":"回收、恢复与关联","exchange":"导入导出、依赖重绑和前端联测"},
- "T35": {"schedule":"定时入口、重启去重","monitor":"监控、告警与恢复","webhook":"Webhook 入口、来源及风险策略","mcp":"入站 MCP 服务与令牌管理","proxy":"stdio 代理与隔离","shutdown":"后台生命周期集成、停止接单与关闭"},
- "T37": {"workspace":"本地工作区只读文件服务","remote":"远程文件子项，仅模拟端口与隔离测试","workbench":"工作台与首页","table":"本地表管理和分页","resource":"资源管理及空间隔离","query":"查询台、导出与前后端联测"},
- "T38": {"space":"空间注册表与隔离","directory":"数据目录及路径验证","migration":"隔离副本迁移与回滚","backup":"备份、完整性和恢复","transfer":"搬运和事务","cloud":"云同步与冲突处理，仅假服务"},
- "T39": {"tray":"托盘菜单与生命周期","float":"悬浮窗、几何和多屏边界","notice":"通知窗口和通知中心","settings":"设置与凭据装配","autostart":"自启适配与模拟测试","sleep":"防休眠和退出释放","logs":"日志、脱敏与启动退出集成"}
+  "T25A": {},
+  "T26": {
+    "http": "HTTP 守卫、重定向、凭据隔离和响应上限",
+    "ssh": "SSH 主机校验、命令传输与取消",
+    "sftp": "SFTP 操作、路径隔离与释放",
+    "email": "邮件发送和附件",
+    "imap_receive": "IMAP 接收、mailcursor 持久化、重启和去重",
+    "notify": "通知节点与适配器"
+  },
+  "T27": {
+    "command": "本地命令、最小环境、资源限制和进程树清理",
+    "git": "Git 节点与危险操作确认",
+    "docker": "Docker 节点与取消回收",
+    "file_op": "文件操作、受保护路径与归档安全"
+  },
+  "T28": {
+    "A": "旧语义清单、隔离夹具、引擎对比及测量报告",
+    "B": "Worker 协议、长度边界与值转换",
+    "D": "supervisor、并发资源预算与进程回收",
+    "C": "javascript 节点和端到端隔离"
+  },
+  "T29": {
+    "sql_query": "查询、只读限制和驱动矩阵",
+    "db_export": "流式导出及异常清理",
+    "local_table_upsert": "本地表写入和回滚"
+  },
+  "T30": { "rabbitmq": "队列、发布、消费、延迟确认与连接释放", "redis": "只读命令与连接释放" },
+  "T31": {
+    "excel_read": "Excel 读取及边界",
+    "excel_write": "Excel 写入及安全发布",
+    "text_crypto": "text_crypto 既有格式互操作与错误处理"
+  },
+  "T32": {
+    "ai": "独立 ai 节点及回环假服务，不涉及助手",
+    "mcp_tool": "出站 mcp_tool 节点、取消和资源边界",
+    "analysis": "独立执行分析，排除助手功能"
+  },
+  "T33": {
+    "registry": "36 类型注册表、目录、Schema 和对账夹具",
+    "validation": "配置、引用、草稿与发布执行准入",
+    "ui": "前端调色板和 36 类型配置渲染联测"
+  },
+  "T34": {
+    "edit": "工作流编辑保存及对应 UI",
+    "version": "发布、版本与回滚",
+    "template": "模板、预设和分组",
+    "recycle": "回收、恢复与关联",
+    "exchange": "导入导出、依赖重绑和前端联测"
+  },
+  "T35": {
+    "schedule": "定时入口、重启去重",
+    "monitor": "监控、告警与恢复",
+    "webhook": "Webhook 入口、来源及风险策略",
+    "mcp": "入站 MCP 服务与令牌管理",
+    "proxy": "stdio 代理与隔离",
+    "shutdown": "后台生命周期集成、停止接单与关闭"
+  },
+  "T37": {
+    "workspace": "本地工作区只读文件服务",
+    "remote": "远程文件子项，仅模拟端口与隔离测试",
+    "workbench": "工作台与首页",
+    "table": "本地表管理和分页",
+    "resource": "资源管理及空间隔离",
+    "query": "查询台、导出与前后端联测"
+  },
+  "T38": {
+    "space": "空间注册表与隔离",
+    "directory": "数据目录及路径验证",
+    "migration": "隔离副本迁移与回滚",
+    "backup": "备份、完整性和恢复",
+    "transfer": "搬运和事务",
+    "cloud": "云同步与冲突处理，仅假服务"
+  },
+  "T39": {
+    "tray": "托盘菜单与生命周期",
+    "float": "悬浮窗、几何和多屏边界",
+    "notice": "通知窗口和通知中心",
+    "settings": "设置与凭据装配",
+    "autostart": "自启适配与模拟测试",
+    "sleep": "防休眠和退出释放",
+    "logs": "日志、脱敏与启动退出集成"
+  }
 }

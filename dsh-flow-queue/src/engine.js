@@ -1,107 +1,145 @@
-import {randomUUID} from 'node:crypto'
-import fs from 'node:fs'
-import path from 'node:path'
+import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export function validate(input) {
   if (!Array.isArray(input.tasks) || !input.tasks.length || input.tasks.length > 500)
-    throw Error('任务数应为 1 到 500')
-  const ids = new Set()
-  const tasks = input.tasks.map(task => {
-    const {id, title, prompt, evidence, modelSelection, permission} = task
-    if (!/^[A-Za-z0-9_-]{1,48}$/.test(id || '') || typeof id !== 'string' || ids.has(id))
-      throw Error('编号无效或重复')
-    ids.add(id)
+    throw Error('任务数应为 1 到 500');
+  const ids = new Set();
+  const tasks = input.tasks.map((task) => {
+    const { id, title, prompt, evidence, modelSelection, permission } = task;
+    if (!/^[A-Za-z0-9_-]{1,48}$/.test(id || '') || typeof id !== 'string' || ids.has(id)) throw Error('编号无效或重复');
+    ids.add(id);
     if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 12000)
-      throw Error('任务说明不能为空或超过 12000 字符')
-    if (evidence !== undefined && (typeof evidence !== 'string' || !evidence ||
-        path.isAbsolute(evidence) || /(^|[/\\])\.\.([/\\]|$)|[:\\]/.test(evidence)))
-      throw Error('验收文件必须是工作区相对路径')
-    const out = {id, title:String(title || prompt).split('\n')[0].slice(0,70), prompt, evidence}
+      throw Error('任务说明不能为空或超过 12000 字符');
+    if (
+      evidence !== undefined &&
+      (typeof evidence !== 'string' ||
+        !evidence ||
+        path.isAbsolute(evidence) ||
+        /(^|[/\\])\.\.([/\\]|$)|[:\\]/.test(evidence))
+    )
+      throw Error('验收文件必须是工作区相对路径');
+    const out = {
+      id,
+      title: String(title || prompt)
+        .split('\n')[0]
+        .slice(0, 70),
+      prompt,
+      evidence,
+    };
     if (modelSelection !== undefined) {
-      if (!modelSelection || typeof modelSelection.provider !== 'string' || !modelSelection.provider ||
-          typeof modelSelection.model !== 'string' || !modelSelection.model ||
-          (modelSelection.reasoningEffort !== undefined && typeof modelSelection.reasoningEffort !== 'string'))
-        throw Error('模型选择无效')
-      out.modelSelection = {provider:modelSelection.provider, model:modelSelection.model,
-        ...(modelSelection.reasoningEffort ? {reasoningEffort:modelSelection.reasoningEffort} : {})}
+      if (
+        !modelSelection ||
+        typeof modelSelection.provider !== 'string' ||
+        !modelSelection.provider ||
+        typeof modelSelection.model !== 'string' ||
+        !modelSelection.model ||
+        (modelSelection.reasoningEffort !== undefined && typeof modelSelection.reasoningEffort !== 'string')
+      )
+        throw Error('模型选择无效');
+      out.modelSelection = {
+        provider: modelSelection.provider,
+        model: modelSelection.model,
+        ...(modelSelection.reasoningEffort ? { reasoningEffort: modelSelection.reasoningEffort } : {}),
+      };
     }
     if (permission !== undefined) {
-      if (typeof permission !== 'string' || !permission || permission.length > 80) throw Error('访问权限无效')
-      out.permission = permission
+      if (typeof permission !== 'string' || !permission || permission.length > 80) throw Error('访问权限无效');
+      out.permission = permission;
     }
-    return out
-  })
-  return {tasks, rules:String(input.rules || '').slice(0,8000)}
+    return out;
+  });
+  return { tasks, rules: String(input.rules || '').slice(0, 8000) };
 }
 
 export function evidenceAt(root, relative) {
-  if (!relative) return null
-  const file = path.resolve(root,relative)
-  if (!fs.existsSync(file)) return null
-  const resolved = fs.realpathSync(file)
-  if (!resolved.startsWith(fs.realpathSync(root)+path.sep)) throw Error('验收文件越过工作区边界')
-  const s = fs.statSync(resolved)
-  if (!s.isFile() || !s.size) return null
-  return [s.ino,s.size,s.mtimeMs,s.ctimeMs].join(':')
+  if (!relative) return null;
+  const file = path.resolve(root, relative);
+  if (!fs.existsSync(file)) return null;
+  const resolved = fs.realpathSync(file);
+  if (!resolved.startsWith(fs.realpathSync(root) + path.sep)) throw Error('验收文件越过工作区边界');
+  const s = fs.statSync(resolved);
+  if (!s.isFile() || !s.size) return null;
+  return [s.ino, s.size, s.mtimeMs, s.ctimeMs].join(':');
 }
 
-export function message(plan,task) {
+export function message(plan, task) {
   return [
-    '只处理当前编号 '+task.id+'。遵守项目规则，不创建后续会话、目标、定时任务或其他代理。默认不要提交或推送。',
-    plan.rules, task.prompt,
-    task.evidence ? '本次必须新建或更新验收文件 '+task.evidence+'。' : '',
-    '完成后简述实际结果、检查与未验证项。仅在完全通过时，最后单独一行原样写 FLOW_DONE '+task.id+'。若阻塞或未通过，说明原因，不写完成标记。'
-  ].filter(Boolean).join('\n\n')
+    '只处理当前编号 ' + task.id + '。遵守项目规则，不创建后续会话、目标、定时任务或其他代理。默认不要提交或推送。',
+    plan.rules,
+    task.prompt,
+    task.evidence ? '本次必须新建或更新验收文件 ' + task.evidence + '。' : '',
+    '完成后简述实际结果、检查与未验证项。仅在完全通过时，最后单独一行原样写 FLOW_DONE ' +
+      task.id +
+      '。若阻塞或未通过，说明原因，不写完成标记。',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 }
 
-export function outcome(events,id) {
-  const end = events.findLast(e=>e.type==='turn/end')
-  if (!end || events.findLastIndex(e=>e.type==='turn/start')>events.lastIndexOf(end)) return 'running'
-  if (end.data.reason?.kind!=='completed') return '会话中止或截断'
-  const last = events.slice(0,events.lastIndexOf(end)).findLast(e=>e.type==='assistant/message')
-  if (!last || last.data.turn!==end.data.turn) return '缺少本轮回复'
-  const text=last.data.message.content.filter(x=>x.type==='text').map(x=>x.text).join('')
-  return text.trim().split('\n').at(-1).trim()==='FLOW_DONE '+id ? 'done' : '未收到本项完成标记'
+export function outcome(events, id) {
+  const end = events.findLast((e) => e.type === 'turn/end');
+  if (!end || events.findLastIndex((e) => e.type === 'turn/start') > events.lastIndexOf(end)) return 'running';
+  if (end.data.reason?.kind !== 'completed') return '会话中止或截断';
+  const last = events.slice(0, events.lastIndexOf(end)).findLast((e) => e.type === 'assistant/message');
+  if (!last || last.data.turn !== end.data.turn) return '缺少本轮回复';
+  const text = last.data.message.content
+    .filter((x) => x.type === 'text')
+    .map((x) => x.text)
+    .join('');
+  return text.trim().split('\n').at(-1).trim() === 'FLOW_DONE ' + id ? 'done' : '未收到本项完成标记';
 }
 
 export function initial(plan) {
-  return {...validate(plan),cursor:0,enabled:false,phase:'ready',history:[]}
+  return { ...validate(plan), cursor: 0, enabled: false, phase: 'ready', history: [] };
 }
-export function control(q,verb,arg='') {
-  if (verb==='pause') q.enabled=false
-  else if (verb==='start') {
-    if (!['ready','running'].includes(q.phase)) throw Error('请先核对当前状态')
-    q.enabled=true
-  } else if (verb==='retry') {
-    if(q.phase!=='blocked'||arg!==q.tasks[q.cursor]?.id) throw Error('仅可重试被阻塞的当前编号')
-    q.phase='ready';q.enabled=true;delete q.error
-    if(!q.submit)delete q.session
-  } else throw Error('未知控制命令')
+export function control(q, verb, arg = '') {
+  if (verb === 'pause') q.enabled = false;
+  else if (verb === 'start') {
+    if (!['ready', 'running'].includes(q.phase)) throw Error('请先核对当前状态');
+    q.enabled = true;
+  } else if (verb === 'retry') {
+    if (q.phase !== 'blocked' || arg !== q.tasks[q.cursor]?.id) throw Error('仅可重试被阻塞的当前编号');
+    q.phase = 'ready';
+    q.enabled = true;
+    delete q.error;
+    if (!q.submit) delete q.session;
+  } else throw Error('未知控制命令');
 }
-export function block(q,reason) {
-  q.phase='blocked';q.enabled=false;q.error=String(reason).slice(0,400)
+export function block(q, reason) {
+  q.phase = 'blocked';
+  q.enabled = false;
+  q.error = String(reason).slice(0, 400);
 }
 
-export async function step(q,api,save) {
-  if(q.phase==='done'||q.phase==='blocked')return
-  const task=q.tasks[q.cursor]
-  if(q.phase==='creating')throw Error('上次派发未完成，请检查侧边栏后重试')
-  if(q.phase==='running'){
-    const result=await api.outcome(q.session,task.id)
-    if(result==='running')return
-    if(result!=='done')throw Error(result)
-    if(task.evidence && api.evidence(task.evidence)===q.before)throw Error('验收文件没有变化')
-    if(task.evidence && !api.evidence(task.evidence))throw Error('验收文件缺失')
-    if(api.after)await api.after(task)
-    q.history.push({id:task.id,session:q.session,finished:Date.now()})
-    q.cursor++;delete q.session
-    q.phase=q.cursor===q.tasks.length?'done':'ready'
-    if(q.phase==='done')q.enabled=false
-    save();return
+export async function step(q, api, save) {
+  if (q.phase === 'done' || q.phase === 'blocked') return;
+  const task = q.tasks[q.cursor];
+  if (q.phase === 'creating') throw Error('上次派发未完成，请检查侧边栏后重试');
+  if (q.phase === 'running') {
+    const result = await api.outcome(q.session, task.id);
+    if (result === 'running') return;
+    if (result !== 'done') throw Error(result);
+    if (task.evidence && api.evidence(task.evidence) === q.before) throw Error('验收文件没有变化');
+    if (task.evidence && !api.evidence(task.evidence)) throw Error('验收文件缺失');
+    if (api.after) await api.after(task);
+    q.history.push({ id: task.id, session: q.session, finished: Date.now() });
+    q.cursor++;
+    delete q.session;
+    q.phase = q.cursor === q.tasks.length ? 'done' : 'ready';
+    if (q.phase === 'done') q.enabled = false;
+    save();
+    return;
   }
-  if(!q.enabled||q.phase!=='ready'||await api.busy())return
-  q.phase='creating';q.request=randomUUID();q.before=api.evidence(task.evidence);save()
-  q.session=await api.create(q.request);save()
-  await api.send(q.session,q.request,task,message(q,task))
-  q.phase='running';save()
+  if (!q.enabled || q.phase !== 'ready' || (await api.busy())) return;
+  q.phase = 'creating';
+  q.request = randomUUID();
+  q.before = api.evidence(task.evidence);
+  save();
+  q.session = await api.create(q.request);
+  save();
+  await api.send(q.session, q.request, task, message(q, task));
+  q.phase = 'running';
+  save();
 }

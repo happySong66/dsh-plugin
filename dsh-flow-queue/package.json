@@ -1,21 +1,37 @@
 {
-  "name":"dsh-flow-queue",
-  "version":"0.2.0",
-  "private":true,
-  "description":"在 DeepSeek Harness 中把计划逐项交给全新会话的串行任务队列，带图形化管理页。",
-  "type":"module",
-  "exports":{
-    ".":"./src/index.js",
-    "./client":"./src/client.js",
-    "./locale/*.json":"./locale/*.json",
-    "./icon":"./icon.svg",
-    "./package.json":"./package.json"
+  "name": "dsh-flow-queue",
+  "version": "0.2.0",
+  "private": true,
+  "description": "在 DeepSeek Harness 中把计划逐项交给全新会话的串行任务队列，带图形化管理页。",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
   },
-  "files":["src","locale","docs","examples","README.md","cordis.patch.yml","icon.svg"],
-  "engines":{"node":">=22"},
-  "scripts":{"test":"node --test"},
-  "dsh":{
-    "bundle":{"patch":"./cordis.patch.yml"},
-    "client":{"platform":"web"}
+  "files": [
+    "src",
+    "locale",
+    "docs",
+    "examples",
+    "README.md",
+    "cordis.patch.yml",
+    "icon.svg"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
   }
 }

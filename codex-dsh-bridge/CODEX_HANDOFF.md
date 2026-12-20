@@ -52,18 +52,18 @@
 
 ## 1. 已确认决策（不要改）
 
-| 决策 | 结论 |
-|---|---|
-| 桥接核心语言 | Go 1.24+（本机已装 1.27.1）；`CGO_ENABLED=0` |
-| Codex 侧 | Codex 插件，hooks 调用打包的 Go 二进制；**MVP 不用 app-server 写 Codex** |
-| DSH 侧 | DSH Host 插件，无构建 ESM JS，零 npm 依赖 |
-| 数据交换 | 文件 mailbox（`~/.codex-dsh-bridge/`），不监听 TCP 端口 |
-| 账本 | SQLite（纯 Go：`modernc.org/sqlite`） |
-| 支持系统 | macOS arm64/amd64（建议 universal）、Windows x64（arm64 后续） |
-| 写入策略 | Codex：hooks 注入；DSH：插件 `inject`/`followup`；都不跨进程抢活会话 |
-| 同步内容 | 交接包（目标/决策/变更/验证/未完成/Git），不传全量消息流 |
-| 代码合并 | 不自动 merge/rebase/stash/checkout；冲突就拒绝并报告 |
-| 版本策略 | 探测版本；未知协议/格式 fail closed；不静默降级 |
+| 决策         | 结论                                                                     |
+| ------------ | ------------------------------------------------------------------------ |
+| 桥接核心语言 | Go 1.24+（本机已装 1.27.1）；`CGO_ENABLED=0`                             |
+| Codex 侧     | Codex 插件，hooks 调用打包的 Go 二进制；**MVP 不用 app-server 写 Codex** |
+| DSH 侧       | DSH Host 插件，无构建 ESM JS，零 npm 依赖                                |
+| 数据交换     | 文件 mailbox（`~/.codex-dsh-bridge/`），不监听 TCP 端口                  |
+| 账本         | SQLite（纯 Go：`modernc.org/sqlite`）                                    |
+| 支持系统     | macOS arm64/amd64（建议 universal）、Windows x64（arm64 后续）           |
+| 写入策略     | Codex：hooks 注入；DSH：插件 `inject`/`followup`；都不跨进程抢活会话     |
+| 同步内容     | 交接包（目标/决策/变更/验证/未完成/Git），不传全量消息流                 |
+| 代码合并     | 不自动 merge/rebase/stash/checkout；冲突就拒绝并报告                     |
+| 版本策略     | 探测版本；未知协议/格式 fail closed；不静默降级                          |
 
 **不要**把桥接做成“一个 DSH 插件包打天下”：DSH 插件只在 DSH 进程内运行，Codex 侧仍必须有插件/hook 和独立桥接进程。
 
@@ -279,9 +279,7 @@ codex-dsh-bridge/
   "schema": "codex-dsh-bridge/live/v1",
   "pid": 12345,
   "updatedAt": "2026-12-04T10:00:00Z",
-  "sessions": [
-    { "sessionId": "session-...", "status": "idle", "cwd": "/path/to/repo" }
-  ]
+  "sessions": [{ "sessionId": "session-...", "status": "idle", "cwd": "/path/to/repo" }]
 }
 ```
 
@@ -300,7 +298,14 @@ codex-dsh-bridge/
     "title": "…",
     "cwd": "/path/to/repo",
     "projectKey": "git:/path/to/repo|git@gitee.com:...",
-    "git": { "root": "/path/to/repo", "origin": "git@...", "branch": "main", "head": "406f988", "dirty": true, "diffStat": "3 files changed" },
+    "git": {
+      "root": "/path/to/repo",
+      "origin": "git@...",
+      "branch": "main",
+      "head": "406f988",
+      "dirty": true,
+      "diffStat": "3 files changed"
+    },
     "cursor": "item_123"
   },
   "target": { "client": "dsh", "sessionId": "session-...", "mode": "inject" },
@@ -315,17 +320,22 @@ codex-dsh-bridge/
     "blockers": ["…"],
     "openQuestions": ["…"]
   },
-  "changes": [
-    { "path": "app/foo.go", "status": "M", "summary": "…" }
-  ],
-  "verification": [
-    { "command": "go test ./...", "exitCode": 0, "status": "passed", "outputTail": "ok ..." }
-  ],
+  "changes": [{ "path": "app/foo.go", "status": "M", "summary": "…" }],
+  "verification": [{ "command": "go test ./...", "exitCode": 0, "status": "passed", "outputTail": "ok ..." }],
   "recentTurns": [
     { "role": "user", "text": "…", "at": "2026-12-04T09:50:00Z", "ref": "turn_123" },
     { "role": "assistant", "text": "…", "at": "2026-12-04T09:55:00Z", "ref": "item_456" }
   ],
-  "git": { "root": "/path/to/repo", "origin": "…", "branch": "main", "baseHead": "406f988", "head": "406f988", "dirty": true, "diffStat": "…", "diffRef": "diff.patch" },
+  "git": {
+    "root": "/path/to/repo",
+    "origin": "…",
+    "branch": "main",
+    "baseHead": "406f988",
+    "head": "406f988",
+    "dirty": true,
+    "diffStat": "…",
+    "diffRef": "diff.patch"
+  },
   "provenance": { "sourceEventIds": ["item_456"], "hashes": ["sha256:..."], "bridgeVersion": "0.1.0" },
   "redactions": 3
 }
@@ -563,35 +573,47 @@ plugin/codex/
 ```json
 {
   "hooks": {
-    "SessionStart": [{
-      "matcher": "startup|resume|clear|compact|fork",
-      "hooks": [{
-        "type": "command",
-        "command": "/bin/sh -c '\"$PLUGIN_ROOT/bin/run-hook.sh\"'",
-        "commandWindows": "cmd /c \"\"%PLUGIN_ROOT%\\bin\\run-hook.cmd\"\"",
-        "timeout": 5,
-        "statusMessage": "Loading DSH handoff",
-        "additionalContextLimit": 4000
-      }]
-    }],
-    "UserPromptSubmit": [{
-      "hooks": [{
-        "type": "command",
-        "command": "/bin/sh -c '\"$PLUGIN_ROOT/bin/run-hook.sh\"'",
-        "commandWindows": "cmd /c \"\"%PLUGIN_ROOT%\\bin\\run-hook.cmd\"\"",
-        "timeout": 5,
-        "additionalContextLimit": 4000
-      }]
-    }],
-    "Stop": [{
-      "hooks": [{
-        "type": "command",
-        "command": "/bin/sh -c '\"$PLUGIN_ROOT/bin/run-hook.sh\"'",
-        "commandWindows": "cmd /c \"\"%PLUGIN_ROOT%\\bin\\run-hook.cmd\"\"",
-        "timeout": 5,
-        "async": true
-      }]
-    }]
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$PLUGIN_ROOT/bin/run-hook.sh\"'",
+            "commandWindows": "cmd /c \"\"%PLUGIN_ROOT%\\bin\\run-hook.cmd\"\"",
+            "timeout": 5,
+            "statusMessage": "Loading DSH handoff",
+            "additionalContextLimit": 4000
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$PLUGIN_ROOT/bin/run-hook.sh\"'",
+            "commandWindows": "cmd /c \"\"%PLUGIN_ROOT%\\bin\\run-hook.cmd\"\"",
+            "timeout": 5,
+            "additionalContextLimit": 4000
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c '\"$PLUGIN_ROOT/bin/run-hook.sh\"'",
+            "commandWindows": "cmd /c \"\"%PLUGIN_ROOT%\\bin\\run-hook.cmd\"\"",
+            "timeout": 5,
+            "async": true
+          }
+        ]
+      }
+    ]
   }
 }
 ```
@@ -641,18 +663,37 @@ exec "$DIR/darwin-universal/codex-dsh-hook" hook
   2. 忽略过期/已应用的 delivery。
   3. 最多取 1 条（避免上下文爆炸）。
   4. stdout 输出：
+
      ```json
-     {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"<摘要 + handoff.md 绝对路径 + marker>"}}
+     {
+       "hookSpecificOutput": {
+         "hookEventName": "SessionStart",
+         "additionalContext": "<摘要 + handoff.md 绝对路径 + marker>"
+       }
+     }
      ```
+
   5. 写 `outbox/codex/<session_id>/<deliveryId>.ack.json`（`applied`），并把 inbox 文件移到 `inbox/codex/_applied/`。
   6. 无待处理时输出 `{}`。
+
 - `Stop`：
   1. 读 stdin，写 `outbox/codex/<session_id>/<turn_id>.json`，schema：
+
      ```json
-     {"schema":"codex-dsh-bridge/codex-stop/v1","sessionId":"…","turnId":"…","cwd":"…","transcriptPath":"…","lastAssistantMessage":"…","at":"…"}
+     {
+       "schema": "codex-dsh-bridge/codex-stop/v1",
+       "sessionId": "…",
+       "turnId": "…",
+       "cwd": "…",
+       "transcriptPath": "…",
+       "lastAssistantMessage": "…",
+       "at": "…"
+     }
      ```
+
   2. stdout 输出 `{}`（`Stop` 期望 JSON；不要输出纯文本）。
   3. `async: true`，失败只写日志，不影响 Codex。
+
 - 任何异常：输出 `{}`，退出 0（不要阻塞用户）；错误写 `PLUGIN_DATA` 或 bridge logs。
 
 `additionalContext` 模板（不超过 4k token）：
@@ -732,9 +773,9 @@ plugin/dsh/
 ### 7.2 读取
 
 ```ts
-const list = await ctx.sessionQuery.listSessions()
-const snapshot = await ctx.sessionQuery.readSession(sessionId)
-const surface = await ctx.sessionQuery.readSurface(sessionId)
+const list = await ctx.sessionQuery.listSessions();
+const snapshot = await ctx.sessionQuery.readSession(sessionId);
+const surface = await ctx.sessionQuery.readSurface(sessionId);
 ```
 
 - `readSession` 返回 `{ session, inheritedEventCount, events }`；按 `seq` 排序。
@@ -744,22 +785,22 @@ const surface = await ctx.sessionQuery.readSurface(sessionId)
 ### 7.3 写入
 
 ```ts
-const agent = ctx.agents.get(sessionId) // 只返回 live agent
-if (!agent) throw new Error('SESSION_NOT_LIVE')
+const agent = ctx.agents.get(sessionId); // 只返回 live agent
+if (!agent) throw new Error('SESSION_NOT_LIVE');
 
 agent.inject({
   id: message.id,
   role: 'user',
   content: message.content,
-  source: { kind: 'codex-bridge' }
-})
+  source: { kind: 'codex-bridge' },
+});
 
 agent.followup({
   id: message.id,
   role: 'user',
   content: message.content,
-  source: { kind: 'codex-bridge' }
-})
+  source: { kind: 'codex-bridge' },
+});
 ```
 
 - `inject`：被动上下文，不唤醒；可能挂到下一次 followup/steer。

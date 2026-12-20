@@ -8,14 +8,28 @@
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json"
   },
-  "files": ["index.js", "history.js", "switch-routes.js", "client.js", "cordis.patch.yml", "locale/*.json"],
+  "files": [
+    "index.js",
+    "history.js",
+    "switch-routes.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
-      "external": ["@deepseek-ai/dsh-client-ui-primitives"],
-      "inject": ["@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-client-ui-workspace"]
+      "external": [
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ],
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
     }
   }
 }

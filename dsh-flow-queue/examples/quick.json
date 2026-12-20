@@ -1,1 +1,7 @@
-{"rules":"只回复，不调用工具，不读写文件。","tasks":[{"id":"QTEST1","title":"队列验证一","prompt":"计算 2+3。"},{"id":"QTEST2","title":"队列验证二","prompt":"计算 6+7。"}]}
+{
+  "rules": "只回复，不调用工具，不读写文件。",
+  "tasks": [
+    { "id": "QTEST1", "title": "队列验证一", "prompt": "计算 2+3。" },
+    { "id": "QTEST2", "title": "队列验证二", "prompt": "计算 6+7。" }
+  ]
+}

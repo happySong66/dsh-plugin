@@ -18,12 +18,18 @@ const react = {
   useState: (value) => [value, () => {}],
 };
 runInNewContext(source, {
-  window: { __ModuleLoader__: { load: ({ factory }) => {
-    plugin = factory((name) => name === 'react' ? react : { Button: nativeButton });
-  } } },
+  window: {
+    __ModuleLoader__: {
+      load: ({ factory }) => {
+        plugin = factory((name) => (name === 'react' ? react : { Button: nativeButton }));
+      },
+    },
+  },
   AbortController,
   console,
-  setTimeout: (callback) => { timer = callback; },
+  setTimeout: (callback) => {
+    timer = callback;
+  },
   clearTimeout: () => {},
   fetch: async (route, options) => {
     assert.equal(route, 'codex-dsh-bridge/switch');
@@ -41,13 +47,20 @@ plugin.apply({
       button = component;
     },
   },
-  effect: (start) => { dispose = start(); },
+  effect: (start) => {
+    dispose = start();
+  },
   sessions: {
-    refresh: async () => { if (refreshCanSeeNew) catalog.add('session-new'); },
-    list: { getSnapshot: () => ({
-      byId: Object.fromEntries([...catalog].map((id) =>
-        [id, { id, retainedBy: { mainView: Number(id === selected) } }])),
-    }) },
+    refresh: async () => {
+      if (refreshCanSeeNew) catalog.add('session-new');
+    },
+    list: {
+      getSnapshot: () => ({
+        byId: Object.fromEntries(
+          [...catalog].map((id) => [id, { id, retainedBy: { mainView: Number(id === selected) } }]),
+        ),
+      }),
+    },
   },
   uiWorkspace: {
     openSession: (id) => {

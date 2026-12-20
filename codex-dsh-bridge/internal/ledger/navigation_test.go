@@ -47,6 +47,27 @@ func TestNavigateDSH_AutomaticPairAndReadiness(t *testing.T) {
 	if err != nil || ready == nil || ready.Pending || ready.Token == first.Token {
 		t.Fatalf("旧请求回执影响了新切换: %+v, %v", ready, err)
 	}
+}
+
+// TestNavigateDSH_TitleAcknowledgement 验证旧导航回执不会清掉新切换的标题。
+func TestNavigateDSH_TitleAcknowledgement(t *testing.T) {
+	store := testStore(t)
+	ctx := t.Context()
+	project, err := ProjectPath(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	pair, err := store.EnsureCodexPair(ctx, Conversation{Project: project, Client: "codex", SessionID: "codex-A"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.NavigateDSH(ctx, pair); err != nil {
+		t.Fatal(err)
+	}
+	first, err := store.LatestNavigation(ctx)
+	if err != nil || first == nil {
+		t.Fatalf("读取待切换请求失败: %+v, %v", first, err)
+	}
 	if err := store.NavigateDSHWithTitle(ctx, pair, "Codex 会话名称"); err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +75,7 @@ func TestNavigateDSH_AutomaticPairAndReadiness(t *testing.T) {
 	if err != nil || named == nil || named.Pending || named.Title != "Codex 会话名称" || named.Project != project {
 		t.Fatalf("预期单独收到标题和项目目录: %+v, %v", named, err)
 	}
-	if err := store.AcknowledgeDSHTitle(ctx, ready.Token); err != nil {
+	if err := store.AcknowledgeDSHTitle(ctx, first.Token); err != nil {
 		t.Fatal(err)
 	}
 	unread, err := store.LatestNavigation(ctx)

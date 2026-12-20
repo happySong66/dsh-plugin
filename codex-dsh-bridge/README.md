@@ -23,11 +23,11 @@
 
 这个目录包含三个部分：
 
-| 路径 | 角色 |
-| --- | --- |
-| `cmd/`、`internal/` | Go 编写的 `codex-dsh-bridge` CLI：读写本机 SQLite 账本、读取 Codex 历史、记录配对与待接收消息。 |
-| `plugin/codex/` | Codex 插件：`UserPromptSubmit` hook 和两个 skill；hook 负责识别切换指令，并在下一条消息中注入来自 DSH 的历史。 |
-| `plugin/dsh/` | DSH 插件：轮询账本、写入 DSH 会话历史、提供输入框旁的「切回 Codex」按钮和会话导航。 |
+| 路径                | 角色                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `cmd/`、`internal/` | Go 编写的 `codex-dsh-bridge` CLI：读写本机 SQLite 账本、读取 Codex 历史、记录配对与待接收消息。                |
+| `plugin/codex/`     | Codex 插件：`UserPromptSubmit` hook 和两个 skill；hook 负责识别切换指令，并在下一条消息中注入来自 DSH 的历史。 |
+| `plugin/dsh/`       | DSH 插件：轮询账本、写入 DSH 会话历史、提供输入框旁的「切回 Codex」按钮和会话导航。                            |
 
 简化流程：
 
@@ -61,7 +61,7 @@ DSH 当前会话 ──「切回 Codex」──▶ Go CLI 暂存 DSH 文字 ─�
 
 > 当前仓库已在 Windows 验证过 Codex 会话读取、插件发现和 DSH 存储回读，并检查过 macOS 包格式；实际 macOS 桌面端的完整往返仍待实测。更细的历史验收记录见 [CODEX_HANDOFF.md](CODEX_HANDOFF.md)。
 >
-> 这些 DSH 侧验证基于 **DSH 0.2.2-rc.3**。当前维护环境的 0.3.0-rc.4 尚未完成该插件的兼容性复验：运行 `node scripts/test-dsh-handoff.mjs` 会在 `Session.create` 处因 `dsh-session` 的导出变化而报错。插件实际使用前请先在当前 DSH 上验证切换链路；测试脚本也需要随 DSH API 更新。
+> DSH 集成测试已验证 **DSH 0.3.0-rc.4** 的存储与回放链路（改用 `dsh-session` 的 `deriveEventMessage` 读取消息）。这只覆盖测试脚本中的临时账本与临时会话，不等同于 macOS 桌面端完整界面的往返验收。
 
 ### macOS 安装
 
@@ -167,15 +167,15 @@ codex-dsh-bridge switch-dsh --project .
 
 安装器把可执行文件（macOS 为 `~/.local/bin/codex-dsh-bridge`，Windows 在 `bin` 目录）加入可用路径后，可以用这些命令检查状态：
 
-| 命令 | 用途 |
-| --- | --- |
-| `codex-dsh-bridge status --project .` | 输出当前项目的 Codex / DSH 配对。 |
-| `codex-dsh-bridge pair --project . --codex '<ID>' --dsh '<ID>'` | 显式建立或更改配对。 |
-| `codex-dsh-bridge switch-dsh --project . [--session '<Codex ID>']` | 从 Codex 发起切换到 DSH。没有 `--session` 时读 `CODEX_THREAD_ID`。 |
-| `codex-dsh-bridge open-codex --project . --session '<DSH ID>'` | 从已配对的 DSH 会话打开 Codex 聊天。 |
-| `codex-dsh-bridge pending --project . --client codex --session '<Codex ID>'` | 查看 Codex 当前待接收的 DSH 文字消息。 |
-| `codex-dsh-bridge ack --project . --client codex --session '<Codex ID>' --id '<投递 ID>'` | 确认已读取某条待收消息；省略 `--id` 时从标准输入读取 JSON 数组。 |
-| `codex-dsh-bridge inbox --client dsh` | 查看 DSH 侧还有哪些项目的待收消息。 |
+| 命令                                                                                      | 用途                                                               |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `codex-dsh-bridge status --project .`                                                     | 输出当前项目的 Codex / DSH 配对。                                  |
+| `codex-dsh-bridge pair --project . --codex '<ID>' --dsh '<ID>'`                           | 显式建立或更改配对。                                               |
+| `codex-dsh-bridge switch-dsh --project . [--session '<Codex ID>']`                        | 从 Codex 发起切换到 DSH。没有 `--session` 时读 `CODEX_THREAD_ID`。 |
+| `codex-dsh-bridge open-codex --project . --session '<DSH ID>'`                            | 从已配对的 DSH 会话打开 Codex 聊天。                               |
+| `codex-dsh-bridge pending --project . --client codex --session '<Codex ID>'`              | 查看 Codex 当前待接收的 DSH 文字消息。                             |
+| `codex-dsh-bridge ack --project . --client codex --session '<Codex ID>' --id '<投递 ID>'` | 确认已读取某条待收消息；省略 `--id` 时从标准输入读取 JSON 数组。   |
+| `codex-dsh-bridge inbox --client dsh`                                                     | 查看 DSH 侧还有哪些项目的待收消息。                                |
 
 这些命令是诊断和手工恢复用的；日常切换不需要手动执行。其余子命令供插件和测试脚本使用，`hook` 由 Codex 的 `UserPromptSubmit` hook 调用。
 
@@ -192,15 +192,15 @@ codex-dsh-bridge switch-dsh --project .
 
 ### 源码结构
 
-| 路径 | 说明 |
-| --- | --- |
-| `cmd/codex-dsh-bridge/` | CLI 命令解析、hook、切换/配对动作。 |
-| `internal/ledger/` | SQLite 账本和迁移（`001.sql`–`004.sql`）、消息入队、回执与导航。 |
-| `internal/codex/` | 读取 Codex 会话和历史，定位最新聊天。 |
-| `plugin/codex/` | Codex 插件 manifest、hook 与 skills。 |
-| `plugin/dsh/` | DSH Host 插件、Client 按钮、历史导入/导出与路由。 |
-| `scripts/` | macOS 打包安装脚本、Codex 历史探查及 DSH 集成测试。 |
-| `docs/` | 设计与调研；`CODEX_HANDOFF.md` 是开发交接记录。 |
+| 路径                    | 说明                                                             |
+| ----------------------- | ---------------------------------------------------------------- |
+| `cmd/codex-dsh-bridge/` | CLI 命令解析、hook、切换/配对动作。                              |
+| `internal/ledger/`      | SQLite 账本和迁移（`001.sql`–`004.sql`）、消息入队、回执与导航。 |
+| `internal/codex/`       | 读取 Codex 会话和历史，定位最新聊天。                            |
+| `plugin/codex/`         | Codex 插件 manifest、hook 与 skills。                            |
+| `plugin/dsh/`           | DSH Host 插件、Client 按钮、历史导入/导出与路由。                |
+| `scripts/`              | macOS 打包安装脚本、Codex 历史探查及 DSH 集成测试。              |
+| `docs/`                 | 设计与调研；`CODEX_HANDOFF.md` 是开发交接记录。                  |
 
 ### 构建与测试
 
@@ -223,6 +223,8 @@ node scripts/probe-codex-history.mjs  # 需要 codex 命令，会使用临时 CO
   ```
 
   第二个参数是 `go build` 产出的桥接二进制；测试会使用临时 SQLite 和临时 DSH 会话。
+
+- macOS 的 DSH 包位于 `app.asar` 内，普通 Node 读不到这个目录；在 DSH 会话中可用 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" scripts/test-dsh-handoff.mjs …` 运行（其中 `DSH_NODE_EXECUTABLE` 和 `DSH_INSTALL_DIR` 是 DSH 会话提供的环境变量）。
 - `node scripts/probe-codex-history.mjs` 使用独立的临时 `CODEX_HOME` 探测 Codex app-server 接口，不需要调用模型。
 - macOS 重新打包：`python3 scripts/package-macos.py`。
 - Windows 构建：`go build -o bin\codex-dsh-bridge.exe .\cmd\codex-dsh-bridge`。

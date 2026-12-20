@@ -1,7 +1,7 @@
 # Codex × DeepSeek Harness 双向上下文桥接：技术调研与架构方案
 
 > 此处保留早期 macOS 调研。当前个人版范围和 Windows 探针结果见 [CODEX_HANDOFF.md](../CODEX_HANDOFF.md)。
-
+>
 > 调研时间：2026-12-03
 >
 > 调研对象：本机实际安装的 Codex（CLI + Desktop）与 DeepSeek Harness（DSH 0.2.2-rc.5）
@@ -29,20 +29,20 @@
 
 ### 1.1 Codex
 
-| 项目 | 实测值 |
-|---|---|
-| CLI 路径 | `~/.nvm/versions/node/v24.21.0/bin/codex` → npm `@openai/codex` |
-| CLI 版本 | `codex-cli 0.172.0` |
-| Desktop | `/Applications/ChatGPT.app`，版本 `26.1123.92249` |
-| Desktop 实际写入的线程版本 | 最新 rollout 的 `session_meta.cli_version` 为 `0.173.0-alpha.4.1`，`originator` 为 `Codex Desktop` |
-| CODEX_HOME | `~/.codex`（未设置 `CODEX_HOME` 环境变量） |
-| 活跃 rollout | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`，本机 12 个，约 24 MB |
-| 归档 rollout | `~/.codex/archived_sessions/*.jsonl[.zst]`，本机 16 个，约 25 MB |
-| 线程元数据 | `~/.codex/state_5.sqlite` 的 `threads` 表，本机 29 个 thread，全部 `history_mode = paginated` |
-| 分页历史 | `~/.codex/thread_history_1.sqlite`，约 18 MB，含 `thread_turns`、`thread_items` 等表 |
-| 轻量索引 | `~/.codex/session_index.jsonl`（`id`、`thread_name`、`updated_at`） |
-| 线程写锁 | `~/.codex/thread-writer-locks/`，观察到 `thread-id.lock` 与 `.coordination.lock`；Desktop 活跃时会持有/更新对应锁 |
-| IPC socket | `~/.codex/ipc/ipc.sock`（存在，但本次未连接/未探测其协议） |
+| 项目                       | 实测值                                                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| CLI 路径                   | `~/.nvm/versions/node/v24.21.0/bin/codex` → npm `@openai/codex`                                                   |
+| CLI 版本                   | `codex-cli 0.172.0`                                                                                               |
+| Desktop                    | `/Applications/ChatGPT.app`，版本 `26.1123.92249`                                                                 |
+| Desktop 实际写入的线程版本 | 最新 rollout 的 `session_meta.cli_version` 为 `0.173.0-alpha.4.1`，`originator` 为 `Codex Desktop`                |
+| CODEX_HOME                 | `~/.codex`（未设置 `CODEX_HOME` 环境变量）                                                                        |
+| 活跃 rollout               | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`，本机 12 个，约 24 MB                                              |
+| 归档 rollout               | `~/.codex/archived_sessions/*.jsonl[.zst]`，本机 16 个，约 25 MB                                                  |
+| 线程元数据                 | `~/.codex/state_5.sqlite` 的 `threads` 表，本机 29 个 thread，全部 `history_mode = paginated`                     |
+| 分页历史                   | `~/.codex/thread_history_1.sqlite`，约 18 MB，含 `thread_turns`、`thread_items` 等表                              |
+| 轻量索引                   | `~/.codex/session_index.jsonl`（`id`、`thread_name`、`updated_at`）                                               |
+| 线程写锁                   | `~/.codex/thread-writer-locks/`，观察到 `thread-id.lock` 与 `.coordination.lock`；Desktop 活跃时会持有/更新对应锁 |
+| IPC socket                 | `~/.codex/ipc/ipc.sock`（存在，但本次未连接/未探测其协议）                                                        |
 
 关键发现：
 
@@ -52,19 +52,19 @@
 
 ### 1.2 DeepSeek Harness（DSH）
 
-| 项目 | 实测值 |
-|---|---|
-| 安装形态 | `/Applications/DeepSeek Harness.app`（Electron，资源在 `app.asar`） |
-| DSH 版本 | `@deepseek-ai/dsh` `0.2.2-rc.5` |
-| CLI 入口 | `app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js`；`dsh` 不在 PATH |
-| DSH_HOME | `~/.dsh` |
+| 项目         | 实测值                                                                   |
+| ------------ | ------------------------------------------------------------------------ |
+| 安装形态     | `/Applications/DeepSeek Harness.app`（Electron，资源在 `app.asar`）      |
+| DSH 版本     | `@deepseek-ai/dsh` `0.2.2-rc.5`                                          |
+| CLI 入口     | `app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js`；`dsh` 不在 PATH |
+| DSH_HOME     | `~/.dsh`                                                                 |
 | 当前 profile | `desktop`（由 Electron 独占管理，CLI 直接 `--profile desktop` 会被拒绝） |
-| 会话目录 | `~/.dsh/sessions/<编码后的 cwd>/<session-id>/` |
-| 会话文件 | `session.v4.jsonl.zstd`，本机 27 个会话，全部 v4，约 20 MB |
-| 单写者锁 | 每个会话目录下 `session.lock`（`flock`） |
-| 工作区注册表 | `~/.dsh/storages/workspace.json`（内部存储文件，只读可参考，不应写） |
-| Python SDK | 未安装（`deepseek_harness` 导入失败） |
-| 已装 profile | 只有 `desktop`；`acp`、`headless`、`sdk` 等模板未初始化 |
+| 会话目录     | `~/.dsh/sessions/<编码后的 cwd>/<session-id>/`                           |
+| 会话文件     | `session.v4.jsonl.zstd`，本机 27 个会话，全部 v4，约 20 MB               |
+| 单写者锁     | 每个会话目录下 `session.lock`（`flock`）                                 |
+| 工作区注册表 | `~/.dsh/storages/workspace.json`（内部存储文件，只读可参考，不应写）     |
+| Python SDK   | 未安装（`deepseek_harness` 导入失败）                                    |
+| 已装 profile | 只有 `desktop`；`acp`、`headless`、`sdk` 等模板未初始化                  |
 
 关键发现：
 
@@ -75,18 +75,18 @@
 
 ### 1.3 两边能力总览
 
-| 能力 | Codex | DSH |
-|---|---|---|
-| 读取历史 | `codex app-server`：`thread/read`、`thread/turns/list`、`thread/items/list`；rollout JSONL 可降级 | 插件 `ctx.sessionQuery`；外部只读解析 `session.v4.jsonl.zstd` |
-| 读取工具调用/结果 | item：`commandExecution`、`fileChange`、`mcpToolCall`、`functionCallOutput` 等 | 事件：`tool/call` + `tool/result`（`isError`） |
-| 会话 ID | `thread.id`（UUIDv7）；`sessionId` 表示同一 session tree | `session-<uuid>`；header 内 `id` |
-| 新建会话 | `thread/start`；`thread/fork`；`codex exec` | `ctx.agents.create` / `ctx.sessions.create`；SDK/ACP/headless 也可 |
-| 向现有会话追加用户消息 | `thread/queue/add`（有 `clientUserMessageId`）、`turn/start`；CLI 对应 `codex queue` | 插件 `agent.followup` / `steer`；SDK `session/resume` + `session/query`（活会话会被拒） |
-| 被动注入上下文 | `thread/inject_items`（需已加载 thread） | 插件 `agent.inject`（不唤醒 driver） |
-| 实时事件 | app-server notifications：`item/*`、`turn/*` 等 | 插件事件 `session/event`；SDK `session.event` |
-| 外部进程写活会话 | 受 thread 写锁影响；`queue/add` 相对安全 | 明确不允许；必须进程内插件 |
-| 通用会话导入 | `externalAgentConfig/import`（来源由 Codex 支持列表决定，未见 DSH） | 仅 DeepSeek 网页 ZIP；通用导入需自建插件 |
-| 本地文件只读解析 | 可以，但 rollout 格式官方明确“不是稳定接口” | 可以，v4 格式有文档和迁移包 |
+| 能力                   | Codex                                                                                             | DSH                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 读取历史               | `codex app-server`：`thread/read`、`thread/turns/list`、`thread/items/list`；rollout JSONL 可降级 | 插件 `ctx.sessionQuery`；外部只读解析 `session.v4.jsonl.zstd`                           |
+| 读取工具调用/结果      | item：`commandExecution`、`fileChange`、`mcpToolCall`、`functionCallOutput` 等                    | 事件：`tool/call` + `tool/result`（`isError`）                                          |
+| 会话 ID                | `thread.id`（UUIDv7）；`sessionId` 表示同一 session tree                                          | `session-<uuid>`；header 内 `id`                                                        |
+| 新建会话               | `thread/start`；`thread/fork`；`codex exec`                                                       | `ctx.agents.create` / `ctx.sessions.create`；SDK/ACP/headless 也可                      |
+| 向现有会话追加用户消息 | `thread/queue/add`（有 `clientUserMessageId`）、`turn/start`；CLI 对应 `codex queue`              | 插件 `agent.followup` / `steer`；SDK `session/resume` + `session/query`（活会话会被拒） |
+| 被动注入上下文         | `thread/inject_items`（需已加载 thread）                                                          | 插件 `agent.inject`（不唤醒 driver）                                                    |
+| 实时事件               | app-server notifications：`item/*`、`turn/*` 等                                                   | 插件事件 `session/event`；SDK `session.event`                                           |
+| 外部进程写活会话       | 受 thread 写锁影响；`queue/add` 相对安全                                                          | 明确不允许；必须进程内插件                                                              |
+| 通用会话导入           | `externalAgentConfig/import`（来源由 Codex 支持列表决定，未见 DSH）                               | 仅 DeepSeek 网页 ZIP；通用导入需自建插件                                                |
+| 本地文件只读解析       | 可以，但 rollout 格式官方明确“不是稳定接口”                                                       | 可以，v4 格式有文档和迁移包                                                             |
 
 ---
 
@@ -140,22 +140,22 @@ rollout JSONL 的每条记录是：
 
 本机最新 rollout 的记录类型分布：
 
-| type | 说明 |
-|---|---|
-| `session_meta` | 会话头：`session_id`、`cwd`、`cli_version`、`originator`、`git`（branch/sha/repository_url）、`history_mode`、`base_instructions` |
-| `event_msg` | 事件：`item_completed`、`task_started`、`task_complete`、`token_count`、`thread_settings_applied` 等 |
-| `response_item` | Responses API 项：`message`、`reasoning`、`function_call`、`custom_tool_call`、`function_call_output`、`custom_tool_call_output` |
-| `token_usage_record` | token 用量 |
-| `turn_context` | 每 turn 的 cwd、model、approval、sandbox 等 |
-| `world_state` | AGENTS.md、environments、filesystem roots 等 |
-| `compacted` | 压缩结果：`replacement_history` 等 |
+| type                 | 说明                                                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `session_meta`       | 会话头：`session_id`、`cwd`、`cli_version`、`originator`、`git`（branch/sha/repository_url）、`history_mode`、`base_instructions` |
+| `event_msg`          | 事件：`item_completed`、`task_started`、`task_complete`、`token_count`、`thread_settings_applied` 等                              |
+| `response_item`      | Responses API 项：`message`、`reasoning`、`function_call`、`custom_tool_call`、`function_call_output`、`custom_tool_call_output`  |
+| `token_usage_record` | token 用量                                                                                                                        |
+| `turn_context`       | 每 turn 的 cwd、model、approval、sandbox 等                                                                                       |
+| `world_state`        | AGENTS.md、environments、filesystem roots 等                                                                                      |
+| `compacted`          | 压缩结果：`replacement_history` 等                                                                                                |
 
 **重要限制**：Codex 官方 hooks 文档明确说 `transcript_path` 指向的聊天记录“格式不是稳定接口，可能变化”。所以 rollout 只适合做**只读降级/诊断**，正式读取用 app-server。
 
 另外，`state_5.sqlite` 的 `threads` 表可以只读查询，用于项目发现和对照；但桥接工具不应写它。实测本机：
 
 - 29 个 thread 全部 `paginated`。
-- `Documents/Project/personal-flow` 14 个，`git_origin_url = git@gitee.com:happySong66/personal-flow.git`。
+- `Documents/Project/personal-flow` 14 个，`git_origin_url = git@gitee.com:<owner>/personal-flow.git`。
 - `Documents/ChatGPT/personal-flow` 12 个，`git_origin_url` 为空，且该目录现在已不是 Git 仓库。
 - 这说明：**历史 thread 可能没有 git 元数据，且 cwd 可能已失效**；项目配对必须有“显式映射/兜底”策略，不能自动按路径合并。
 
@@ -164,7 +164,7 @@ rollout JSONL 的每条记录是：
 DSH 的会话是一个 append-only 事件日志：
 
 ```text
-~/.dsh/sessions/--Users-example-Documents-Project-personal-flow--/
+~/.dsh/sessions/<workspace 路径编码>/
   session-9a074ff7-aae2-40fe-8530-8dc2b4077e8d/
     session.lock
     session.v4.jsonl.zstd
@@ -173,30 +173,50 @@ DSH 的会话是一个 append-only 事件日志：
 文件第一行是 header（在第一个 zstd frame 内）：
 
 ```json
-{"type":"session","version":4,"id":"session-2e3dcb10-...","createdAt":1796282626223,"cwd":"~/Documents/deepseek-harness/default-workspace","isSeeded":false,"delegationDepth":0,"agentPreset":"standard"}
+{
+  "type": "session",
+  "version": 4,
+  "id": "session-2e3dcb10-...",
+  "createdAt": 1796282626223,
+  "cwd": "~/Documents/deepseek-harness/default-workspace",
+  "isSeeded": false,
+  "delegationDepth": 0,
+  "agentPreset": "standard"
+}
 ```
 
 之后每行是一个事件：
 
 ```json
-{"type":"user/message","seq":16,"time":1796276138051,"data":{"content":[{"type":"text","text":"..."}],"source":{"kind":"user"},"role":"user","id":"898b3ff0-..."},"surfaceOp":"append"}
+{
+  "type": "user/message",
+  "seq": 16,
+  "time": 1796276138051,
+  "data": {
+    "content": [{ "type": "text", "text": "..." }],
+    "source": { "kind": "user" },
+    "role": "user",
+    "id": "898b3ff0-..."
+  },
+  "surfaceOp": "append"
+}
 ```
 
 本机一个 7 turn 的会话中观察到的类型（节选）：
 
-| 事件 | 含义 |
-|---|---|
-| `turn/start` / `turn/end` | 回合边界；`turn/end.reason.kind` 表示 `completed` / 失败等 |
-| `step/start` / `step/end` | 一次模型调用 + 工具执行 |
-| `user/message` | 用户消息；`source.kind` 区分 `user`、`user-approval`、插件注入等 |
-| `assistant/message` | 助手消息（含 reasoning/text/tool call 块） |
-| `tool/call` / `tool/result` | 工具调用与结果；`tool/result.message.isError` 表示失败 |
-| `session/title` | 标题 |
-| `agent/inbox/spliced` | inbox 变更（排队/注入消息） |
-| `request/header` / `request/context` | 请求信封与路由 |
-| `workspace/changes` | 只是 `{turn}` 的变更标记，不含 diff |
-| `command/run` / `command/done` | 人类命令（如 `/permission`） |
-| `job/registered` / `job/settled` | 后台任务生命周期 |
+| 事件                                 | 含义                                                             |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| `turn/start` / `turn/end`            | 回合边界；`turn/end.reason.kind` 表示 `completed` / 失败等       |
+| `step/start` / `step/end`            | 一次模型调用 + 工具执行                                          |
+| `user/message`                       | 用户消息；`source.kind` 区分 `user`、`user-approval`、插件注入等 |
+| `assistant/message`                  | 助手消息（含 reasoning/text/tool call 块）                       |
+| `tool/call` / `tool/result`          | 工具调用与结果；`tool/result.message.isError` 表示失败           |
+| `session/title`                      | 标题                                                             |
+| `agent/inbox/spliced`                | inbox 变更（排队/注入消息）                                      |
+| `request/header` / `request/context` | 请求信封与路由                                                   |
+| `workspace/changes`                  | 只是 `{turn}` 的变更标记，不含 diff                              |
+| `command/run` / `command/done`       | 人类命令（如 `/permission`）                                     |
+| `job/registered` / `job/settled`     | 后台任务生命周期                                                 |
 
 几个关键事实：
 
@@ -208,18 +228,18 @@ DSH 的会话是一个 append-only 事件日志：
 
 ### 2.4 两边数据模型对照
 
-| 语义 | Codex | DSH | 桥接处理 |
-|---|---|---|---|
-| 用户消息 | `userMessage` item | `user/message` 事件 | 原样保留，附来源/哈希 |
-| 助手消息 | `agentMessage` item | `assistant/message` 事件 | 保留最终文本；reasoning 只保留可公开 summary |
-| reasoning | `reasoning` item（`encrypted_content`） | `assistant/message` 内的 reasoning block | Codex 加密内容丢弃；DSH 文本可作为可选摘要 |
-| 工具调用 | `commandExecution` / `mcpToolCall` / `dynamicToolCall` | `tool/call` | 统一为 `tool_call{name,args,callId}` |
-| 工具结果 | `functionCallOutput` / `commandExecution.exitCode/aggregatedOutput` | `tool/result`（`isError`） | 统一为 `tool_result{status,exitCode?,outputTail}` |
-| 文件变更 | `fileChange.changes` | 无结构化事件 | 用 Git `diff --name-status` + patch 生成 |
-| 回合结束 | `turn/completed` + `status` | `turn/end.reason` | 统一为 `turn_end{status,reason}` |
-| 压缩 | `contextCompaction` / `compacted` | surface `replace` + `compacted` 类事件 | 不做全量镜像，只记录基线 |
-| 会话 ID | `thread.id` / `sessionId` | `session-<uuid>` | 各自保留，不互相转换 |
-| 事件 ID | `item.id` / turn id | `seq` + message id | 统一 `event_key` |
+| 语义      | Codex                                                               | DSH                                      | 桥接处理                                          |
+| --------- | ------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------- |
+| 用户消息  | `userMessage` item                                                  | `user/message` 事件                      | 原样保留，附来源/哈希                             |
+| 助手消息  | `agentMessage` item                                                 | `assistant/message` 事件                 | 保留最终文本；reasoning 只保留可公开 summary      |
+| reasoning | `reasoning` item（`encrypted_content`）                             | `assistant/message` 内的 reasoning block | Codex 加密内容丢弃；DSH 文本可作为可选摘要        |
+| 工具调用  | `commandExecution` / `mcpToolCall` / `dynamicToolCall`              | `tool/call`                              | 统一为 `tool_call{name,args,callId}`              |
+| 工具结果  | `functionCallOutput` / `commandExecution.exitCode/aggregatedOutput` | `tool/result`（`isError`）               | 统一为 `tool_result{status,exitCode?,outputTail}` |
+| 文件变更  | `fileChange.changes`                                                | 无结构化事件                             | 用 Git `diff --name-status` + patch 生成          |
+| 回合结束  | `turn/completed` + `status`                                         | `turn/end.reason`                        | 统一为 `turn_end{status,reason}`                  |
+| 压缩      | `contextCompaction` / `compacted`                                   | surface `replace` + `compacted` 类事件   | 不做全量镜像，只记录基线                          |
+| 会话 ID   | `thread.id` / `sessionId`                                           | `session-<uuid>`                         | 各自保留，不互相转换                              |
+| 事件 ID   | `item.id` / turn id                                                 | `seq` + message id                       | 统一 `event_key`                                  |
 
 ---
 
@@ -322,7 +342,7 @@ schema：
   "params": {
     "threadId": "<thread-id>",
     "clientUserMessageId": "<stable-id>",
-    "input": [{"type":"text","text":"..."}]
+    "input": [{ "type": "text", "text": "..." }]
   }
 }
 ```
@@ -343,7 +363,7 @@ schema：
       {
         "type": "message",
         "role": "assistant",
-        "content": [{"type": "output_text", "text": "Previously computed context."}]
+        "content": [{ "type": "output_text", "text": "Previously computed context." }]
       }
     ]
   }
@@ -387,24 +407,24 @@ DSH 的 `session-query` 是官方 Host 服务，GUI 的会话列表、Markdown �
 
 ```ts
 interface SessionLogSnapshot {
-  session: SessionHeader
-  inheritedEventCount: number
-  events: SessionEvent[]
+  session: SessionHeader;
+  inheritedEventCount: number;
+  events: SessionEvent[];
 }
 
 interface SessionRecord {
-  header: SessionHeader
-  live: boolean
-  persisted: boolean
-  formatStatus?: 'current' | 'migration-required'
+  header: SessionHeader;
+  live: boolean;
+  persisted: boolean;
+  formatStatus?: 'current' | 'migration-required';
 }
 ```
 
 在插件里：
 
 ```ts
-const snapshot = await ctx.sessionQuery.readSession(sessionId)
-const current = await ctx.sessionQuery.readSurface(sessionId)
+const snapshot = await ctx.sessionQuery.readSession(sessionId);
+const current = await ctx.sessionQuery.readSurface(sessionId);
 ```
 
 这比外部解析文件可靠：它处理 live/persisted 优先级、格式迁移、torn tail 恢复、surface 替换。
@@ -486,12 +506,12 @@ agent.steer({ ... })
 
 ### 3.5 本地会话文件只读解析的可行性
 
-| 侧 | 可行性 | 注意事项 |
-|---|---|---|
-| Codex rollout | 可行，但只建议降级 | 格式非稳定接口；paginated thread 的完整历史在 SQLite，不一定全在 rollout；`.zst` 需解压 |
-| Codex `thread_history_1.sqlite` | 技术可读 | 明文 SQLite，但属于内部数据库；约束明确不直接改，读也只建议诊断，不作为产品依赖 |
-| DSH `session.v4.jsonl.zstd` | 可行，且格式有文档 | 多 zstd frame；必须校验版本；torn tail；surface 替换/压缩语义；v0–v4 迁移 |
-| DSH `workspace.json` | 可读 | 内部存储，只用于发现/对照，不写 |
+| 侧                              | 可行性             | 注意事项                                                                                |
+| ------------------------------- | ------------------ | --------------------------------------------------------------------------------------- |
+| Codex rollout                   | 可行，但只建议降级 | 格式非稳定接口；paginated thread 的完整历史在 SQLite，不一定全在 rollout；`.zst` 需解压 |
+| Codex `thread_history_1.sqlite` | 技术可读           | 明文 SQLite，但属于内部数据库；约束明确不直接改，读也只建议诊断，不作为产品依赖         |
+| DSH `session.v4.jsonl.zstd`     | 可行，且格式有文档 | 多 zstd frame；必须校验版本；torn tail；surface 替换/压缩语义；v0–v4 迁移               |
+| DSH `workspace.json`            | 可读               | 内部存储，只用于发现/对照，不写                                                         |
 
 ---
 
@@ -529,10 +549,10 @@ HandoffPack {
 
 ### 4.2 增量游标
 
-| 侧 | 游标 | 备注 |
-|---|---|---|
+| 侧    | 游标                                                              | 备注                                                                                              |
+| ----- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Codex | `threadId + turnId + itemId`（或 `completedAtMs` + item id 集合） | `thread/items/list` 的 `nextCursor` 是不透明字符串；跨进程重启后不要假设它稳定，改用 item id 锚点 |
-| DSH | `sessionId + seq` | seq 单调连续；用 `readSession` 后过滤 `seq > lastSeq` |
+| DSH   | `sessionId + seq`                                                 | seq 单调连续；用 `readSession` 后过滤 `seq > lastSeq`                                             |
 
 每个方向维护：
 
@@ -600,10 +620,13 @@ CREATE TABLE leases (
 四层：
 
 1. **来源标记**：所有桥接写入的文本末尾带不可见/可见 marker：
+
    ```text
    <!-- codex-dsh-bridge:v1 delivery=<id> origin=<client>:<session> sha256=<hash> -->
    ```
+
    DSH 侧同时用 `source.kind = "codex-bridge"`；Codex 侧没有自定义 source，只能靠 marker + 账本。
+
 2. **哈希黑名单**：账本里保存所有“由桥接写入”的内容 hash；扫描源事件时，hash 命中则跳过。
 3. **方向锁**：一次同步只允许一个方向；`delivery` 未 ack 前不启动反向同步。项目级 `leases` 防止两个桥接进程同时跑。
 4. **只传交接包，不传原始工具输出**：桥接写入的是“摘要 + 引用”，不是源会话的每条消息；从根上减少回声。
@@ -695,25 +718,25 @@ git -C <root> diff --name-status
 
 ## 6. 技术限制与风险
 
-| # | 风险 | 等级 | 说明与缓解 |
-|---|---|---|---|
-| 1 | DSH 活会话跨进程写入被拒 | 高 | `session.lock` + `session/resume` 拒绝 occupied。必须用 Host 插件；外部进程只写非活会话或新建会话。 |
-| 2 | Codex 活线程写入锁冲突 | 高 | Desktop 可能已加载 thread；`thread/resume`/`inject_items` 可能失败。读用 `thread/read`；写优先 hooks / `queue/add`；失败降级为“下次 SessionStart 注入”。 |
-| 3 | Codex CLI 与 Desktop 版本不一致 | 高 | 实测 0.172.0 vs 0.173.0-alpha.4.1。桥接必须探测 `userAgent`/schema，未知字段 fail closed；锁定支持的版本范围。 |
-| 4 | Codex app-server 协议部分实验性 | 高 | 官方说 app-server primarily for development and debugging，may change without notice；`thread/queue/add` 未在稳定 API 文档中。用生成 schema 做契约测试，避免硬编码字段。 |
-| 5 | DSH 格式/插件 API 预发布 | 高 | SDK 协议明确“no protocol-version negotiation, pre-release stance”；会话 v4 可能升级。做版本探测 + 迁移；优先用 `sessionQuery` 而不是自解析。 |
-| 6 | reasoning 不可移植 | 中 | Codex `encrypted_content` 只能丢；DSH reasoning 文本可选择性摘要。不要把 reasoning 当成交接内容。 |
-| 7 | 工具结果/文件变更结构不同 | 中 | 统一为 canonical event；DSH 用 Git 快照补 fileChange；无法映射的字段保留 `rawRef`。 |
-| 8 | Hooks 需要信任/审查 | 中 | 新 hook 默认不运行；需要用户在 Desktop Settings > Hooks 或 CLI `/hooks` 里 review。安装器要合并而非覆盖 `hooks.json`，并备份。 |
-| 9 | 插件是进程内全权限代码 | 中高 | DSH 插件没有沙箱；桥接插件必须小、可审计、无网络监听、只读写桥接目录和官方服务。 |
-| 10 | Prompt injection / 上下文污染 | 高 | 源会话里的网页内容、工具输出可能含指令。交接包按“不可信数据”包裹，明确 `trust="untrusted"`，不自动执行其中的命令。 |
-| 11 | 密钥/隐私泄漏 | 高 | 会话日志可能含 token、密码、内部 URL。交接前做 redaction（正则 + 环境变量值匹配）；桥接目录 0700；不把原始日志复制到共享位置。 |
-| 12 | Token 成本 / KV cache | 中 | 交接包只放摘要 + 引用；单次 `additionalContext` 控制在 2–4k token；完整包落文件按需读。 |
-| 13 | 重复/循环同步 | 中 | 账本 + hash + marker + 方向锁；只传 handoff，不传原始消息流。 |
-| 14 | 无 exactly-once | 固有 | 两个独立存储 + 崩溃窗口；做 at-least-once + 幂等 + 对账，产品文案不要承诺“绝不重复”。 |
-| 15 | Desktop profile 由 Electron 独占 | 中 | CLI 不能管理 desktop profile；插件通过 GUI/plugin_manager 安装；不要手改 `cordis.patch.yml`。 |
-| 16 | 沙箱/权限 | 中 | 桥接进程如果从 DSH 沙箱内启动，可能无法写 `~/.codex`（本次实测 app-server 因 `~/.codex` SQLite WAL 被沙箱拒绝而启动失败）。桥接应作为独立用户进程运行。 |
-| 17 | 用户认知负担 | 中 | 两个客户端显示不同历史；需要明确的“handoff 已注入/已回传”状态和 UI 提示，避免用户以为消息丢了。 |
+| #   | 风险                             | 等级 | 说明与缓解                                                                                                                                                               |
+| --- | -------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | DSH 活会话跨进程写入被拒         | 高   | `session.lock` + `session/resume` 拒绝 occupied。必须用 Host 插件；外部进程只写非活会话或新建会话。                                                                      |
+| 2   | Codex 活线程写入锁冲突           | 高   | Desktop 可能已加载 thread；`thread/resume`/`inject_items` 可能失败。读用 `thread/read`；写优先 hooks / `queue/add`；失败降级为“下次 SessionStart 注入”。                 |
+| 3   | Codex CLI 与 Desktop 版本不一致  | 高   | 实测 0.172.0 vs 0.173.0-alpha.4.1。桥接必须探测 `userAgent`/schema，未知字段 fail closed；锁定支持的版本范围。                                                           |
+| 4   | Codex app-server 协议部分实验性  | 高   | 官方说 app-server primarily for development and debugging，may change without notice；`thread/queue/add` 未在稳定 API 文档中。用生成 schema 做契约测试，避免硬编码字段。 |
+| 5   | DSH 格式/插件 API 预发布         | 高   | SDK 协议明确“no protocol-version negotiation, pre-release stance”；会话 v4 可能升级。做版本探测 + 迁移；优先用 `sessionQuery` 而不是自解析。                             |
+| 6   | reasoning 不可移植               | 中   | Codex `encrypted_content` 只能丢；DSH reasoning 文本可选择性摘要。不要把 reasoning 当成交接内容。                                                                        |
+| 7   | 工具结果/文件变更结构不同        | 中   | 统一为 canonical event；DSH 用 Git 快照补 fileChange；无法映射的字段保留 `rawRef`。                                                                                      |
+| 8   | Hooks 需要信任/审查              | 中   | 新 hook 默认不运行；需要用户在 Desktop Settings > Hooks 或 CLI `/hooks` 里 review。安装器要合并而非覆盖 `hooks.json`，并备份。                                           |
+| 9   | 插件是进程内全权限代码           | 中高 | DSH 插件没有沙箱；桥接插件必须小、可审计、无网络监听、只读写桥接目录和官方服务。                                                                                         |
+| 10  | Prompt injection / 上下文污染    | 高   | 源会话里的网页内容、工具输出可能含指令。交接包按“不可信数据”包裹，明确 `trust="untrusted"`，不自动执行其中的命令。                                                       |
+| 11  | 密钥/隐私泄漏                    | 高   | 会话日志可能含 token、密码、内部 URL。交接前做 redaction（正则 + 环境变量值匹配）；桥接目录 0700；不把原始日志复制到共享位置。                                           |
+| 12  | Token 成本 / KV cache            | 中   | 交接包只放摘要 + 引用；单次 `additionalContext` 控制在 2–4k token；完整包落文件按需读。                                                                                  |
+| 13  | 重复/循环同步                    | 中   | 账本 + hash + marker + 方向锁；只传 handoff，不传原始消息流。                                                                                                            |
+| 14  | 无 exactly-once                  | 固有 | 两个独立存储 + 崩溃窗口；做 at-least-once + 幂等 + 对账，产品文案不要承诺“绝不重复”。                                                                                    |
+| 15  | Desktop profile 由 Electron 独占 | 中   | CLI 不能管理 desktop profile；插件通过 GUI/plugin_manager 安装；不要手改 `cordis.patch.yml`。                                                                            |
+| 16  | 沙箱/权限                        | 中   | 桥接进程如果从 DSH 沙箱内启动，可能无法写 `~/.codex`（本次实测 app-server 因 `~/.codex` SQLite WAL 被沙箱拒绝而启动失败）。桥接应作为独立用户进程运行。                  |
+| 17  | 用户认知负担                     | 中   | 两个客户端显示不同历史；需要明确的“handoff 已注入/已回传”状态和 UI 提示，避免用户以为消息丢了。                                                                          |
 
 ---
 
@@ -797,6 +820,7 @@ git -C <root> diff --name-status
 **`dsh-bridge-host`（Host-only bundle）**
 
 - `package.json` 声明 `dsh.bundle.patch`，`cordis.patch.yml` 插入一行：
+
   ```yaml
   - insert:
       - id: dsh-bridge-host
@@ -804,6 +828,7 @@ git -C <root> diff --name-status
         config:
           mailboxDir: '~/.codex-dsh-bridge'
   ```
+
 - `apply(ctx, config)`：
   - `inject = ['agents', 'sessions', 'sessionQuery', 'workspaceRegistry']`（按实际存在性降级）。
   - `fs.watch` / 轮询 `inbox/dsh/`；对每个文件：
@@ -855,7 +880,7 @@ bridge ledger verify / prune
 
 ### 7.6 读取适配器细节
 
-**Codex adapter**
+#### Codex adapter
 
 ```text
 spawn codex app-server --listen stdio://
@@ -869,7 +894,7 @@ normalize → BridgeEvent[]
 
 降级：读 `~/.codex/sessions/.../rollout-*.jsonl`，只取 `session_meta` + `response_item` + `event_msg.item_completed`；遇到 `.zst` 用 `zstd -dc`。
 
-**DSH adapter**
+#### DSH adapter
 
 优先：
 
@@ -924,19 +949,19 @@ scan ~/.dsh/sessions/*/*/session.v4.jsonl.zstd
 
 ### 8.2 MVP 范围（做）
 
-| 模块 | 范围 |
-|---|---|
-| `bridge doctor` | 版本、路径、hooks/插件状态、Git 状态、能力探测 |
-| Codex 读取 | app-server `thread/list` / `thread/read` / `thread/turns/list` / `thread/items/list`；rollout 降级 |
-| DSH 读取 | 插件 `sessionQuery` 优先；v4 文件解析降级 |
-| Handoff | 目标、最近用户意图、最终助手结论、关键命令/exitCode、变更文件、Git 状态、未完成 turn/plan |
-| Codex 投递 | `SessionStart` / `UserPromptSubmit` hook 输出 `additionalContext`（摘要 + 包路径） |
-| DSH 投递 | 插件 `agent.inject`（被动）/ `agent.followup`（主动）；仅活会话；新建会话可选 |
-| 账本 | SQLite：projects/sessions/events/deliveries/cursors；幂等 + 方向锁 |
-| 防循环 | marker + hash 黑名单 + 只传 handoff |
-| Git 守卫 | repo root/origin/HEAD/status 预检；不一致拒绝自动投递 |
-| 安装 | 合并 `hooks.json`（备份）；DSH bundle 通过 GUI/plugin_manager 安装 |
-| 测试 | 用真实会话 fixture 回放；不调用模型；golden handoff；幂等/重试/冲突单测 |
+| 模块            | 范围                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| `bridge doctor` | 版本、路径、hooks/插件状态、Git 状态、能力探测                                                     |
+| Codex 读取      | app-server `thread/list` / `thread/read` / `thread/turns/list` / `thread/items/list`；rollout 降级 |
+| DSH 读取        | 插件 `sessionQuery` 优先；v4 文件解析降级                                                          |
+| Handoff         | 目标、最近用户意图、最终助手结论、关键命令/exitCode、变更文件、Git 状态、未完成 turn/plan          |
+| Codex 投递      | `SessionStart` / `UserPromptSubmit` hook 输出 `additionalContext`（摘要 + 包路径）                 |
+| DSH 投递        | 插件 `agent.inject`（被动）/ `agent.followup`（主动）；仅活会话；新建会话可选                      |
+| 账本            | SQLite：projects/sessions/events/deliveries/cursors；幂等 + 方向锁                                 |
+| 防循环          | marker + hash 黑名单 + 只传 handoff                                                                |
+| Git 守卫        | repo root/origin/HEAD/status 预检；不一致拒绝自动投递                                              |
+| 安装            | 合并 `hooks.json`（备份）；DSH bundle 通过 GUI/plugin_manager 安装                                 |
+| 测试            | 用真实会话 fixture 回放；不调用模型；golden handoff；幂等/重试/冲突单测                            |
 
 ### 8.3 MVP 明确不做
 

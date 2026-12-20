@@ -10,9 +10,10 @@ import { receive, send } from '../plugin/dsh/index.js';
 import { buildHistory } from '../plugin/dsh/history.js';
 
 const [modules, binary] = process.argv.slice(2);
-if (!modules || !binary) throw new Error('用法: node scripts/test-dsh-handoff.mjs <DSH 的 @deepseek-ai 包目录> <桥接可执行文件>');
+if (!modules || !binary)
+  throw new Error('用法: node scripts/test-dsh-handoff.mjs <DSH 的 @deepseek-ai 包目录> <桥接可执行文件>');
 const load = (name) => import(pathToFileURL(resolve(modules, name, 'lib/index.js')));
-const [{ Context }, { Session }, persistence, { foldSessionTitle }] = await Promise.all([
+const [{ Context }, { deriveEventMessage }, persistence, { foldSessionTitle }] = await Promise.all([
   load('cordis'),
   load('dsh-session'),
   load('dsh-session-persistence-jsonl'),
@@ -25,7 +26,8 @@ try {
   await ctx.plugin(persistence, { root: join(root, 'dsh'), compression: 'zstd', listConcurrency: 1 });
   const bridge = (args, input) => {
     const output = execFileSync(resolve(binary), args, {
-      encoding: 'utf8', input,
+      encoding: 'utf8',
+      input,
     });
     return output ? JSON.parse(output) : undefined;
   };
@@ -37,9 +39,15 @@ try {
   await writer.flush();
   await writer.close();
 
-  const conversation = [{ id: 'u-1', role: 'user', text: '第一条消息' },
-    { id: 'a-1', role: 'assistant', text: '第二条消息' }];
-  const stage = () => bridge(['stage', '--project', cwd, '--client', 'codex', '--session', 'codex-fixture'], JSON.stringify(conversation));
+  const conversation = [
+    { id: 'u-1', role: 'user', text: '第一条消息' },
+    { id: 'a-1', role: 'assistant', text: '第二条消息' },
+  ];
+  const stage = () =>
+    bridge(
+      ['stage', '--project', cwd, '--client', 'codex', '--session', 'codex-fixture'],
+      JSON.stringify(conversation),
+    );
   let opened = true;
   const host = { agents: { get: () => opened }, sessionPersistence: ctx.sessionPersistence };
   const checkInbox = () => bridge(['inbox', '--client', 'dsh']);
@@ -51,10 +59,13 @@ try {
   opened = false;
 
   // 模拟 DSH 已持久化但桥接回执暂时失败，再投递时仍只保留一份消息。
-  await assert.rejects(receive(host, target, (args, input) => {
-    if (args[0] === 'ack') throw new Error('回执模拟中断');
-    return bridge(args, input);
-  }), /回执模拟中断/);
+  await assert.rejects(
+    receive(host, target, (args, input) => {
+      if (args[0] === 'ack') throw new Error('回执模拟中断');
+      return bridge(args, input);
+    }),
+    /回执模拟中断/,
+  );
   await receive(host, target, bridge);
   assert.equal(checkInbox().length, 0);
   assert.equal(stage().queued, 0);
@@ -62,9 +73,13 @@ try {
   const reader = await ctx.sessionPersistence.open(id, 'read');
   try {
     const { events } = await reader.read();
-    const messages = Session.create(id, events, header).deriveMessages();
-    assert.deepEqual(messages.map(({ role, content }) => ({ role, text: content[0].text })),
-      conversation.map(({ role, text }) => ({ role, text })));
+    const messages = events
+      .map((event) => deriveEventMessage(event))
+      .filter((message) => message && (message.role === 'user' || message.role === 'assistant'));
+    assert.deepEqual(
+      messages.map(({ role, content }) => ({ role, text: content[0].text })),
+      conversation.map(({ role, text }) => ({ role, text })),
+    );
   } finally {
     await reader.close();
   }
@@ -83,8 +98,10 @@ try {
   await send(host, request, bridge);
   assert.deepEqual(bridge(['dsh-exports']), []);
   const returned = bridge(['pending', '--project', cwd, '--client', 'codex', '--session', 'codex-fixture']);
-  assert.deepEqual(returned.map(({ message }) => message),
-    [{ id: 'local-dsh-message', role: 'user', text: 'DSH 本地消息' }]);
+  assert.deepEqual(
+    returned.map(({ message }) => message),
+    [{ id: 'local-dsh-message', role: 'user', text: 'DSH 本地消息' }],
+  );
   const hookInput = { hook_event_name: 'UserPromptSubmit', session_id: 'codex-fixture', cwd, prompt: '继续' };
   const hook = bridge(['hook'], JSON.stringify(hookInput));
   assert.match(hook.hookSpecificOutput.additionalContext, /DSH 本地消息/);
@@ -93,11 +110,17 @@ try {
   conversation.push({ id: 'a-2', role: 'assistant', text: '后续助手消息' });
   assert.equal(stage().queued, 1);
   ctx.provide('agents', host.agents);
-  ctx.provide('workspaceRegistry', { create() { throw new Error('该测试会话已经存在'); } });
-  ctx.provide('webServer', { register(route) {
-    assert.equal(route.path, '/codex-dsh-bridge/switch');
-    return () => {};
-  } });
+  ctx.provide('workspaceRegistry', {
+    create() {
+      throw new Error('该测试会话已经存在');
+    },
+  });
+  ctx.provide('webServer', {
+    register(route) {
+      assert.equal(route.path, '/codex-dsh-bridge/switch');
+      return () => {};
+    },
+  });
   ctx.provide('connection', { requestRejection: () => undefined });
   await ctx.plugin(hostPlugin, { bridgeCommand: resolve(binary) });
   for (let attempt = 0; attempt < 20 && checkInbox().length; attempt++) await delay(250);
@@ -107,10 +130,16 @@ try {
   let attached;
   const automaticHost = {
     ...host,
-    workspaceRegistry: { async create(directory) {
-      assert.equal(directory, cwd);
-      return { async attachSession(sessionId) { attached = sessionId; } };
-    } },
+    workspaceRegistry: {
+      async create(directory) {
+        assert.equal(directory, cwd);
+        return {
+          async attachSession(sessionId) {
+            attached = sessionId;
+          },
+        };
+      },
+    },
   };
   assert.equal(stage().queued, 3);
   await receive(automaticHost, checkInbox()[0], bridge);

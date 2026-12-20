@@ -17,7 +17,8 @@ async function readInput(request) {
 
 export function registerSwitchRoutes(ctx, call, switchToCodex) {
   return ctx.webServer.register({
-    kind: 'exact', path,
+    kind: 'exact',
+    path,
     handler: async (request, response) => {
       const rejection = ctx.connection.requestRejection(request);
       if (rejection !== undefined || !localAddresses.has(request.socket.remoteAddress)) {

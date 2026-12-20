@@ -4,10 +4,10 @@
 
 ## 插件一览
 
-| 插件 | 组成 | 功能 |
-| --- | --- | --- |
-| [`dsh-flow-queue`](dsh-flow-queue/README.md) | DSH 组合包（Host 插件 + Web 界面） | 把计划拆成按顺序执行的串行任务。每项任务在全新 DSH 会话中执行，验收通过后才派发下一项；支持侧栏图形页面和 `/flow` 命令。 |
-| [`codex-dsh-bridge`](codex-dsh-bridge/README.md) | Go CLI + Codex 插件 + DSH 插件 | 在同一项目的 Codex 与 DSH 会话之间交接文字历史，用「切到 DSH」和「切回 Codex」完成双向切换。 |
+| 插件                                             | 组成                               | 功能                                                                                                                     |
+| ------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [`dsh-flow-queue`](dsh-flow-queue/README.md)     | DSH 组合包（Host 插件 + Web 界面） | 把计划拆成按顺序执行的串行任务。每项任务在全新 DSH 会话中执行，验收通过后才派发下一项；支持侧栏图形页面和 `/flow` 命令。 |
+| [`codex-dsh-bridge`](codex-dsh-bridge/README.md) | Go CLI + Codex 插件 + DSH 插件     | 在同一项目的 Codex 与 DSH 会话之间交接文字历史，用「切到 DSH」和「切回 Codex」完成双向切换。                             |
 
 两个插件互相独立，可以只安装其中一个。
 
@@ -31,6 +31,21 @@ dsh-plugin/
     ├── scripts/                 # macOS 打包安装、测试脚本
     └── docs/                    # 设计与调研记录
 ```
+
+## 多插件与更新
+
+仓库按 monorepo 维护：每个插件有独立子目录和 `package.json`，作为独立的 DSH bundle 安装、启用和更新。
+
+DSH 按 bundle 的包名识别和更新插件，而不是按仓库目录。插件索引中每个 `name` 有自己的 `versions`、`source.commit` 和 `source.path`，`updateBundle` 只替换该 `name` 对应的已安装依赖（固定到新的完整 commit）。因此只给 A 插件升版本、并让索引里 A 的新版本指向新提交时，DSH 只会把 A 标为可更新；B、C 的已安装版本和固定 commit 不变。
+
+后续新增插件时保持这些约定：
+
+- 包名和 DSH 插件条目 id 全仓库唯一，各插件的 SemVer 版本独立维护。
+- 每个插件的 Git 安装地址固定到完整 commit，并带 `path:/<插件目录>`。
+- 发布时只提升改动插件的 `version`；索引里该插件的 `source.commit` 指向包含该版本号的提交，其它插件条目保持原样。
+- 每个插件必须自包含，不依赖 `workspace:` 或插件目录外的源码；不要跨包共享可变状态。
+
+当前仓库还没有配置 `index.json` 插件索引；没有索引时，DSH 插件页不会自动发现 Git 仓库的新提交。
 
 ## 环境要求
 
@@ -93,6 +108,17 @@ cd codex-dsh-bridge && go test ./... && go vet ./... && go build ./...
 ```
 
 `codex-dsh-bridge` 还有依赖 DSH 包目录的 DSH 集成测试和界面测试，具体命令见其 README 的「开发与验证」一节。`dsh-flow-queue` 不需要构建步骤；`codex-dsh-bridge` 的 macOS 打包脚本见该目录的安装说明。
+
+代码格式和静态检查：
+
+```bash
+npx prettier@3.6.2 --check .
+npx markdownlint-cli2@0.18.1 '**/*.md' '#**/node_modules'
+gofmt -l codex-dsh-bridge
+black --check codex-dsh-bridge/scripts/package-macos.py
+```
+
+格式约定见 `.editorconfig` 和 `.prettierrc.json`；Markdown 的行宽规则已关闭，适合中文长段落。
 
 ## 文档
 
