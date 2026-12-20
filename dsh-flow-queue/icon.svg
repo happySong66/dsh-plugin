@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <title>Flow queue</title>
+  <rect x="5.5" y="4.75" width="25" height="8" rx="4" fill="#4f6fd8"/>
+  <path d="M11 8.75l2.1 2.1 4-4.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="5.5" y="14" width="25" height="8" rx="4" fill="#4f6fd8" fill-opacity=".38"/>
+  <rect x="5.5" y="23.25" width="25" height="8" rx="4" fill="#4f6fd8" fill-opacity=".18"/>
+  <circle cx="26.25" cy="27.25" r="6.25" fill="#e8a33d"/>
+  <path d="M26.25 23.8v6.4M23.85 27.8l2.4 2.4 2.4-2.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
