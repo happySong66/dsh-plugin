@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "bridge=%~dp0..incodex-dsh-bridge.exe"
+set "bridge=%~dp0..\bin\codex-dsh-bridge.exe"
 if not exist "%bridge%" (
     echo Missing bridge executable: "%bridge%"
     pause

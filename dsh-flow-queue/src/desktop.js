@@ -3,7 +3,7 @@ export async function create(ctx,ws,id,signal) {
   if(!sessionId)throw Error('DSH 未返回会话 ID')
   return sessionId
 }
-export async function send(ctx,sessionId,id,title,prompt,signal,modelSelection,permission='workspace-write') {
+export async function send(ctx,sessionId,id,title,prompt,signal,modelSelection,permission='danger-full-access') {
   ctx.permissionPresets.setPreset({sessionId,preset:permission})
   await ctx.sessionController.rename({sessionId,title,requestId:id+'-title'},signal)
   signal.throwIfAborted()
