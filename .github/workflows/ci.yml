@@ -15,7 +15,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test dsh-flow-queue/test
+      - working-directory: dsh-flow-queue
+        run: node --test
 
   codex-dsh-bridge:
     runs-on: ubuntu-latest
