@@ -49,8 +49,18 @@ for (const input of directories) {
     source: { type: 'git', url: repository, commit, path: directory },
   };
   const previous = entry.versions.find((item) => item.version === manifest.version);
-  if (previous) Object.assign(previous, version);
-  else entry.versions.unshift(version);
+  if (previous) {
+    if (previous.source.commit === commit) {
+      console.log(`${manifest.name} ${manifest.version} 已指向 ${commit.slice(0, 12)}，无需更新。`);
+      continue;
+    }
+    console.error(
+      `索引里已经存在 ${manifest.name} ${manifest.version}，但指向 ${previous.source.commit.slice(0, 12)}。` +
+        '请先提升 package.json 的 version，再运行 sync-index；同一版本不允许换 commit。',
+    );
+    process.exit(1);
+  }
+  entry.versions.unshift(version);
   console.log(`${manifest.name} ${manifest.version} -> ${commit.slice(0, 12)} (${directory})`);
 }
 
