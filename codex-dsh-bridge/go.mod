@@ -1,4 +1,4 @@
-module github.com/local/codex-dsh-bridge
+module github.com/happySong66/dsh-plugin/codex-dsh-bridge
 
 go 1.24.0
 

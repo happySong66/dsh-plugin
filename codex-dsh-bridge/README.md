@@ -239,3 +239,7 @@ node scripts/probe-codex-history.mjs  # 需要 codex 命令，会使用临时 CO
 - DSH → Codex 的导入历史只进入模型上下文，不在 Codex 时间线逐条显示。
 - 每个项目仅一对会话；不做 Git 分支/HEAD 检查、自动合并或冲突处理。
 - Windows 与 macOS 的完整桌面往返验证程度不同，详见上文「环境要求」和 `CODEX_HANDOFF.md`。
+
+## 许可证
+
+本插件采用 [MIT 许可证](../LICENSE)。

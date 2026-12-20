@@ -824,7 +824,7 @@ git -C <root> diff --name-status
   ```yaml
   - insert:
       - id: dsh-bridge-host
-        name: '@local/dsh-bridge-host'
+        name: 'dsh-bridge-host'
         config:
           mailboxDir: '~/.codex-dsh-bridge'
   ```

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/local/codex-dsh-bridge/internal/ledger"
+	"github.com/happySong66/dsh-plugin/codex-dsh-bridge/internal/ledger"
 )
 
 type clientInfo struct {

@@ -148,7 +148,7 @@ codex-dsh-bridge/
 ├── docs/
 │   ├── plan.md                      # 决策/打包/跨平台
 │   └── research.md                  # 调研证据
-├── go.mod                           # module 名可用 github.com/local/codex-dsh-bridge
+├── go.mod                           # module 名可用 github.com/happySong66/dsh-plugin/codex-dsh-bridge
 ├── cmd/
 │   └── codex-dsh-bridge/
 │       └── main.go                  # 子命令：doctor/export/deliver/sync/hook/ledger
@@ -731,7 +731,7 @@ plugin/dsh/
 
 ```json
 {
-  "name": "@local/dsh-bridge-host",
+  "name": "dsh-bridge-host",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -750,7 +750,7 @@ plugin/dsh/
 ```yaml
 - insert:
     - id: dsh-bridge-host
-      name: '@local/dsh-bridge-host'
+      name: 'dsh-bridge-host'
       config:
         mailboxDir: '~/.codex-dsh-bridge'
         pollMs: 1000

@@ -10,8 +10,8 @@ import (
 	"os/exec"
 	"runtime"
 
-	"github.com/local/codex-dsh-bridge/internal/codex"
-	"github.com/local/codex-dsh-bridge/internal/ledger"
+	"github.com/happySong66/dsh-plugin/codex-dsh-bridge/internal/codex"
+	"github.com/happySong66/dsh-plugin/codex-dsh-bridge/internal/ledger"
 )
 
 func executeSwitch(ctx context.Context, store *ledger.Store, cmd command) error {

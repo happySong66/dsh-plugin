@@ -2,6 +2,8 @@
 
 这里集中维护两个用于 **DeepSeek Harness（DSH）** 的插件。每个插件目录都有独立的 README，说明自己的安装、使用、配置和验证方式。
 
+GitHub 仓库：<https://github.com/happySong66/dsh-plugin>
+
 ## 插件一览
 
 | 插件                                             | 组成                               | 功能                                                                                                                     |
@@ -53,7 +55,7 @@ DSH 按 bundle 的包名识别和更新插件，而不是按仓库目录。插�
 - **`dsh-flow-queue`**：Node.js 22 及以上（DSH 自带运行时即可），没有第三方运行时依赖。
 - **`codex-dsh-bridge`**：macOS 或 Windows 桌面端，另需 Codex（带 CLI 与 hook 支持）。只有从源码构建时才需要 Go 1.24+；仓库不提交 `bin/`、`dist/` 下的编译产物。
 - 两个插件都通过 DSH 的本机接口工作，不启动独立服务，也不监听额外端口；桥接数据保存在本机文件中，使用前请确认本机可信。
-- 从 Gitee 的 SSH 地址安装时，运行 DSH 的机器需要有可用的 SSH key。
+- 仓库是公开的，按 GitHub 的 HTTPS 地址安装不需要登录；如果改用 SSH 地址，需要配置好可用的 GitHub SSH key。
 
 ## 安装
 
@@ -72,7 +74,7 @@ DSH 的 Git 安装会记录并锁定到指定 commit，安装后不再依赖本�
 ```bash
 # 只安装 monorepo 中的 dsh-flow-queue 子目录
 dsh plugin --profile desktop add \
-  'git+ssh://git@gitee.com:happySong66/dsh-plugin.git#<commit>&path:/dsh-flow-queue'
+  'git+https://github.com/happySong66/dsh-plugin.git#<commit>&path:/dsh-flow-queue'
 ```
 
 注意：
@@ -84,7 +86,7 @@ dsh plugin --profile desktop add \
 ### 从本地目录安装
 
 ```bash
-git clone git@gitee.com:happySong66/dsh-plugin.git
+git clone https://github.com/happySong66/dsh-plugin.git
 cd dsh-plugin
 dsh plugin --profile desktop add ./dsh-flow-queue
 ```
@@ -127,3 +129,7 @@ black --check codex-dsh-bridge/scripts/package-macos.py
 - [开发交接记录](codex-dsh-bridge/CODEX_HANDOFF.md) · [设计记录](codex-dsh-bridge/docs/plan.md) · [调研记录](codex-dsh-bridge/docs/research.md)
 
 `CODEX_HANDOFF.md`、`docs/plan.md` 和 `docs/research.md` 是开发过程中的设计与事实记录，其中部分内容可能早于当前实现；如果与 README 或源码冲突，以后两者为准。
+
+## 许可证
+
+本仓库采用 [MIT 许可证](LICENSE)。

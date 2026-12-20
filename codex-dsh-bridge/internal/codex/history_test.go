@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/local/codex-dsh-bridge/internal/ledger"
+	"github.com/happySong66/dsh-plugin/codex-dsh-bridge/internal/ledger"
 )
 
 // TestSourceTitle_PrefersCodexName 验证名称优先，旧会话可以使用已有预览。

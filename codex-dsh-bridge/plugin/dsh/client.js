@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-bridge-host',
+  id: 'dsh-bridge-host',
   factory(require) {
     const React = require('react');
     const route = 'codex-dsh-bridge/switch';

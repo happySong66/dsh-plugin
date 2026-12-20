@@ -32,7 +32,7 @@ DSH Flow Queue 是 DeepSeek Harness（DSH）的串行任务队列插件：把一
 ```bash
 commit=$(git rev-parse HEAD)
 dsh plugin --profile desktop add \
-  "git+ssh://git@gitee.com:happySong66/dsh-plugin.git#${commit}&path:/dsh-flow-queue"
+  "git+https://github.com/happySong66/dsh-plugin.git#${commit}&path:/dsh-flow-queue"
 ```
 
 DSH 会把依赖锁定到这个 commit，不依赖本地仓库目录。地址必须加引号（`&` 会被 shell 解释），并且 `commit` 必须是完整的 40 位提交号，不能是分支名。
@@ -305,3 +305,5 @@ node --test
 - [仓库根 README](../README.md)
 - [示例计划：quick.json](examples/quick.json)
 - [示例计划：project.json](examples/project.json)
+
+本插件采用 [MIT 许可证](../LICENSE)。

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  flow-queue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test dsh-flow-queue/test
+
+  codex-dsh-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: codex-dsh-bridge/go.mod
+          cache-dependency-path: codex-dsh-bridge/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: codex-dsh-bridge
+        run: |
+          test -z "$(gofmt -l .)"
+          go test ./...
+          go vet ./...
+          go build ./...
+          node scripts/test-dsh-switch-ui.mjs
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes prettier@3.6.2 --check .
+      - run: npx --yes markdownlint-cli2@0.18.1 '**/*.md' '#**/node_modules'

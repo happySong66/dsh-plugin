@@ -365,7 +365,7 @@ dsh-bridge-host/
 
 ```json
 {
-  "name": "@local/dsh-bridge-host",
+  "name": "dsh-bridge-host",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -384,7 +384,7 @@ dsh-bridge-host/
 ```yaml
 - insert:
     - id: dsh-bridge-host
-      name: '@local/dsh-bridge-host'
+      name: 'dsh-bridge-host'
       config:
         mailboxDir: '~/.codex-dsh-bridge'
         pollMs: 1000
