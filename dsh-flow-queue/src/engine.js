@@ -91,6 +91,19 @@ export function resumeMessage(task) {
     .join('\n\n');
 }
 
+export function repairMessage(task, failure) {
+  return [
+    '自动验收没有通过，当前编号 ' + task.id + ' 还不能记为完成。',
+    '请按下面的失败输出修复当前任务（只修必要之处，不要从头重做，也不要放宽或绕过验收标准）：',
+    String(failure).slice(0, 5000),
+    '修好后重新运行相关检查，并在这轮最后单独一行原样写 FLOW_DONE ' +
+      task.id +
+      '。若仍无法通过，说明原因，不写完成标记。',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
 export function outcome(events, id) {
   const end = events.findLast((e) => e.type === 'turn/end');
   if (!end || events.findLastIndex((e) => e.type === 'turn/start') > events.lastIndexOf(end)) return 'running';
@@ -122,7 +135,8 @@ export function control(q, verb, arg = '') {
 export function block(q, reason) {
   q.phase = 'blocked';
   q.enabled = false;
-  q.error = String(reason).slice(0, 400);
+  const text = String(reason);
+  q.error = text.length <= 2000 ? text : text.slice(0, 600) + '\n…\n' + text.slice(-1200);
 }
 
 export async function step(q, api, save) {
@@ -149,7 +163,9 @@ export async function step(q, api, save) {
     q.phase = 'creating';
     q.request = randomUUID();
     save();
-    await api.resume(q.session, q.request, task, resumeMessage(task));
+    const failure = q.submit?.failure;
+    await api.resume(q.session, q.request, task, failure ? repairMessage(task, failure) : resumeMessage(task));
+    if (failure && q.submit) delete q.submit.failure;
     q.phase = 'running';
     save();
     return;

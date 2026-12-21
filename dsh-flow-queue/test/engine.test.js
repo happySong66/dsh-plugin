@@ -105,6 +105,31 @@ test('没有原会话时重试仍创建新会话', async () => {
   assert.equal(q.phase, 'running');
   assert.ok(q.session);
 });
+test('T25A 验收失败后的重试把失败摘要发回原会话修复', async () => {
+  const q = initial({ tasks });
+  Object.assign(q, {
+    phase: 'blocked',
+    enabled: false,
+    session: 'session-old',
+    submit: { index: 0, stage: 'verify', failure: 'Diff in crates/pf-nodes/src/nodes/http.rs:599:\nlet-chain' },
+  });
+  control(q, 'retry', 'A');
+  const calls = [];
+  await tick(q, { resume: (...args) => calls.push(args) });
+  assert.equal(q.phase, 'running');
+  assert.equal(q.session, 'session-old');
+  assert.equal(q.submit.failure, undefined);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0][3], /自动验收没有通过/);
+  assert.match(calls[0][3], /crates\/pf-nodes\/src\/nodes\/http\.rs:599/);
+  assert.match(calls[0][3], /FLOW_DONE A/);
+});
+test('block 保留错误尾部，不截掉真正的失败用例', () => {
+  const q = initial({ tasks });
+  block(q, '命令失败：cargo test\n' + '旧的编译输出\n'.repeat(500) + 'test result: FAILED 本次真正失败');
+  assert.match(q.error, /命令失败：cargo test/);
+  assert.match(q.error, /本次真正失败/);
+});
 test('中断派发不会自动重发', async () => {
   const q = initial({ tasks });
   control(q, 'start');

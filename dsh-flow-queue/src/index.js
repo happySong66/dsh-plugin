@@ -491,7 +491,7 @@ export function apply(ctx, config = {}) {
             save();
           }
           if (!q.enabled && q.phase !== 'running') continue;
-          if (q.workflow === 't25a' && q.submit && q.phase === 'ready' && q.enabled) {
+          if (q.workflow === 't25a' && q.submit && q.phase === 'ready' && q.enabled && !q.submit.failure) {
             q.phase = 'running';
             save();
           }
@@ -526,6 +526,8 @@ export function apply(ctx, config = {}) {
             );
           } catch (e) {
             block(q, e);
+            if (q.workflow === 't25a' && q.submit && (q.submit.stage === 'review' || q.submit.stage === 'verify'))
+              q.submit.failure = String(e).slice(0, 5000);
             save();
           }
         }
