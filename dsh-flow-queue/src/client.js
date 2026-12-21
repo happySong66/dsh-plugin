@@ -138,6 +138,9 @@ window.__ModuleLoader__.load({
       progressLabel: '队列进度',
       completedSuffix: '已完成',
       waitingHint: '工作区里还有活跃会话，本轮先等待，检查会自动继续。',
+      legacyTitle: '旧版专用队列已停用',
+      legacyHelp:
+        '历史会话和任务仍可查看。请核对进度后归档，再创建通用队列。原队列不会自动运行。下面是上次记录的错误。',
       blockedTitle: '这一项没有通过自动检查，队列已停止。',
       blockedHelp: '检查原会话、文件差异和已有副作用后，再决定是否重试。已有文件修改不会回滚。',
       retryTask: '重试当前任务',
@@ -318,6 +321,9 @@ window.__ModuleLoader__.load({
       completedSuffix: 'done',
       waitingHint:
         'Another session is active in this workspace, so dispatch waits for it. This check repeats automatically.',
+      legacyTitle: 'Legacy workflow retired',
+      legacyHelp:
+        'Review the saved tasks and sessions, then archive this queue and create a new one. This queue will stay stopped. The previous error appears below.',
       blockedTitle: 'This task did not pass the automatic check; the queue has stopped.',
       blockedHelp:
         'Review the original session, file changes and side effects before retrying. Existing changes are kept.',
@@ -1418,7 +1424,9 @@ window.__ModuleLoader__.load({
     }) {
       const label = state === 'done' ? t('taskDone') : state === 'active' ? t('taskCurrent') : t('taskUpcoming');
       const editable =
-        state === 'upcoming' || (state === 'active' && (q.phase === 'blocked' || (q.phase === 'ready' && !q.enabled)));
+        !q.legacy &&
+        (state === 'upcoming' ||
+          (state === 'active' && (q.phase === 'blocked' || (q.phase === 'ready' && !q.enabled))));
       let session = null;
       if (state === 'active') session = q.session;
       if (history) session = history.session;
@@ -1978,24 +1986,27 @@ window.__ModuleLoader__.load({
               h('span', null, q.completed + ' / ' + q.total + ' ' + t('completedSuffix')),
               h('span', null, pct + '%'),
             ),
-            h(
-              'div',
-              { className: 'fq-modelSetting' },
-              h('label', { className: 'fq-fieldLabel', htmlFor: 'fq-queue-default-model' }, t('queueDefaultModel')),
+            !q.legacy &&
               h(
-                'select',
-                {
-                  id: 'fq-queue-default-model',
-                  className: 'fq-select fq-queueSelect',
-                  value: queueModelValue,
-                  disabled: Boolean(pending),
-                  onChange: (event) => changeQueueModel(event.target.value),
-                },
-                h('option', { value: '' }, t('queueModelDefaultOption')),
-                ...queueModelChoices.map((choice) => h('option', { key: choice.key, value: choice.key }, choice.label)),
+                'div',
+                { className: 'fq-modelSetting' },
+                h('label', { className: 'fq-fieldLabel', htmlFor: 'fq-queue-default-model' }, t('queueDefaultModel')),
+                h(
+                  'select',
+                  {
+                    id: 'fq-queue-default-model',
+                    className: 'fq-select fq-queueSelect',
+                    value: queueModelValue,
+                    disabled: Boolean(pending),
+                    onChange: (event) => changeQueueModel(event.target.value),
+                  },
+                  h('option', { value: '' }, t('queueModelDefaultOption')),
+                  ...queueModelChoices.map((choice) =>
+                    h('option', { key: choice.key, value: choice.key }, choice.label),
+                  ),
+                ),
+                h('span', { className: 'fq-fieldHint' }, t('queueModelHint')),
               ),
-              h('span', { className: 'fq-fieldHint' }, t('queueModelHint')),
-            ),
             h(
               'dl',
               { className: 'fq-facts' },
@@ -2061,9 +2072,10 @@ window.__ModuleLoader__.load({
                   h(
                     'div',
                     { className: 'fq-blockedBody' },
-                    h('strong', null, t('blockedTitle')),
+                    h('strong', null, q.legacy ? t('legacyTitle') : t('blockedTitle')),
+                    q.legacy ? h('p', null, t('legacyHelp')) : null,
                     h('pre', { className: 'fq-errorText' }, q.error || '—'),
-                    h('p', null, t('blockedHelp')),
+                    !q.legacy ? h('p', null, t('blockedHelp')) : null,
                   ),
                 )
               : null,
@@ -2153,30 +2165,31 @@ window.__ModuleLoader__.load({
                 : h('p', { className: 'fq-muted' }, t('noFilteredTasks'))
               : h('p', { className: 'fq-muted' }, t('noTasks')),
           ),
-          h(
-            'section',
-            { key: 'add', className: 'fq-card fq-fold', style: { padding: 0 } },
+          !q.legacy &&
             h(
-              'details',
-              null,
+              'section',
+              { key: 'add', className: 'fq-card fq-fold', style: { padding: 0 } },
               h(
-                'summary',
-                { className: 'fq-summary fq-foldHead' },
+                'details',
+                null,
                 h(
-                  'span',
-                  { className: 'fq-inline', style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } },
-                  h(Icon, { name: 'plus', size: 14 }),
-                  t('addSection'),
+                  'summary',
+                  { className: 'fq-summary fq-foldHead' },
+                  h(
+                    'span',
+                    { className: 'fq-inline', style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } },
+                    h(Icon, { name: 'plus', size: 14 }),
+                    t('addSection'),
+                  ),
+                  h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
                 ),
-                h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
-              ),
-              h(
-                'div',
-                { className: 'fq-foldBody' },
-                showAppend ? h(TaskForm, { ...taskFormProps, key: selected.id }) : h('p', null, t('addBlockedHint')),
+                h(
+                  'div',
+                  { className: 'fq-foldBody' },
+                  showAppend ? h(TaskForm, { ...taskFormProps, key: selected.id }) : h('p', null, t('addBlockedHint')),
+                ),
               ),
             ),
-          ),
         ];
       }
 

@@ -1,5 +1,5 @@
 import { policy, record } from './recovery.js';
-import { recoveryPrompt, excerpt } from './handover.js';
+import { recoveryPrompt, excerpt, userInput } from './handover.js';
 export { block, control } from './recovery.js';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
@@ -153,7 +153,7 @@ async function observe(q, api, task, save) {
       if (text) q.context = text;
       save();
     }
-    if (events.some((e) => ['turn/start', 'turn/end', 'user/message'].includes(e.type))) {
+    if (events.some((e) => ['turn/start', 'turn/end'].includes(e.type) || userInput(e))) {
       if (d.pending) {
         d.pending = false;
         q.sent = true;

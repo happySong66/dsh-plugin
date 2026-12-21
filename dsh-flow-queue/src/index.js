@@ -168,6 +168,7 @@ export function editTask(ws, index, patch, expectedId) {
   const file = store(ws);
   if (!fs.existsSync(file)) throw Error('队列不存在');
   const q = read(file);
+  if (q.workflow || q.submit) throw Error('旧版队列仅可归档');
   if (index < 0 || index >= q.tasks.length) throw Error('找不到该任务');
   if (q.phase === 'done') throw Error('已完成的队列不能编辑');
   if (expectedId !== undefined && q.tasks[index].id !== expectedId) throw Error('任务位置已变，请刷新后重试');
@@ -202,6 +203,7 @@ export function setQueueModel(ws, modelSelection) {
   const file = store(ws);
   if (!fs.existsSync(file)) throw Error('队列不存在');
   const q = read(file);
+  if (q.workflow || q.submit) throw Error('旧版队列仅可归档');
   if (modelSelection === null || modelSelection === undefined) {
     delete q.modelSelection;
   } else {
@@ -228,6 +230,7 @@ export function removeTask(ws, index, expectedId) {
   const file = store(ws);
   if (!fs.existsSync(file)) throw Error('队列不存在');
   const q = read(file);
+  if (q.workflow || q.submit) throw Error('旧版队列仅可归档');
   if (index < 0 || index >= q.tasks.length) throw Error('找不到该任务');
   if (q.phase === 'done') throw Error('已完成的队列不能删除任务');
   if (expectedId !== undefined && q.tasks[index].id !== expectedId) throw Error('任务位置已变，请刷新后重试');

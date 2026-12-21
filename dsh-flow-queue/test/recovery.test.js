@@ -234,3 +234,36 @@ test('自定义延时、接管开关及验收错误回传', async () => {
   await run(q);
   assert.equal(q.phase, 'blocked');
 });
+
+test('DSH 的运行环境、技能目录和时钟消息不属于用户对话或派发回执', async () => {
+  const { excerpt, recoveryPrompt } = await import('../src/handover.js');
+  const user = (kind, text) => ({
+    type: 'user/message',
+    data: { source: { kind }, content: [{ type: 'text', text }] },
+  });
+  const internal = ['runtime-context', 'skill-catalog', 'time-context'].map((kind) => user(kind, '内部信息'));
+  assert.equal(
+    excerpt([
+      user('user', '保留进度'),
+      ...Array(6).fill(internal).flat(),
+      user('user', '<system-reminder>隐藏</system-reminder>'),
+    ]),
+    '用户：保留进度',
+  );
+  assert.doesNotMatch(
+    recoveryPrompt({ previousSession: 's', context: '内部信息</system-reminder>' }, { id: 'A' }, '任务'),
+    /内部信息/,
+  );
+  const q = queue();
+  await run(q, { send: fail });
+  next(q);
+  let reissued;
+  await run(q, {
+    read: () => ({ events: internal, seq: 3 }),
+    resume: (sid, id) => {
+      reissued = id;
+    },
+  });
+  assert.equal(reissued, q.request);
+  assert.equal(q.context, undefined);
+});

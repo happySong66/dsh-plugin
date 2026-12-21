@@ -116,3 +116,13 @@ test('批量导入只负责载入任务，重试选项通过队列设置保存',
   assert.equal(view.retryDefaults.maxAttempts, 5);
   assert.equal(view.rules, '检查文档');
 });
+
+test('旧版专用队列只读，不允许修改或删除原任务', (t) => {
+  const { ws, load, save } = fixture(t);
+  const q = { ...load(), phase: 'blocked', workflow: 'legacy' };
+  save(q);
+  assert.equal(publicQueue(q).legacy, true);
+  assert.throws(() => editTask(ws, 1, { prompt: '改动' }), /仅可归档/);
+  assert.throws(() => removeTask(ws, 1), /仅可归档/);
+  assert.deepEqual(load(), q);
+});

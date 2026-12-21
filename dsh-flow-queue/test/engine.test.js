@@ -222,7 +222,7 @@ test('可删除等待中的任务以及中止队列的当前任务', () => {
     enabled: true,
     root: dir,
     session: 's',
-    submit: { index: 1 },
+    recovery: { attempts: 1 },
     before: 'x',
     error: 'e',
   });
@@ -240,7 +240,7 @@ test('可删除等待中的任务以及中止队列的当前任务', () => {
     assert.throws(() => removeTask(ws, 1), /只能删除/);
     next.phase = 'blocked';
     next.enabled = false;
-    next.submit = { index: 1 };
+    next.recovery = { attempts: 1 };
     next.session = 's';
     fs.writeFileSync(file, JSON.stringify(next));
     removeTask(ws, 1);
@@ -253,7 +253,7 @@ test('可删除等待中的任务以及中止队列的当前任务', () => {
     assert.equal(next.phase, 'done');
     assert.equal(next.enabled, false);
     assert.equal(next.session, undefined);
-    assert.equal(next.submit, undefined);
+    assert.equal(next.recovery, undefined);
     assert.equal(next.error, undefined);
     assert.throws(() => removeTask(ws, 0), /已完成的队列/);
   } finally {
