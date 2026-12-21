@@ -1,5 +1,14 @@
 export const importedMessageId = (delivery) => `codex-dsh-bridge-${delivery.id}`;
 
+// DSH 的 surface 事件类型；导入历史必须由 system/message 作为受保护的首个 surface 节点。
+const SURFACE_TYPES = new Set([
+  'system/message',
+  'developer/message',
+  'user/message',
+  'assistant/message',
+  'tool/result',
+]);
+
 // 标题写入 DSH 自己的会话事件，已有标题时保留原值。
 export function appendImportedTitle(events, appended, sourceTitle) {
   if (!sourceTitle || events.some((event) => event.type === 'session/title')) return;
@@ -65,6 +74,10 @@ export function buildHistory(events, deliveries, now = Date.now()) {
     batch.push(event);
   };
   let step = 0;
+  // 导入的历史没有 DSH 自己的系统提示。空内容的 system/message 仅作首个
+  // surface 节点占位（不会投影为模型消息），避免 DSH 下一轮追加系统消息时
+  // 触发 “system/message requires a protected first surface head”。
+  let needsSystemHead = !events.some((event) => SURFACE_TYPES.has(event.type));
   for (const delivery of missing) {
     const { role, text } = delivery.message;
     if (role !== 'user' && role !== 'assistant') throw new Error('不支持的交接消息角色');
@@ -77,6 +90,23 @@ export function buildHistory(events, deliveries, now = Date.now()) {
       step++;
     }
     add('step/start', { turn, step });
+    if (needsSystemHead) {
+      add(
+        'system/message',
+        {
+          turn,
+          step,
+          message: {
+            id: 'codex-dsh-bridge-system-head',
+            role: 'system',
+            content: [],
+            source: { kind: 'system-prompt' },
+          },
+        },
+        true,
+      );
+      needsSystemHead = false;
+    }
     const message = { id: importedMessageId(delivery), role, content: [{ type: 'text', text }] };
     if (role === 'user') {
       add('user/message', { ...message, source: { kind: 'user' } }, true);

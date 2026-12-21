@@ -157,6 +157,67 @@ try {
   } finally {
     await named.close();
   }
+
+  // 导入历史必须以受保护的 system/message 为首个 surface 节点；否则 DSH
+  // 在用户继续对话并追加自己的系统消息后，重新加载会话会报格式损坏。
+  const imported = await ctx.sessionPersistence.open(id, 'read');
+  let importedEvents;
+  try {
+    ({ events: importedEvents } = await imported.read());
+  } finally {
+    await imported.close();
+  }
+  const firstSurface = importedEvents.find((event) => event.surfaceOp !== undefined);
+  assert.equal(firstSurface?.type, 'system/message');
+  assert.equal(importedEvents.filter((event) => event.type === 'system/message').length, 1);
+
+  const automaticEvents = await (async () => {
+    const reader = await ctx.sessionPersistence.open(automatic, 'read');
+    try {
+      return (await reader.read()).events;
+    } finally {
+      await reader.close();
+    }
+  })();
+  const lastTurnStart = automaticEvents.findLast((event) => event.type === 'turn/start');
+  const turn = lastTurnStart.data.turn + 1;
+  const seq = automaticEvents.length;
+  const time = Date.now();
+  const nextWriter = await ctx.sessionPersistence.open(automatic, 'write');
+  try {
+    await nextWriter.append([
+      { type: 'turn/start', seq, time, data: { turn } },
+      { type: 'step/start', seq: seq + 1, time, data: { turn, step: 1 } },
+      {
+        type: 'system/message',
+        seq: seq + 2,
+        time,
+        surfaceOp: 'append',
+        data: {
+          turn,
+          step: 1,
+          message: {
+            id: 'dsh-system-message',
+            role: 'system',
+            content: [{ type: 'text', text: 'DSH 下一轮的系统消息' }],
+            source: { kind: 'system-prompt' },
+          },
+        },
+      },
+      { type: 'step/end', seq: seq + 3, time, data: { turn, step: 1 } },
+      { type: 'turn/end', seq: seq + 4, time, data: { turn, reason: { kind: 'completed' } } },
+    ]);
+    await nextWriter.flush();
+  } finally {
+    await nextWriter.close();
+  }
+  // 重新打开会运行 JSONL 解码与 v4 关系校验；缺少受保护 head 时这里会抛错。
+  const afterDshTurn = await ctx.sessionPersistence.open(automatic, 'read');
+  try {
+    assert.equal((await afterDshTurn.read()).events.length, automaticEvents.length + 5);
+  } finally {
+    await afterDshTurn.close();
+  }
   console.log('DSH 原生消息、回执去重、历史会话补名和已有标题保护通过');
 } finally {
   await ctx.fiber.dispose();

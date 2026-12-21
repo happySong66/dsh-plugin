@@ -193,9 +193,7 @@ const switching = ref<'' | Target>('');
 /** 切换下拉菜单是否展开 */
 const menuOpen = ref(false);
 /** 当前来源下可切换的目标客户端 */
-const targets = computed<Target[]>(() =>
-  source.value === 'codex' ? ['dsh', 'workbuddy'] : ['dsh', 'codex'],
-);
+const targets = computed<Target[]>(() => (source.value === 'codex' ? ['dsh', 'workbuddy'] : ['dsh', 'codex']));
 /** 树加载错误 */
 const treeError = ref('');
 /** 消息加载错误 */
@@ -256,10 +254,9 @@ async function selectChat(chat: ChatNode): Promise<void> {
   messageError.value = '';
   loadingMessages.value = true;
   try {
-    messages.value =
-      ((source.value === 'codex'
-        ? await Messages(chat.project, chat.id)
-        : await WorkbuddyMessages(chat.project, chat.id)) ?? []) as MessageNode[];
+    messages.value = ((source.value === 'codex'
+      ? await Messages(chat.project, chat.id)
+      : await WorkbuddyMessages(chat.project, chat.id)) ?? []) as MessageNode[];
   } catch (error) {
     messageError.value = String(error);
   } finally {

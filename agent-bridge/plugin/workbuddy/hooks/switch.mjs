@@ -57,14 +57,18 @@ if (!target) {
 const sessionId = input.session_id || process.env.CODEBUDDY_SESSION_ID || process.env.CLAUDE_SESSION_ID || '';
 const cwd = input.cwd || process.env.CODEBUDDY_PROJECT_DIR || process.cwd();
 if (!sessionId) {
-  process.stdout.write(`${JSON.stringify({ decision: 'block', reason: '找不到当前 WorkBuddy 会话 ID，无法切换。' })}\n`);
+  process.stdout.write(
+    `${JSON.stringify({ decision: 'block', reason: '找不到当前 WorkBuddy 会话 ID，无法切换。' })}\n`,
+  );
   process.exit(0);
 }
 const action = target === 'dsh' ? 'switch-dsh' : 'switch-codex';
 try {
   await runBridge(bridgeExecutable(), [action, '--client', 'workbuddy', '--project', cwd, '--session', sessionId]);
   const label = target === 'dsh' ? 'DSH' : 'Codex';
-  process.stdout.write(`${JSON.stringify({ decision: 'block', reason: `已把当前 WorkBuddy 聊天切换到 ${label}。` })}\n`);
+  process.stdout.write(
+    `${JSON.stringify({ decision: 'block', reason: `已把当前 WorkBuddy 聊天切换到 ${label}。` })}\n`,
+  );
 } catch (error) {
   process.stdout.write(`${JSON.stringify({ decision: 'block', reason: `切换失败：${error.message}` })}\n`);
 }

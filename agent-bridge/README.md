@@ -82,6 +82,7 @@ WorkBuddy 的聊天文件在 `~/.workbuddy/projects/<slug>/<sessionId>.jsonl`。
 - **口令变成了普通聊天**。检查口令是否单独发送、插件是否启用，以及 Codex 是否已信任 hook。
 - **DSH 找不到程序**。将插件配置 `bridgeCommand` 或环境变量 `CODEX_DSH_BRIDGE_COMMAND` 设为可执行文件的绝对路径，再重启 DSH。macOS 默认启动器在 `~/.local/bin/codex-dsh-bridge`。
 - **切换后没看到新内容**。先用下表的 `status` 核对会话，再用 `inbox` 或 `pending` 查看待收记录。不要为了重试而清空账本。
+- **DSH 提示 `stored session … is corrupt: system/message requires a protected first surface head`**。旧版桥接导入的会话缺少受保护的系统消息头。先运行 `node scripts/repair-dsh-session-head.mjs` 查看待修复会话，再加 `--apply` 写入（会保存 `.before-repair` 备份），然后重启 DSH。新导入的会话已经自动带上占位系统头。
 
 ## 命令行排障
 
