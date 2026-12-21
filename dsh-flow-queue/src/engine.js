@@ -130,6 +130,7 @@ export function control(q, verb, arg = '') {
     q.phase = 'ready';
     q.enabled = true;
     delete q.error;
+    delete q.autoRetry;
   } else throw Error('未知控制命令');
 }
 export function block(q, reason) {
@@ -137,6 +138,35 @@ export function block(q, reason) {
   q.enabled = false;
   const text = String(reason);
   q.error = text.length <= 2000 ? text : text.slice(0, 600) + '\n…\n' + text.slice(-1200);
+}
+
+export const AUTO_RETRY_LIMIT = 5;
+const AUTO_RETRY_DELAYS_MS = [10_000, 60_000, 180_000, 300_000, 600_000];
+
+export function scheduleAutoRecovery(q, wasEnabled, now = Date.now()) {
+  if (!wasEnabled || q.workflow !== 't25a' || !q.submit) return false;
+  if (!['review', 'verify', 'commit', 'push'].includes(q.submit.stage)) return false;
+  const task = q.tasks[q.cursor]?.id;
+  if (!task) return false;
+  const attempts = (q.autoRetry?.task === task ? q.autoRetry.attempts : 0) + 1;
+  if (attempts > AUTO_RETRY_LIMIT) {
+    q.autoRetry = { task, attempts: AUTO_RETRY_LIMIT, exhausted: true };
+    q.error =
+      (q.error || '') + '\n\n自动恢复已连续尝试 ' + AUTO_RETRY_LIMIT + ' 次仍失败，已停止；请排查后再手动重试。';
+    return false;
+  }
+  q.autoRetry = { task, attempts, at: now + AUTO_RETRY_DELAYS_MS[attempts - 1] };
+  return true;
+}
+
+export function dueAutoRecovery(q, now = Date.now()) {
+  if (q.phase !== 'blocked' || !q.autoRetry || q.autoRetry.exhausted) return false;
+  if (q.autoRetry.task !== q.tasks[q.cursor]?.id || q.autoRetry.at > now) return false;
+  q.phase = 'ready';
+  q.enabled = true;
+  delete q.error;
+  delete q.autoRetry.at;
+  return true;
 }
 
 export async function step(q, api, save) {
@@ -152,6 +182,7 @@ export async function step(q, api, save) {
     if (api.after) await api.after(task);
     q.history.push({ id: task.id, session: q.session, finished: Date.now() });
     q.cursor++;
+    delete q.autoRetry;
     delete q.session;
     q.phase = q.cursor === q.tasks.length ? 'done' : 'ready';
     if (q.phase === 'done') q.enabled = false;

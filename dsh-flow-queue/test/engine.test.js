@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { initial, control, step, outcome, block } from '../src/engine.js';
+import { initial, control, step, outcome, block, scheduleAutoRecovery, dueAutoRecovery } from '../src/engine.js';
 import { editTask, setQueueModel, removeTask } from '../src/index.js';
 const tasks = ['A', 'B'].map((id) => ({ id, prompt: '检查' }));
 const api = {
@@ -129,6 +129,43 @@ test('block 保留错误尾部，不截掉真正的失败用例', () => {
   block(q, '命令失败：cargo test\n' + '旧的编译输出\n'.repeat(500) + 'test result: FAILED 本次真正失败');
   assert.match(q.error, /命令失败：cargo test/);
   assert.match(q.error, /本次真正失败/);
+});
+test('T25A review/verify 失败后自动排下一次恢复，到点才解除 blocked', () => {
+  const q = initial({ tasks });
+  Object.assign(q, {
+    workflow: 't25a',
+    phase: 'blocked',
+    enabled: false,
+    error: 'Diff...',
+    submit: { index: 0, stage: 'verify', failure: 'Diff...' },
+  });
+  assert.equal(scheduleAutoRecovery(q, true, 1000), true);
+  assert.equal(q.autoRetry.attempts, 1);
+  assert.equal(q.autoRetry.at, 11000);
+  assert.equal(dueAutoRecovery(q, 10999), false);
+  assert.equal(dueAutoRecovery(q, 11000), true);
+  assert.equal(q.phase, 'ready');
+  assert.equal(q.enabled, true);
+  assert.equal(q.error, undefined);
+  assert.equal(q.autoRetry.at, undefined);
+});
+test('自动恢复有上限；用户暂停过或普通队列不自动重试', () => {
+  const q = initial({ tasks });
+  Object.assign(q, { workflow: 't25a', submit: { index: 0, stage: 'verify' } });
+  assert.equal(scheduleAutoRecovery(q, false, 1000), false);
+  let now = 1000;
+  for (let i = 0; i < 5; i++) {
+    assert.equal(scheduleAutoRecovery(q, true, now), true);
+    now += 1_000_000;
+  }
+  assert.equal(scheduleAutoRecovery(q, true, now), false);
+  assert.equal(q.autoRetry.exhausted, true);
+  assert.match(q.error, /自动恢复已连续尝试 5 次/);
+  assert.equal(callForOtherWorkflow(), false);
+  function callForOtherWorkflow() {
+    const other = initial({ tasks });
+    return scheduleAutoRecovery(other, true, now);
+  }
 });
 test('中断派发不会自动重发', async () => {
   const q = initial({ tasks });

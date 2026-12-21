@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID, createHash } from 'node:crypto';
-import { initial, control, block, step, outcome, evidenceAt } from './engine.js';
+import { initial, control, block, step, outcome, evidenceAt, scheduleAutoRecovery, dueAutoRecovery } from './engine.js';
 import { create, resume, send } from './desktop.js';
 import { deliver } from './external.js';
 import { afterTask } from './t25a.js';
@@ -490,6 +490,7 @@ export function apply(ctx, config = {}) {
             delete q.submit;
             save();
           }
+          if (dueAutoRecovery(q)) save();
           if (!q.enabled && q.phase !== 'running') continue;
           if (q.workflow === 't25a' && q.submit && q.phase === 'ready' && q.enabled && !q.submit.failure) {
             q.phase = 'running';
@@ -525,9 +526,11 @@ export function apply(ctx, config = {}) {
               save,
             );
           } catch (e) {
+            const wasEnabled = q.enabled;
             block(q, e);
             if (q.workflow === 't25a' && q.submit && (q.submit.stage === 'review' || q.submit.stage === 'verify'))
               q.submit.failure = String(e).slice(0, 5000);
+            scheduleAutoRecovery(q, wasEnabled);
             save();
           }
         }
