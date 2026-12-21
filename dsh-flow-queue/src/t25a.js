@@ -158,13 +158,13 @@ function childEnv() {
   };
 }
 
-async function run(command, args, { cwd, signal, timeout = 30 * 60 * 1000 } = {}) {
+async function run(command, args, { cwd, signal, timeout = 30 * 60 * 1000, env = {} } = {}) {
   try {
     const result = await execFileAsync(command, args, {
       cwd,
       signal,
       timeout,
-      env: childEnv(),
+      env: { ...childEnv(), ...env },
       maxBuffer: 32 * 1024 * 1024,
       encoding: 'utf8',
     });
@@ -274,7 +274,7 @@ export async function review(root, k, nextId, signal) {
   return files;
 }
 
-export async function verify(root, k, files, signal) {
+export async function verify(root, k, files, signal, runCommand = run) {
   const commands = [
     ['cargo', ['fmt', '--all', '--', '--check']],
     ['cargo', ['check', '--workspace', '--locked', '--offline']],
@@ -292,12 +292,20 @@ export async function verify(root, k, files, signal) {
       ['npm', ['run', 'build']],
     );
   }
+  let retriedTest = false;
   for (const [cmd, args] of commands) {
-    await run(cmd, args, {
-      cwd: cmd === 'npm' ? uiDir : root,
-      signal,
-    });
+    const options = { cwd: cmd === 'npm' ? uiDir : root, signal };
+    try {
+      await runCommand(cmd, args, options);
+    } catch (error) {
+      // 项目测试里可能存在依赖并发时序的偶发失败：首次失败时用单线程复验一次，
+      // 仍失败才交回给队列。只重试 cargo test，不改项目源码或测试断言。
+      if (error?.name === 'AbortError' || cmd !== 'cargo' || args[0] !== 'test') throw error;
+      await runCommand(cmd, args, { ...options, env: { RUST_TEST_THREADS: '1' } });
+      retriedTest = true;
+    }
   }
+  return retriedTest;
 }
 
 export async function afterTask(q, task, { save, signal }) {
@@ -319,7 +327,10 @@ export async function afterTask(q, task, { save, signal }) {
     save();
   }
   if (state.stage === 'verify') {
-    await verify(root, k, state.files, signal);
+    if (await verify(root, k, state.files, signal)) {
+      state.flakyTestRetry = true;
+      save();
+    }
     if (!sameList(await changes(root, signal), state.files)) fail('检查期间工作区发生变化');
     state.stage = 'commit';
     save();

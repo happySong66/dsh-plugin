@@ -244,6 +244,8 @@ dsh plugin --profile desktop add ./dsh-flow-queue
 
 每个阶段都会写入队列状态，DSH 重启或插件重载后可以继续。后置阶段失败时队列进入 `blocked`；重试会保留原会话继续当前阶段，不会重新执行已经完成的模型任务。任务清单由 `tasks/T25A.md` 的勾选情况和后续阶段计划生成。
 
+`cargo test` 首次失败时会用单线程（`RUST_TEST_THREADS=1`）自动复验一次：项目的并发测试可能偶发抢到同一个临时端口；复验通过则记录 `q.submit.flakyTestRetry=true` 并继续，复验仍失败才进入 `blocked`。该适配只在插件侧重跑验收，不修改项目源码或测试断言；中止操作不会触发复验。
+
 ## 数据与安全
 
 状态目录是 `~/.dsh/flow-queue/`：

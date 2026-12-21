@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { allowed, board, buildTasks, choose, prompt, record, stageOrder, valid } from '../src/t25a.js';
+import { allowed, board, buildTasks, choose, prompt, record, stageOrder, valid, verify } from '../src/t25a.js';
 
 function auditBoard(pending = 0) {
   return Array.from({ length: 34 }, (_, index) => {
@@ -44,4 +44,30 @@ test('T25A 审计板和路径边界', () => {
   assert.equal(allowed('docs/whatever.md', 'A34'), false);
   assert.equal(allowed('crates/pf-app/src/assistant.rs', 'A34'), false);
   assert.match(prompt('A34', board(auditBoard(18))), /下一步 A19 仅作指针/);
+});
+
+test('cargo test 首次失败后单线程复验一次', async () => {
+  const calls = [];
+  let tests = 0;
+  const runner = async (cmd, args, options) => {
+    calls.push({ cmd, args, options });
+    if (cmd === 'cargo' && args[0] === 'test' && ++tests === 1) throw Error('test result: FAILED');
+  };
+  assert.equal(await verify('/tmp', 'A01', [], undefined, runner), true);
+  assert.equal(tests, 2);
+  const testCalls = calls.filter((call) => call.cmd === 'cargo' && call.args[0] === 'test');
+  assert.equal(testCalls[0].options.env, undefined);
+  assert.equal(testCalls[1].options.env.RUST_TEST_THREADS, '1');
+});
+
+test('单线程复验仍失败时不吞掉失败', async () => {
+  let tests = 0;
+  const runner = async (cmd, args) => {
+    if (cmd === 'cargo' && args[0] === 'test') {
+      tests++;
+      throw Error(`test failed attempt ${tests}`);
+    }
+  };
+  await assert.rejects(verify('/tmp', 'A01', [], undefined, runner), /attempt 2/);
+  assert.equal(tests, 2);
 });
