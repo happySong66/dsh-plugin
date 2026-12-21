@@ -25,14 +25,37 @@ window.__ModuleLoader__.load({
       '/flow status',
       '/flow pause',
       '/flow retry 编号',
+      '/flow replace 编号',
       '/flow reset CONFIRM',
       '/flow help',
     ].join('\n');
 
     const zh = {
+      settingsTitle: '队列设置',
+      settingsSaved: '队列设置已保存。',
+      rulesHint: '所有任务都要遵守的要求，例如只修改文档。',
+      autoRetryLabel: '失败后自动重试',
+      maxAttempts: '每项最多重试（次）',
+      maxSameSessionFailures: '原会话重试次数',
+      autoReplaceLabel: '原会话不可用时，允许新会话接管',
+      maxSessionReplacements: '每项最多换会话次数',
+      delaySeconds: '第 # 次等待（秒）',
+      idleTimeoutMinutes: '无进展超时（分钟）',
+      settingsHint:
+        '公共规则从下次派发起生效。关闭重试会取消等待中的重试。超时后先检查会话，不会强制终止正在运行的工具。',
+      saveSettings: '保存设置',
+      resetRetry: '恢复默认重试设置',
+      undoSettings: '撤销修改',
+      disabledRetry: '自动重试已关闭',
+      insertTask: '插入任务',
+      insertAfter: '在此任务后插入',
+      inserted: '已插入任务。正在执行的任务会先完成。',
+      titleHint: '选填，默认使用说明第一行',
+      evidenceHint: '选填，填写工作区相对路径，如 docs/report.md',
+
       panelLabel: '任务队列',
       pageTitle: '任务队列',
-      pageLead: '把一份计划按顺序交给多个全新会话：一项完成后，才派发下一项。在这里查看状态，并完成全部队列操作。',
+      pageLead: '每项任务使用独立会话。当前项通过检查后，再执行下一项。',
       refresh: '刷新',
       refreshing: '刷新中…',
       refreshedAt: '刷新于',
@@ -57,6 +80,16 @@ window.__ModuleLoader__.load({
       phaseReady: '待开始',
       phaseQueued: '调度中',
       phaseWaiting: '等待其他会话结束',
+      retryWait: '等待自动恢复',
+      recoveryLog: '恢复记录',
+      replaceSession: '新会话接管',
+      replaceInfo: '请确认原会话已停止。新会话将收到原任务、会话 ID 和可用的历史摘录，已有修改会保留。',
+      retryNow: '立即重试',
+      inspect: '核实会话状态',
+      create: '创建会话',
+      recovering: '恢复原会话',
+      replacing: '正在接管',
+      nextRetry: '下次尝试',
       phaseRunning: '执行中',
       phaseCreating: '正在派发',
       phaseBlocked: '已阻塞',
@@ -72,15 +105,15 @@ window.__ModuleLoader__.load({
       headlinePausedRunning: '已暂停，当前会话仍会执行完成',
       headlineBlocked: '队列已在当前任务处停下',
       headlineDone: '全部任务已完成',
-      emptyHint: '导入一个完整计划，或先添加一项任务。每项任务都会在全新会话中执行。',
-      tabPlan: '导入计划 JSON',
+      emptyHint: '先添加一项任务，再设置公共规则和自动重试。',
+      tabPlan: '批量导入',
       tabAdd: '添加一项任务',
       filterAll: '全部',
       filterOpen: '未完成',
       filterDone: '已完成',
       noFilteredTasks: '没有符合条件的任务。',
       planLabel: '计划 JSON',
-      planHint: '包含 rules 和 tasks 的 JSON；每项包含 id、title、prompt、evidence。已有队列时不能加载新计划。',
+      planHint: '粘贴已有计划。每项只需编号 id 和说明 prompt。导入后可在「队列设置」中调整自动重试。',
       useSample: '填入示例',
       loadPlan: '加载计划',
       addIdLabel: '任务编号',
@@ -88,10 +121,8 @@ window.__ModuleLoader__.load({
       addPromptLabel: '任务说明',
       addPromptHint: '写清范围、交付物和检查方法。标题默认取说明第一行。',
       addTask: '添加任务',
-      addFormHint: '可选指定模型和访问权限；需要标题、验收文件或公共规则时请用 JSON 计划。',
       needing: '处理中…',
       planRequired: '请先填写计划 JSON。',
-      addRequired: '请填写任务编号和任务说明。',
       jsonInvalid: 'JSON 格式有误：',
       loadSuccess: '计划已加载。点击“开始调度”启动第一项。',
       addSuccess: '任务已追加。',
@@ -108,10 +139,10 @@ window.__ModuleLoader__.load({
       completedSuffix: '已完成',
       waitingHint: '工作区里还有活跃会话，本轮先等待，检查会自动继续。',
       blockedTitle: '这一项没有通过自动检查，队列已停止。',
-      blockedHelp: '检查原会话、文件差异和已有副作用后，再决定是否重试。重试会继续使用原会话；已有文件修改不会回滚。',
+      blockedHelp: '检查原会话、文件差异和已有副作用后，再决定是否重试。已有文件修改不会回滚。',
       retryTask: '重试当前任务',
       confirmRetryTitle: '确认重试当前任务？',
-      confirmRetryBody: '将恢复原会话并继续当前任务；已有文件修改不会回滚。',
+      confirmRetryBody: '将按恢复策略继续当前任务；已有文件修改不会回滚。',
       confirmRetry: '确认重试',
       cancel: '取消',
       start: '开始调度',
@@ -120,14 +151,13 @@ window.__ModuleLoader__.load({
       startSuccess: '已开始调度。',
       resumeSuccess: '已继续调度。',
       pauseSuccess: '已暂停：当前会话不会被中止，完成本项后不再派发下一项。',
-      retrySuccess: '已继续当前任务，仍使用原会话。',
+      retrySuccess: '已安排恢复当前任务。',
       archive: '归档队列',
       confirmResetTitle: '归档这个队列？',
       confirmResetBody: '队列状态将从列表移除，已完成的会话与项目文件都会保留。归档后可重新加载新计划。',
       confirmReset: '确认归档',
       resetSuccess: '队列已归档，会话和项目文件保留。',
       addBlockedHint: '当前无法追加任务；请刷新状态或稍后重试。',
-      addBlockedStopped: '已阻塞或已完成的队列不能追加任务；请先归档，再加载包含剩余任务的新计划。',
       addSection: '追加任务',
       rulesTitle: '公共规则',
       evidence: '验收文件',
@@ -149,19 +179,19 @@ window.__ModuleLoader__.load({
       taskCurrent: '当前',
       taskUpcoming: '等待中',
       finishedAt: '完成于',
-      doneHint: '全部完成。可以归档队列，然后加载新的计划。',
+      doneHint: '可以插入新任务，或归档后另建队列。',
       helpTitle: '使用说明',
       helpHow:
         '选择工作区 → 导入计划或添加任务 → 开始调度。当前项完成并确认后，自动派发下一项；每项都会创建一个新的标准会话。',
       helpFields:
-        '计划字段：tasks（1–500 项）；每项 id（1–48 位字母、数字、下划线或短横线）、prompt（最多 12000 字符），可选 title（最多 70 字符）、evidence（工作区内相对路径）、modelSelection（配置的 provider/model）和 permission（访问权限预设）。rules 最多 8000 字符。追加任务不要求队列停止。',
+        '每个队列最多 500 项。编号不能重复。点任务右侧的「插入任务」可在该项后添加一步，正在执行的任务会先做完。',
       helpComplete:
-        '推进条件：本轮正常完成，最后一条回复的最后一行单独写 FLOW_DONE 编号，并且（若填写 evidence）验收文件存在、非空、相对派发前发生变化。元数据变化不代表内容正确。',
+        '推进条件：本轮正常完成，最后一条回复的最后一行单独写 FLOW_DONE 编号，并且（若填写验收文件）验收文件存在、非空、相对派发前发生变化。元数据变化不代表内容正确。',
       helpBoundary:
-        '新会话不继承上项回答，需要交接时请用 evidence 文件。默认使用完全访问权限；提示词里“不提交、不推送”等约定不是权限隔离。',
+        '新会话不继承上项回答，需要交接时请用 验收文件。默认使用完全访问权限；提示词里“不提交、不推送”等约定不是权限隔离。',
       helpCommands: '命令行仍可使用：',
       helpState:
-        '状态和任务原文保存在本机 ~/.dsh/flow-queue 下。归档只移除队列状态，不会删除会话或项目文件。加载计划不会覆盖已有队列；blocked 和 done 时不能追加，其余阶段（包括运行中）可以追加任务。',
+        '状态和任务原文保存在本机 ~/.dsh/flow-queue 下。归档只移除队列状态，不会删除会话或项目文件。每行都可以插入任务。在「队列设置」调整重试和会话接管。',
       helpExternal: '配置了 external 的工作区由外部调度器管理，这里只读显示状态。',
       footer: 'DSH Flow Queue · 状态保存在本机 · 每 2 秒自动刷新',
       externalBadge: '外部调度器',
@@ -177,6 +207,28 @@ window.__ModuleLoader__.load({
     };
 
     const en = {
+      settingsTitle: 'Queue settings',
+      settingsSaved: 'Queue settings saved.',
+      rulesHint: 'Instructions shared by all tasks.',
+      autoRetryLabel: 'Retry failed tasks automatically',
+      maxAttempts: 'Retries per task',
+      maxSameSessionFailures: 'Retries in the original session',
+      autoReplaceLabel: 'Allow a new session to take over',
+      maxSessionReplacements: 'Session replacements per task',
+      delaySeconds: 'Delay # (seconds)',
+      idleTimeoutMinutes: 'Idle timeout (minutes)',
+      settingsHint:
+        'Rules apply on the next dispatch. Turning off retries cancels a scheduled retry. Timeouts check activity without stopping running tools.',
+      saveSettings: 'Save settings',
+      resetRetry: 'Restore retry defaults',
+      undoSettings: 'Undo changes',
+      disabledRetry: 'Retries off',
+      insertTask: 'Insert task',
+      insertAfter: 'Insert after this task',
+      inserted: 'Task inserted. Active work will continue.',
+      titleHint: 'Optional, defaults to the first line',
+      evidenceHint: 'Optional workspace path, e.g. docs/report.md',
+
       panelLabel: 'Flow queue',
       pageTitle: 'Flow queue',
       pageLead:
@@ -205,6 +257,17 @@ window.__ModuleLoader__.load({
       phaseReady: 'Ready',
       phaseQueued: 'Scheduled',
       phaseWaiting: 'Waiting for other sessions',
+      retryWait: 'Waiting to retry',
+      recoveryLog: 'Recovery history',
+      replaceSession: 'Continue in a new session',
+      replaceInfo:
+        'Confirm the previous session has stopped. The new session receives the task, prior ID and available excerpts. Existing changes are kept.',
+      retryNow: 'Retry now',
+      inspect: 'Check session',
+      create: 'Create session',
+      recovering: 'Resume session',
+      replacing: 'Transferring task',
+      nextRetry: 'Next attempt',
       phaseRunning: 'Running',
       phaseCreating: 'Dispatching',
       phaseBlocked: 'Blocked',
@@ -221,7 +284,7 @@ window.__ModuleLoader__.load({
       headlineBlocked: 'Queue stopped at the current task',
       headlineDone: 'All tasks are done',
       emptyHint: 'Import a complete plan or add a single task. Every task runs in a fresh session.',
-      tabPlan: 'Import plan JSON',
+      tabPlan: 'Bulk import',
       tabAdd: 'Add one task',
       filterAll: 'All',
       filterOpen: 'Open',
@@ -229,7 +292,7 @@ window.__ModuleLoader__.load({
       noFilteredTasks: 'No tasks match this filter.',
       planLabel: 'Plan JSON',
       planHint:
-        'JSON with rules and tasks; each task has id, title, prompt and evidence. A new plan cannot replace an existing queue.',
+        'Paste an existing plan. Each task needs an id and prompt. Configure retries in Queue settings after import.',
       useSample: 'Use example',
       loadPlan: 'Load plan',
       addIdLabel: 'Task ID',
@@ -237,10 +300,8 @@ window.__ModuleLoader__.load({
       addPromptLabel: 'Task prompt',
       addPromptHint: 'Describe the scope, deliverable and checks. The title defaults to the first line of the prompt.',
       addTask: 'Add task',
-      addFormHint: 'You can pick a model and access level. Use plan JSON for a title, evidence file or shared rules.',
       needing: 'Working…',
       planRequired: 'Enter a plan JSON first.',
-      addRequired: 'Enter a task ID and prompt.',
       jsonInvalid: 'Invalid JSON: ',
       loadSuccess: 'Plan loaded. Choose “Start queue” to dispatch the first task.',
       addSuccess: 'Task added.',
@@ -259,11 +320,10 @@ window.__ModuleLoader__.load({
         'Another session is active in this workspace, so dispatch waits for it. This check repeats automatically.',
       blockedTitle: 'This task did not pass the automatic check; the queue has stopped.',
       blockedHelp:
-        'Review the original session, file changes and side effects before retrying. A retry resumes the original session; existing file changes are kept.',
+        'Review the original session, file changes and side effects before retrying. Existing changes are kept.',
       retryTask: 'Retry current task',
       confirmRetryTitle: 'Retry the current task?',
-      confirmRetryBody:
-        'The original session will be resumed to continue this task. Existing file changes will not be rolled back.',
+      confirmRetryBody: 'Recovery will continue the current task. Existing file changes will not be rolled back.',
       confirmRetry: 'Retry task',
       cancel: 'Cancel',
       start: 'Start queue',
@@ -272,7 +332,7 @@ window.__ModuleLoader__.load({
       startSuccess: 'Queue started.',
       resumeSuccess: 'Queue resumed.',
       pauseSuccess: 'Paused. The current session is not stopped; no further task will be dispatched after it finishes.',
-      retrySuccess: 'The current task was resumed in its original session.',
+      retrySuccess: 'Task recovery scheduled.',
       archive: 'Archive queue',
       confirmResetTitle: 'Archive this queue?',
       confirmResetBody:
@@ -280,8 +340,6 @@ window.__ModuleLoader__.load({
       confirmReset: 'Confirm archive',
       resetSuccess: 'Queue archived. Sessions and project files were kept.',
       addBlockedHint: 'Tasks cannot be added right now. Refresh the status or try again later.',
-      addBlockedStopped:
-        'A blocked or completed queue cannot accept more tasks. Archive it, then load a new plan with the remaining tasks.',
       addSection: 'Add a task',
       rulesTitle: 'Shared rules',
       evidence: 'Evidence file',
@@ -304,7 +362,7 @@ window.__ModuleLoader__.load({
       taskCurrent: 'Current',
       taskUpcoming: 'Upcoming',
       finishedAt: 'Finished',
-      doneHint: 'All done. Archive this queue to load a new plan.',
+      doneHint: 'Insert a task or archive this queue to start another.',
       helpTitle: 'How it works',
       helpHow:
         'Choose a workspace → import a plan or add a task → start the queue. After a task checks out, the next one is dispatched to a fresh standard session.',
@@ -316,7 +374,7 @@ window.__ModuleLoader__.load({
         'A new session does not inherit the previous answer; use an evidence file for handoff. Tasks run with full access by default. Prompt instructions such as “do not commit or push” are not permission isolation.',
       helpCommands: 'The commands are still available:',
       helpState:
-        'State and the original task text live under ~/.dsh/flow-queue on this machine. Archiving removes only queue state, not sessions or project files. Loading never overwrites an existing queue. Blocked and completed queues cannot accept tasks; all other phases, including a running queue, can.',
+        'State and the original task text live under ~/.dsh/flow-queue on this machine. Archiving removes only queue state, not sessions or project files. Loading never overwrites an existing queue. Insert tasks from any row. Manage retries in Queue settings.',
       helpExternal:
         'Workspaces configured for an external scheduler are managed there; this page only displays the state it publishes.',
       footer: 'DSH Flow Queue · state stays on this machine · refreshes every 2 seconds',
@@ -461,6 +519,9 @@ window.__ModuleLoader__.load({
 .fq-tab{appearance:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-weight:500;padding:6px 10px 8px;margin-bottom:-1px;cursor:pointer}
 .fq-tab[aria-selected="true"]{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary)}
 .fq-form{display:flex;flex-direction:column;gap:10px}
+.fq-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.fq-fields>*{min-width:0}
+.fq-task>.fq-form{padding:8px 12px 16px}
 .fq-field{display:flex;flex-direction:column;gap:4px}
 .fq-editForm{display:flex;flex-direction:column;gap:10px}
 .fq-editHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -625,6 +686,25 @@ window.__ModuleLoader__.load({
       return { snapshot, failure, loading };
     }
 
+    function recoveryLog(log, t, open) {
+      if (!log?.length) return null;
+      return h(
+        'details',
+        null,
+        h('summary', null, t('recoveryLog')),
+        log.map((entry, i) =>
+          h(
+            'div',
+            { key: i, style: { overflowWrap: 'anywhere' } },
+            formatClock(entry.time) + ' · ' + entry.action + ' ',
+            entry.session
+              ? h('button', { type: 'button', className: 'fq-link', onClick: () => open(entry.session) }, entry.session)
+              : null,
+          ),
+        ),
+      );
+    }
+
     function formatClock(ms) {
       if (!ms) return '';
       try {
@@ -657,11 +737,13 @@ window.__ModuleLoader__.load({
       if (!q) return t('noQueue');
       if (q.phase === 'done') return t('phaseDone');
       if (q.phase === 'blocked') return t('phaseBlocked');
+      if (q.phase === 'retry_wait') return q.enabled ? t('retryWait') : t('phasePaused');
+      if (['replacing', 'recovering'].includes(q.phase)) return t(q.phase);
       if (q.phase === 'creating') return t('phaseCreating');
       if (q.phase === 'running') return q.enabled ? t('phaseRunning') : t('phasePausedRunning');
       if (q.phase === 'ready') {
         if (q.enabled) return workspace.waiting ? t('phaseWaiting') : t('phaseQueued');
-        return q.cursor === 0 ? t('phaseReady') : t('phasePaused');
+        return q.completed === 0 ? t('phaseReady') : t('phasePaused');
       }
       return String(q.phase);
     }
@@ -684,11 +766,13 @@ window.__ModuleLoader__.load({
       const q = workspace.queue;
       if (q.phase === 'done') return t('headlineDone');
       if (q.phase === 'blocked') return t('headlineBlocked');
+      if (q.phase === 'retry_wait') return q.enabled ? t('retryWait') : t('phasePaused');
+      if (['replacing', 'recovering'].includes(q.phase)) return t(q.phase);
       if (q.phase === 'creating') return t('headlineCreating');
       if (q.phase === 'running') return q.enabled ? t('headlineRunning') : t('headlinePausedRunning');
       if (q.phase === 'ready') {
         if (q.enabled) return workspace.waiting ? t('phaseWaiting') : t('headlineQueued');
-        return q.cursor === 0 ? t('headlineReady') : t('headlinePaused');
+        return q.completed === 0 ? t('headlineReady') : t('headlinePaused');
       }
       return '';
     }
@@ -840,7 +924,7 @@ window.__ModuleLoader__.load({
           await requestJson(apiPath('edit'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ workspaceId, index, task: patch }),
+            body: JSON.stringify({ workspaceId, index, id: task.id, task: patch }),
           });
           setEditing(false);
           setDraft(null);
@@ -862,7 +946,7 @@ window.__ModuleLoader__.load({
           await requestJson(apiPath('remove-task'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ workspaceId, index }),
+            body: JSON.stringify({ workspaceId, index, id: task.id }),
           });
           setConfirmDelete(false);
           setDeleting(false);
@@ -1102,7 +1186,222 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function QueueSettings({ q, t, pending, run }) {
+      const [draft, setDraft] = useState(q.retry);
+      const [rules, setRules] = useState(q.rules);
+      const update = (key, value) => setDraft((old) => ({ ...old, [key]: value }));
+      const toggle = (key, label) =>
+        h(
+          'label',
+          { className: 'fq-formRow' },
+          h('input', { type: 'checkbox', checked: draft[key], onChange: (e) => update(key, e.target.checked) }),
+          t(label),
+        );
+      function number(label, value, min, max, onChange) {
+        return h(
+          'label',
+          { key: label, className: 'fq-field' },
+          h('span', { className: 'fq-fieldLabel' }, label),
+          h('input', {
+            className: 'fq-input',
+            type: 'number',
+            min,
+            max,
+            step: 1,
+            required: true,
+            value,
+            onChange: (e) => onChange(e.target.value === '' ? '' : Number(e.target.value)),
+          }),
+        );
+      }
+      const field = (key, min = 0, max = 50) => number(t(key), draft[key], min, max, (value) => update(key, value));
+      const count = Math.min(50, Math.max(0, Number(draft.maxAttempts) || 0));
+      const delays = Array.from({ length: count }, (_, i) => draft.delaysSeconds[i] ?? draft.delaysSeconds.at(-1));
+      function save(e) {
+        e.preventDefault();
+        const retry = draft.enabled
+          ? {
+              ...draft,
+              delaysSeconds: delays.length ? delays : q.retry.delaysSeconds,
+              maxSessionReplacements: draft.autoReplaceSession
+                ? draft.maxSessionReplacements
+                : q.retry.maxSessionReplacements,
+            }
+          : { ...q.retry, enabled: false, idleTimeoutMinutes: draft.idleTimeoutMinutes };
+        run('settings', undefined, t('settingsSaved'), { settings: { retry, rules } });
+      }
+      return h(
+        'details',
+        { className: 'fq-card' },
+        h(
+          'summary',
+          { className: 'fq-summary' },
+          h('span', null, t('settingsTitle')),
+          h(
+            'span',
+            { className: 'fq-muted' },
+            q.retry.enabled && q.retry.maxAttempts
+              ? t('maxAttempts') + ' · ' + q.retry.maxAttempts
+              : t('disabledRetry'),
+          ),
+          h(Icon, { name: 'chevron', className: 'fq-chev' }),
+        ),
+        h(
+          'form',
+          { className: 'fq-form', style: { marginTop: '14px' }, onSubmit: save },
+          h(
+            'label',
+            { className: 'fq-field' },
+            h('span', { className: 'fq-fieldLabel' }, t('rulesTitle')),
+            h('textarea', {
+              className: 'fq-textarea',
+              maxLength: 8000,
+              value: rules,
+              onChange: (e) => setRules(e.target.value),
+              placeholder: t('rulesHint'),
+            }),
+          ),
+          toggle('enabled', 'autoRetryLabel'),
+          draft.enabled
+            ? h(
+                'div',
+                { className: 'fq-form' },
+                h('div', { className: 'fq-fields' }, field('maxAttempts'), field('maxSameSessionFailures')),
+                count
+                  ? h(
+                      'div',
+                      { className: 'fq-fields' },
+                      ...delays.map((value, i) =>
+                        number(t('delaySeconds').replace('#', String(i + 1)), value, 1, 86400, (v) => {
+                          const next = delays.slice();
+                          next[i] = v;
+                          update('delaysSeconds', next);
+                        }),
+                      ),
+                    )
+                  : null,
+                toggle('autoReplaceSession', 'autoReplaceLabel'),
+                draft.autoReplaceSession ? field('maxSessionReplacements') : null,
+              )
+            : null,
+          field('idleTimeoutMinutes', 1, 1440),
+          h('span', { className: 'fq-fieldHint' }, t('settingsHint')),
+          h(
+            'div',
+            { className: 'fq-formRow' },
+            h(Button, { type: 'submit', variant: 'primary', disabled: !!pending }, t('saveSettings')),
+            h(Button, { disabled: !!pending, onClick: () => setDraft(q.retryDefaults) }, t('resetRetry')),
+            h(
+              Button,
+              {
+                variant: 'quiet',
+                disabled: !!pending,
+                onClick: () => {
+                  setDraft(q.retry);
+                  setRules(q.rules);
+                },
+              },
+              t('undoSettings'),
+            ),
+          ),
+        ),
+      );
+    }
+
+    function TaskForm({ t, modelChoices, permissionOptions, pending, run, afterId, onClose }) {
+      const [draft, setDraft] = useState({});
+      const bind = (key) => ({
+        value: draft[key] || '',
+        onChange: (e) => {
+          const value = e.target.value;
+          setDraft((old) => ({ ...old, [key]: value }));
+        },
+      });
+      const field = (key, label, options = {}, tag = 'input') =>
+        h(
+          'label',
+          { className: 'fq-field' },
+          h('span', { className: 'fq-fieldLabel' }, t(label)),
+          h(tag, { className: tag === 'input' ? 'fq-input' : 'fq-textarea', ...bind(key), ...options }),
+        );
+      const select = (key, label, defaultLabel, choices) =>
+        h(
+          'label',
+          { className: 'fq-field' },
+          h('span', { className: 'fq-fieldLabel' }, t(label)),
+          h(
+            'select',
+            { className: 'fq-select', ...bind(key) },
+            h('option', { value: '' }, t(defaultLabel)),
+            ...choices.map((item) => h('option', { key: item.key, value: item.key }, item.label)),
+          ),
+        );
+      async function submit(e) {
+        e.preventDefault();
+        const task = { id: draft.id.trim(), prompt: draft.prompt.trim() };
+        for (const key of ['title', 'evidence', 'permission']) if (draft[key]?.trim()) task[key] = draft[key].trim();
+        if (draft.model) task.modelSelection = modelChoices.find((m) => m.key === draft.model)?.selection;
+        if (await run('add', undefined, afterId ? t('inserted') : t('addSuccess'), { task, afterId })) {
+          setDraft({});
+          onClose?.();
+        }
+      }
+      return h(
+        'form',
+        { className: 'fq-form', onSubmit: submit },
+        afterId ? h('strong', null, t('insertAfter') + ' · ' + afterId) : null,
+        h(
+          'div',
+          { className: 'fq-fields' },
+          field('id', 'addIdLabel', {
+            required: true,
+            maxLength: 48,
+            pattern: '[A-Za-z0-9_\\x2d]{1,48}',
+            placeholder: 'MAP',
+            title: t('addIdHint'),
+            autoFocus: !!afterId,
+          }),
+          field('title', 'editTitleLabel', { maxLength: 70, placeholder: t('titleHint') }),
+        ),
+        field(
+          'prompt',
+          'addPromptLabel',
+          { required: true, maxLength: 12000, placeholder: t('addPromptHint') },
+          'textarea',
+        ),
+        field('evidence', 'evidence', { placeholder: t('evidenceHint') }),
+        h(
+          'div',
+          { className: 'fq-fields' },
+          select('model', 'modelLabel', 'modelDefaultOption', modelChoices),
+          select(
+            'permission',
+            'permissionLabel',
+            'permissionDefaultOption',
+            permissionOptions.map((o) => ({
+              key: o.value,
+              label: ['read-only', 'workspace-write', 'danger-full-access'].includes(o.value)
+                ? permissionName(o.value, t)
+                : o.name,
+            })),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'fq-formRow' },
+          h(
+            Button,
+            { type: 'submit', variant: 'primary', icon: 'plus', disabled: !!pending },
+            pending === 'add' ? t('needing') : afterId ? t('insertTask') : t('addTask'),
+          ),
+          onClose ? h(Button, { onClick: onClose, disabled: !!pending }, t('cancel')) : null,
+        ),
+      );
+    }
+
     function TaskRow({
+      onInsert,
+      insertForm,
       task,
       index,
       state,
@@ -1151,7 +1450,16 @@ window.__ModuleLoader__.load({
             h('span', { className: 'fq-taskState' }, label),
             h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
           ),
+          onInsert
+            ? h(
+                Button,
+                { icon: 'plus', variant: 'quiet', onClick: onInsert, 'aria-label': t('insertAfter') + ' ' + task.id },
+                t('insertTask'),
+              )
+            : null,
         ),
+        insertForm,
+        expanded && history ? recoveryLog(history.log, t, onOpenSession) : null,
         expanded
           ? h(TaskDetail, {
               workspaceId,
@@ -1184,14 +1492,11 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = useState(null);
       const [pending, setPending] = useState(null);
       const [confirm, setConfirm] = useState(null);
-      const [entryTab, setEntryTab] = useState('plan');
+      const [entryTab, setEntryTab] = useState('add');
       const [taskFilter, setTaskFilter] = useState('all');
       const [planText, setPlanText] = useState('');
-      const [addId, setAddId] = useState('');
-      const [addPrompt, setAddPrompt] = useState('');
+      const [insertId, setInsertId] = useState(null);
       const [expandedTask, setExpandedTask] = useState(null);
-      const [addModel, setAddModel] = useState('');
-      const [addPermission, setAddPermission] = useState('');
       const [modelCatalog, setModelCatalog] = useState(null);
       const [permissionCatalog, setPermissionCatalog] = useState(null);
 
@@ -1248,10 +1553,10 @@ window.__ModuleLoader__.load({
         null;
       const q = selected && selected.queue ? selected.queue : null;
       const current = q && q.cursor < q.total ? q.tasks[q.cursor] : null;
-      const canReset = Boolean(q && !q.enabled && q.phase !== 'creating' && q.phase !== 'running');
-      const canAdd = Boolean(
-        selected && !selected.isExternal && !selected.readError && (!q || !['blocked', 'done'].includes(q.phase)),
+      const canReset = Boolean(
+        q && !q.enabled && !['creating', 'running', 'recovering', 'replacing'].includes(q.phase),
       );
+      const canAdd = Boolean(selected && !selected.isExternal && !selected.readError && !q?.legacy);
       const queueModelValue =
         q && q.modelSelection ? q.modelSelection.provider + '\u0000' + q.modelSelection.model : '';
       const queueModelChoices = modelChoices.map((choice) =>
@@ -1269,12 +1574,15 @@ window.__ModuleLoader__.load({
         setNotice(null);
         setConfirm(null);
         setExpandedTask(null);
-        setEntryTab('plan');
+        setEntryTab('add');
+        setInsertId(null);
+        setPlanText('');
         setTaskFilter('all');
       }, [selected && selected.id]);
 
       useEffect(() => {
-        if (confirm === 'retry' && !(q && q.phase === 'blocked')) setConfirm(null);
+        if (['retry', 'replace'].includes(confirm) && !(q && ['blocked', 'retry_wait'].includes(q.phase)))
+          setConfirm(null);
         if (confirm === 'reset' && !canReset) setConfirm(null);
       }, [confirm, q && q.phase, q && q.enabled, canReset]);
 
@@ -1290,13 +1598,10 @@ window.__ModuleLoader__.load({
           });
           setNotice({ kind: 'success', text: successText || t('actionDone'), detail: body.text });
           if (key === 'load') setPlanText('');
-          if (key === 'add') {
-            setAddId('');
-            setAddPrompt('');
-            setAddModel('');
-            setAddPermission('');
-          }
+          if (key === 'add') setTaskFilter('all');
+          if (key === 'reset') setInsertId(null);
           setConfirm(null);
+          return true;
         } catch (error) {
           setNotice({ kind: 'error', text: String(error && error.message ? error.message : error) });
         } finally {
@@ -1363,82 +1668,14 @@ window.__ModuleLoader__.load({
         run('load', 'load ' + text, t('loadSuccess'));
       }
 
-      function submitAdd() {
-        if (pending) return;
-        const id = addId.trim();
-        const prompt = addPrompt.trim();
-        if (!id || !prompt) {
-          setNotice({ kind: 'error', text: t('addRequired') });
-          return;
-        }
-        const modelChoice = modelChoices.find((choice) => choice.key === addModel);
-        const task = { id, prompt };
-        if (modelChoice) task.modelSelection = modelChoice.selection;
-        if (addPermission) task.permission = addPermission;
-        run('add', undefined, t('addSuccess'), { task });
-      }
-
-      function addOptionFields() {
-        const optionElements = [
-          h('option', { key: 'model-default', value: '' }, t('modelDefaultOption')),
-          ...modelChoices.map((choice) => h('option', { key: choice.key, value: choice.key }, choice.label)),
-        ];
-        const modelField = h(
-          'label',
-          { key: 'model', className: 'fq-field' },
-          h('span', { className: 'fq-fieldLabel' }, t('modelLabel')),
-          h(
-            'select',
-            {
-              className: 'fq-select',
-              value: addModel,
-              disabled: Boolean(pending),
-              onChange: (event) => setAddModel(event.target.value),
-            },
-            ...optionElements,
-          ),
-        );
-        const permissionElements = [
-          h('option', { key: 'permission-default', value: '' }, t('permissionDefaultOption')),
-          ...permissionOptions.map((option) =>
-            h(
-              'option',
-              {
-                key: option.value,
-                value: option.value,
-                title: option.description || option.name,
-              },
-              ['read-only', 'workspace-write', 'danger-full-access'].includes(option.value)
-                ? permissionName(option.value, t)
-                : option.name || option.value,
-            ),
-          ),
-        ];
-        const permissionField = h(
-          'label',
-          { key: 'permission', className: 'fq-field' },
-          h('span', { className: 'fq-fieldLabel' }, t('permissionLabel')),
-          h(
-            'select',
-            {
-              className: 'fq-select',
-              value: addPermission,
-              disabled: Boolean(pending),
-              onChange: (event) => setAddPermission(event.target.value),
-            },
-            ...permissionElements,
-          ),
-        );
-        return [modelField, permissionField];
-      }
-
+      const taskFormProps = { t, modelChoices, permissionOptions, pending, run };
       const sideItems = workspaces.map((workspace) => {
         const isActive = Boolean(selected && workspace.id === selected.id);
         const qq = workspace.queue;
         let meta;
         if (workspace.isExternal) meta = t('externalBadge');
         else if (!qq) meta = t('noQueue');
-        else meta = qq.cursor + '/' + qq.total;
+        else meta = qq.completed + '/' + qq.total;
         return h(
           'button',
           {
@@ -1536,10 +1773,10 @@ window.__ModuleLoader__.load({
                 type: 'button',
                 role: 'tab',
                 className: 'fq-tab',
-                'aria-selected': entryTab === 'plan' ? 'true' : 'false',
-                onClick: () => setEntryTab('plan'),
+                'aria-selected': entryTab === 'add' ? 'true' : 'false',
+                onClick: () => setEntryTab('add'),
               },
-              t('tabPlan'),
+              t('tabAdd'),
             ),
             h(
               'button',
@@ -1547,10 +1784,10 @@ window.__ModuleLoader__.load({
                 type: 'button',
                 role: 'tab',
                 className: 'fq-tab',
-                'aria-selected': entryTab === 'add' ? 'true' : 'false',
-                onClick: () => setEntryTab('add'),
+                'aria-selected': entryTab === 'plan' ? 'true' : 'false',
+                onClick: () => setEntryTab('plan'),
               },
-              t('tabAdd'),
+              t('tabPlan'),
             ),
           ),
           entryTab === 'plan'
@@ -1586,48 +1823,7 @@ window.__ModuleLoader__.load({
                   ),
                 ),
               )
-            : h(
-                'div',
-                { className: 'fq-form' },
-                h(
-                  'label',
-                  { className: 'fq-field', htmlFor: 'fq-add-id' },
-                  h('span', { className: 'fq-fieldLabel' }, t('addIdLabel')),
-                  h('span', { className: 'fq-fieldHint' }, t('addIdHint')),
-                  h('input', {
-                    id: 'fq-add-id',
-                    className: 'fq-input',
-                    value: addId,
-                    onChange: (event) => setAddId(event.target.value),
-                    placeholder: 'MAP',
-                    autoCapitalize: 'off',
-                    spellCheck: false,
-                  }),
-                ),
-                h(
-                  'label',
-                  { className: 'fq-field', htmlFor: 'fq-add-prompt' },
-                  h('span', { className: 'fq-fieldLabel' }, t('addPromptLabel')),
-                  h('span', { className: 'fq-fieldHint' }, t('addPromptHint')),
-                  h('textarea', {
-                    id: 'fq-add-prompt',
-                    className: 'fq-textarea',
-                    value: addPrompt,
-                    onChange: (event) => setAddPrompt(event.target.value),
-                  }),
-                ),
-                ...addOptionFields(),
-                h(
-                  'div',
-                  { className: 'fq-formRow' },
-                  h(
-                    Button,
-                    { variant: 'primary', icon: 'plus', disabled: Boolean(pending), onClick: submitAdd },
-                    pending === 'add' ? t('needing') : t('addTask'),
-                  ),
-                ),
-                h('p', { className: 'fq-muted' }, t('addFormHint')),
-              ),
+            : h(TaskForm, { ...taskFormProps, key: selected.id }),
         );
       }
 
@@ -1646,7 +1842,7 @@ window.__ModuleLoader__.load({
               pending === 'pause' ? t('needing') : t('pause'),
             ),
           );
-        } else if (q.phase === 'ready' || q.phase === 'running') {
+        } else if (['ready', 'running', 'retry_wait'].includes(q.phase)) {
           actions.push(
             h(
               Button,
@@ -1655,13 +1851,21 @@ window.__ModuleLoader__.load({
                 variant: 'primary',
                 icon: 'play',
                 disabled: Boolean(pending),
-                onClick: () => run('start', 'start', q.cursor === 0 ? t('startSuccess') : t('resumeSuccess')),
+                onClick: () => run('start', 'start', q.completed === 0 ? t('startSuccess') : t('resumeSuccess')),
               },
-              pending === 'start' ? t('needing') : q.cursor === 0 ? t('start') : t('resume'),
+              pending === 'start' ? t('needing') : q.completed === 0 ? t('start') : t('resume'),
             ),
           );
         }
-        if (q.phase === 'blocked' && current) {
+        if (['blocked', 'retry_wait'].includes(q.phase) && current && !q.legacy) {
+          if (q.session)
+            actions.push(
+              h(
+                Button,
+                { key: 'replace', icon: 'plus', disabled: Boolean(pending), onClick: () => setConfirm('replace') },
+                t('replaceSession'),
+              ),
+            );
           actions.push(
             h(
               Button,
@@ -1672,7 +1876,7 @@ window.__ModuleLoader__.load({
                 disabled: Boolean(pending),
                 onClick: () => setConfirm('retry'),
               },
-              t('retryTask'),
+              q.phase === 'retry_wait' ? t('retryNow') : t('retryTask'),
             ),
           );
         }
@@ -1692,29 +1896,29 @@ window.__ModuleLoader__.load({
           );
         }
 
-        const pct = q.total ? Math.round((q.cursor / q.total) * 100) : 0;
+        const pct = q.total ? Math.round((q.completed / q.total) * 100) : 0;
         const sub =
           q.phase === 'done'
             ? t('doneHint')
             : q.phase === 'ready' && q.enabled && selected.waiting
               ? t('waitingHint')
               : '';
-        const history = (taskId) => {
-          if (!Array.isArray(q.history)) return null;
-          return q.history.find((entry) => entry.id === taskId) || null;
-        };
+        const history = new Map(q.history.map((item) => [item.id, item]));
         const taskRows = q.tasks
           .map((task, index) => ({ task, index }))
-          .filter(({ index }) =>
-            taskFilter === 'all' ? true : taskFilter === 'done' ? index < q.cursor : index >= q.cursor,
-          )
+          .filter(({ task }) => taskFilter === 'all' || history.has(task.id) === (taskFilter === 'done'))
           .map(({ task, index }) =>
             h(TaskRow, {
-              key: task.id,
+              key: selected.id + ':' + task.id,
+              onInsert: canAdd ? () => setInsertId(insertId === task.id ? null : task.id) : null,
+              insertForm:
+                insertId === task.id
+                  ? h(TaskForm, { ...taskFormProps, afterId: task.id, onClose: () => setInsertId(null) })
+                  : null,
               task,
               index,
-              state: index < q.cursor ? 'done' : index === q.cursor && q.phase !== 'done' ? 'active' : 'upcoming',
-              history: history(task.id),
+              state: history.has(task.id) ? 'done' : index === q.cursor && q.phase !== 'done' ? 'active' : 'upcoming',
+              history: history.get(task.id),
               q,
               workspaceId: selected.id,
               t,
@@ -1731,7 +1935,9 @@ window.__ModuleLoader__.load({
           );
         const statusTone = phaseTone(selected);
         const resetConfirm = confirm === 'reset' && canReset;
-        const retryConfirm = confirm === 'retry' && q.phase === 'blocked' && current;
+        const retryConfirm =
+          ['retry', 'replace'].includes(confirm) && ['blocked', 'retry_wait'].includes(q.phase) && current;
+        const confirmTitle = confirm === 'replace' ? t('replaceSession') : t('confirmRetryTitle');
         const showAppend = canAdd;
 
         mainContent = [
@@ -1762,14 +1968,14 @@ window.__ModuleLoader__.load({
                 'aria-label': t('progressLabel'),
                 'aria-valuemin': 0,
                 'aria-valuemax': q.total,
-                'aria-valuenow': q.cursor,
+                'aria-valuenow': q.completed,
               },
               h('div', { className: 'fq-progressFill', style: { width: pct + '%' } }),
             ),
             h(
               'div',
               { className: 'fq-progressMeta' },
-              h('span', null, q.cursor + ' / ' + q.total + ' ' + t('completedSuffix')),
+              h('span', null, q.completed + ' / ' + q.total + ' ' + t('completedSuffix')),
               h('span', null, pct + '%'),
             ),
             h(
@@ -1827,6 +2033,26 @@ window.__ModuleLoader__.load({
                 h('dd', null, selected.updatedAt ? formatDate(selected.updatedAt) : '—'),
               ),
             ),
+            q.recovery
+              ? h(
+                  'div',
+                  { className: 'fq-fact' },
+                  h('strong', null, t('recoveryLog') + ' · ' + q.recovery.attempts + ' / ' + q.recovery.maxAttempts),
+                  q.phase === 'retry_wait'
+                    ? h(
+                        'p',
+                        null,
+                        t(
+                          { replace: 'replaceSession', resume: 'recovering', inspect: 'inspect', create: 'create' }[
+                            q.recovery.strategy
+                          ],
+                        ) + (q.enabled ? ' · ' + t('nextRetry') + ' ' + formatClock(q.recovery.at) : ''),
+                      )
+                    : null,
+                  q.phase === 'retry_wait' ? h('pre', { className: 'fq-errorText' }, q.error) : null,
+                  recoveryLog(q.recovery.log, t, tryOpenSession),
+                )
+              : null,
             q.phase === 'blocked'
               ? h(
                   'div',
@@ -1844,9 +2070,9 @@ window.__ModuleLoader__.load({
             retryConfirm
               ? h(
                   'div',
-                  { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('confirmRetryTitle') },
-                  h('h4', null, t('confirmRetryTitle')),
-                  h('p', null, t('confirmRetryBody')),
+                  { className: 'fq-confirm', role: 'alertdialog', 'aria-label': confirmTitle },
+                  h('h4', null, confirmTitle),
+                  h('p', null, confirm === 'replace' ? t('replaceInfo') : t('confirmRetryBody')),
                   h(
                     'div',
                     { className: 'fq-formRow' },
@@ -1856,9 +2082,9 @@ window.__ModuleLoader__.load({
                         variant: 'primary',
                         icon: 'retry',
                         disabled: Boolean(pending),
-                        onClick: () => run('retry', 'retry ' + current.id, t('retrySuccess')),
+                        onClick: () => run(confirm, confirm + ' ' + current.id, t('retrySuccess')),
                       },
-                      pending === 'retry' ? t('needing') : t('confirmRetry'),
+                      pending ? t('needing') : confirm === 'replace' ? t('replaceSession') : t('confirmRetry'),
                     ),
                     h(Button, { onClick: () => setConfirm(null), disabled: Boolean(pending) }, t('cancel')),
                   ),
@@ -1888,6 +2114,9 @@ window.__ModuleLoader__.load({
                 )
               : null,
           ),
+          !q.legacy
+            ? h(QueueSettings, { q, t, run, pending, key: selected.id + JSON.stringify([q.retry, q.rules]) })
+            : null,
           h(
             'section',
             { key: 'tasks', className: 'fq-card' },
@@ -1895,7 +2124,7 @@ window.__ModuleLoader__.load({
               'div',
               { className: 'fq-cardHeader' },
               h('h3', { className: 'fq-h3' }, t('tasksTitle')),
-              h('span', { className: 'fq-count' }, q.cursor + '/' + q.total),
+              h('span', { className: 'fq-count' }, q.completed + '/' + q.total),
             ),
             h(
               'div',
@@ -1923,19 +2152,6 @@ window.__ModuleLoader__.load({
                 ? h('ol', { className: 'fq-taskList' }, ...taskRows)
                 : h('p', { className: 'fq-muted' }, t('noFilteredTasks'))
               : h('p', { className: 'fq-muted' }, t('noTasks')),
-            q.rules
-              ? h(
-                  'details',
-                  { className: 'fq-fold', style: { marginTop: '12px' } },
-                  h(
-                    'summary',
-                    { className: 'fq-summary fq-foldHead', style: { padding: '10px 0 0' } },
-                    h('span', null, t('rulesTitle')),
-                    h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
-                  ),
-                  h('pre', { className: 'fq-pre', style: { marginBottom: 0 } }, q.rules),
-                )
-              : null,
           ),
           h(
             'section',
@@ -1957,54 +2173,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'fq-foldBody' },
-                showAppend
-                  ? h(
-                      'div',
-                      { className: 'fq-form' },
-                      h(
-                        'label',
-                        { className: 'fq-field', htmlFor: 'fq-add-id' },
-                        h('span', { className: 'fq-fieldLabel' }, t('addIdLabel')),
-                        h('span', { className: 'fq-fieldHint' }, t('addIdHint')),
-                        h('input', {
-                          id: 'fq-add-id',
-                          className: 'fq-input',
-                          value: addId,
-                          onChange: (event) => setAddId(event.target.value),
-                          placeholder: 'MAP',
-                          autoCapitalize: 'off',
-                          spellCheck: false,
-                        }),
-                      ),
-                      h(
-                        'label',
-                        { className: 'fq-field', htmlFor: 'fq-add-prompt' },
-                        h('span', { className: 'fq-fieldLabel' }, t('addPromptLabel')),
-                        h('span', { className: 'fq-fieldHint' }, t('addPromptHint')),
-                        h('textarea', {
-                          id: 'fq-add-prompt',
-                          className: 'fq-textarea',
-                          value: addPrompt,
-                          onChange: (event) => setAddPrompt(event.target.value),
-                        }),
-                      ),
-                      ...addOptionFields(),
-                      h(
-                        'div',
-                        { className: 'fq-formRow' },
-                        h(
-                          Button,
-                          { variant: 'primary', icon: 'plus', disabled: Boolean(pending), onClick: submitAdd },
-                          pending === 'add' ? t('needing') : t('addTask'),
-                        ),
-                      ),
-                      h('p', { className: 'fq-muted' }, t('addFormHint')),
-                    )
-                  : h(
-                      'p',
-                      { className: 'fq-muted', style: { marginTop: 0 } },
-                      q.phase === 'blocked' || q.phase === 'done' ? t('addBlockedStopped') : t('addBlockedHint'),
-                    ),
+                showAppend ? h(TaskForm, { ...taskFormProps, key: selected.id }) : h('p', null, t('addBlockedHint')),
               ),
             ),
           ),

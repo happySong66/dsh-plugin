@@ -73,6 +73,7 @@ test('重试向原会话发送继续提示，不重新选择模型或改标题',
   assert.deepEqual(calls[0], {
     sessionId: 'session-old',
     requestId: 'request-new-prompt',
+    mode: 'queue',
     content: [{ type: 'text', text: '继续当前编号 A' }],
   });
 });

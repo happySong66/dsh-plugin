@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Flow queue",
-    "description": "Hand a plan to fresh sessions one task at a time. Open Flow queue in the sidebar to view progress and load, add, start, pause, retry, or archive queues without typing /flow commands."
+    "description": "Run tasks in order, insert a task after any row, and manage retries, session handover and shared instructions in Queue settings."
   }
 }

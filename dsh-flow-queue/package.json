@@ -1,6 +1,6 @@
 {
   "name": "dsh-flow-queue",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -8,7 +8,7 @@
     "directory": "dsh-flow-queue"
   },
   "homepage": "https://github.com/happySong66/dsh-plugin#readme",
-  "description": "在 DeepSeek Harness 中把计划逐项交给全新会话的串行任务队列，带图形化管理页。",
+  "description": "在 DeepSeek Harness 中逐项执行任务，支持图形化设置、任意位置插入、自动重试和新会话接管。",
   "type": "module",
   "exports": {
     ".": "./src/index.js",

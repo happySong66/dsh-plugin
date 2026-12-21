@@ -1,3 +1,6 @@
+import { policy, record } from './recovery.js';
+import { recoveryPrompt, excerpt } from './handover.js';
+export { block, control } from './recovery.js';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,7 +53,12 @@ export function validate(input) {
     }
     return out;
   });
-  return { tasks, rules: String(input.rules || '').slice(0, 8000) };
+  if (input.retry !== undefined) throw Error('请移除计划中的 retry 字段，导入后在「队列设置」中调整自动重试');
+  if (input.workflow || input.submit) throw Error('仅支持通用任务计划，请移除旧版专用工作流字段');
+  return {
+    tasks,
+    rules: String(input.rules || '').slice(0, 8000),
+  };
 }
 
 export function evidenceAt(root, relative) {
@@ -78,36 +86,14 @@ export function message(plan, task) {
     .join('\n\n');
 }
 
-export function resumeMessage(task) {
-  return [
-    '继续当前编号 ' + task.id + '。上次执行被中断，请基于当前会话已有上下文和工作区里已有的修改继续，不要从头重做。',
-    '不要创建后续会话、目标、定时任务或其他代理，默认不要提交或推送。',
-    task.evidence ? '验收文件仍需保持存在、非空，并相对首次派发时发生变化：' + task.evidence + '。' : '',
-    '完成后简述实际结果、检查与未验证项。仅在完全通过时，最后单独一行原样写 FLOW_DONE ' +
-      task.id +
-      '。若阻塞或未通过，说明原因，不写完成标记。',
-  ]
-    .filter(Boolean)
-    .join('\n\n');
-}
-
-export function repairMessage(task, failure) {
-  return [
-    '自动验收没有通过，当前编号 ' + task.id + ' 还不能记为完成。',
-    '请按下面的失败输出修复当前任务（只修必要之处，不要从头重做，也不要放宽或绕过验收标准）：',
-    String(failure).slice(0, 5000),
-    '修好后重新运行相关检查，并在这轮最后单独一行原样写 FLOW_DONE ' +
-      task.id +
-      '。若仍无法通过，说明原因，不写完成标记。',
-  ]
-    .filter(Boolean)
-    .join('\n\n');
-}
-
 export function outcome(events, id) {
   const end = events.findLast((e) => e.type === 'turn/end');
   if (!end || events.findLastIndex((e) => e.type === 'turn/start') > events.lastIndexOf(end)) return 'running';
-  if (end.data.reason?.kind !== 'completed') return '会话中止或截断';
+  const reason = end.data.reason;
+  if (reason?.kind === 'blocked' || (reason?.kind === 'aborted' && ['user', 'hook'].includes(reason.reason?.kind)))
+    throw Object.assign(Error('会话被用户或策略中止，请人工核实'), { ended: true, terminal: true });
+  if (reason?.kind !== 'completed')
+    return ['会话中止或截断', reason?.kind, reason?.error?.code, reason?.error?.message].filter(Boolean).join(' · ');
   const last = events.slice(0, events.lastIndexOf(end)).findLast((e) => e.type === 'assistant/message');
   if (!last || last.data.turn !== end.data.turn) return '缺少本轮回复';
   const text = last.data.message.content
@@ -120,94 +106,193 @@ export function outcome(events, id) {
 export function initial(plan) {
   return { ...validate(plan), cursor: 0, enabled: false, phase: 'ready', history: [] };
 }
-export function control(q, verb, arg = '') {
-  if (verb === 'pause') q.enabled = false;
-  else if (verb === 'start') {
-    if (!['ready', 'running'].includes(q.phase)) throw Error('请先核对当前状态');
-    q.enabled = true;
-  } else if (verb === 'retry') {
-    if (q.phase !== 'blocked' || arg !== q.tasks[q.cursor]?.id) throw Error('仅可重试被阻塞的当前编号');
-    q.phase = 'ready';
-    q.enabled = true;
-    delete q.error;
-    delete q.autoRetry;
-  } else throw Error('未知控制命令');
+// Insertions can put unfinished tasks before the active session. Completion belongs to the task ID.
+export function completedIds(q) {
+  return new Set(q.history?.length ? q.history.map((h) => h.id) : q.tasks.slice(0, q.cursor).map((t) => t.id));
 }
-export function block(q, reason) {
-  q.phase = 'blocked';
-  q.enabled = false;
-  const text = String(reason);
-  q.error = text.length <= 2000 ? text : text.slice(0, 600) + '\n…\n' + text.slice(-1200);
+export function selectNext(q, completed = completedIds(q)) {
+  const next = q.tasks.findIndex((t) => !completed.has(t.id));
+  q.cursor = next < 0 ? q.tasks.length : next;
+  q.phase = next < 0 ? 'done' : 'ready';
+  if (next < 0) q.enabled = false;
 }
 
-export const AUTO_RETRY_LIMIT = 5;
-const AUTO_RETRY_DELAYS_MS = [10_000, 60_000, 180_000, 300_000, 600_000];
+export function clearTask(q) {
+  for (const key of [
+    'session',
+    'request',
+    'before',
+    'error',
+    'recovery',
+    'dispatch',
+    'previousSession',
+    'context',
+    'sent',
+    'settings',
+    'submit',
+    'autoRetry',
+  ])
+    delete q[key];
+}
 
-export function scheduleAutoRecovery(q, wasEnabled, now = Date.now()) {
-  if (!wasEnabled || q.workflow !== 't25a' || !q.submit) return false;
-  if (!['review', 'verify', 'commit', 'push'].includes(q.submit.stage)) return false;
-  const task = q.tasks[q.cursor]?.id;
-  if (!task) return false;
-  const attempts = (q.autoRetry?.task === task ? q.autoRetry.attempts : 0) + 1;
-  if (attempts > AUTO_RETRY_LIMIT) {
-    q.autoRetry = { task, attempts: AUTO_RETRY_LIMIT, exhausted: true };
-    q.error =
-      (q.error || '') + '\n\n自动恢复已连续尝试 ' + AUTO_RETRY_LIMIT + ' 次仍失败，已停止；请排查后再手动重试。';
-    return false;
+function ended(message) {
+  return Object.assign(Error(message), { ended: true });
+}
+
+async function observe(q, api, task, save) {
+  const snapshot = api.read ? await api.read(q.session, q.dispatch?.from) : null;
+  let result;
+  if (snapshot) {
+    if (q.recovery) delete q.recovery.unloaded;
+    const { events, seq, active } = snapshot;
+    const d = (q.dispatch ??= {});
+    if (d.seq !== seq || !d.progress) {
+      d.progress = Date.now();
+      d.seq = seq;
+      const text = excerpt(events);
+      if (text) q.context = text;
+      save();
+    }
+    if (events.some((e) => ['turn/start', 'turn/end', 'user/message'].includes(e.type))) {
+      if (d.pending) {
+        d.pending = false;
+        q.sent = true;
+        save();
+      }
+    }
+    if (d.pending && !active && !events.some((e) => e.type === 'agent/inbox/spliced')) {
+      // DSH deduplicates prompt receipts by requestId. Preserve the old event boundary too.
+      const original = message(q, task);
+      const prompt = q.sent === false && !q.previousSession ? original : recoveryPrompt(q, task, original);
+      if (!q.enabled || (await api.busy())) {
+        if (Date.now() - d.progress >= policy(q.retry).idleTimeoutMinutes * 60000)
+          throw Error('等待工作区空闲以核对派发');
+        return;
+      }
+      // No receipt, inbox item or turn after repeated failed submissions.
+      if ((d.replays || 0) >= policy(q.retry).maxSameSessionFailures && q.recovery) {
+        d.pending = false;
+        q.recovery.failures = policy(q.retry).maxSameSessionFailures;
+        throw ended('原会话持续无法接收消息：' + q.recovery.lastError);
+      }
+      d.replays = (d.replays || 0) + 1;
+      try {
+        await api.resume(q.session, q.request, task, prompt);
+      } catch (error) {
+        if (error?.rejected) {
+          d.pending = false;
+          d.rejected = true;
+          error.ended = true;
+        }
+        throw error;
+      }
+      d.pending = false;
+      delete q.error;
+      d.progress = Date.now();
+      q.sent = true;
+      save();
+      return;
+    }
+    result = active ? 'running' : outcome(events, task.id);
+    if (result === 'running' && Date.now() - d.progress >= policy(q.retry).idleTimeoutMinutes * 60000) {
+      if (active || d.pending) throw Error('会话长时间无进展，等待确认原会话已停止');
+      throw ended('会话空闲且长时间无进展');
+    }
+  } else result = await api.outcome(q.session, task.id);
+  if (result === 'running') return;
+  if (result !== 'done') throw ended(result);
+  if (task.evidence) {
+    const current = api.evidence(task.evidence);
+    if (!current) throw ended('验收文件缺失：' + task.evidence);
+    if (current === q.before) throw ended('验收文件没有变化：' + task.evidence);
   }
-  q.autoRetry = { task, attempts, at: now + AUTO_RETRY_DELAYS_MS[attempts - 1] };
-  return true;
-}
-
-export function dueAutoRecovery(q, now = Date.now()) {
-  if (q.phase !== 'blocked' || !q.autoRetry || q.autoRetry.exhausted) return false;
-  if (q.autoRetry.task !== q.tasks[q.cursor]?.id || q.autoRetry.at > now) return false;
-  q.phase = 'ready';
-  q.enabled = true;
-  delete q.error;
-  delete q.autoRetry.at;
-  return true;
+  if (q.recovery) record(q, '验收通过');
+  q.history.push({ id: task.id, session: q.session, finished: Date.now(), log: q.recovery?.log });
+  clearTask(q);
+  selectNext(q);
+  save();
 }
 
 export async function step(q, api, save) {
-  if (q.phase === 'done' || q.phase === 'blocked') return;
   const task = q.tasks[q.cursor];
-  if (q.phase === 'creating') throw Error('上次派发未完成，请检查侧边栏后重试');
-  if (q.phase === 'running') {
-    const result = await api.outcome(q.session, task.id);
-    if (result === 'running') return;
-    if (result !== 'done') throw Error(result);
-    if (task.evidence && api.evidence(task.evidence) === q.before) throw Error('验收文件没有变化');
-    if (task.evidence && !api.evidence(task.evidence)) throw Error('验收文件缺失');
-    if (api.after) await api.after(task);
-    q.history.push({ id: task.id, session: q.session, finished: Date.now() });
-    q.cursor++;
-    delete q.autoRetry;
+  if (q.phase === 'running') return observe(q, api, task, save);
+  if (['creating', 'recovering', 'replacing'].includes(q.phase)) {
+    if (q.dispatch?.pending) {
+      q.phase = 'running';
+      save();
+      return observe(q, api, task, save);
+    }
+    // A legacy dispatch without a checkpoint may already have been admitted.
+    if (!q.dispatch) throw Object.assign(Error('上次派发未完成，请检查侧边栏后重试'), { terminal: true });
+    q.phase = 'ready';
+  }
+  if (!q.enabled || q.phase !== 'ready') return;
+  if (await api.busy()) {
+    if (q.recovery && (q.recovery.waitSince ?? 0) === 0) {
+      q.recovery.waitSince = Date.now();
+      save();
+    }
+    if (q.recovery && Date.now() - q.recovery.waitSince >= policy(q.retry).idleTimeoutMinutes * 60000)
+      throw Object.assign(Error('工作区仍有活跃会话，无法安全恢复'), { terminal: true });
+    return;
+  }
+  if (q.recovery) delete q.recovery.waitSince;
+  if (q.session && q.recovery?.strategy === 'replace' && api.read) {
+    let snapshot;
+    try {
+      snapshot = await api.read(q.session, 0);
+    } catch {
+      // An unavailable session may have disappeared. Use the last durable excerpt.
+    }
+    if (snapshot?.active || (await api.busy())) return;
+    if (snapshot) q.context = excerpt(snapshot.events) || q.context;
+  }
+  if (!Object.hasOwn(q, 'before')) q.before = api.evidence(task.evidence);
+  if (q.recovery?.strategy === 'replace' && q.session) {
+    const r = record(q, '切换会话');
+    q.previousSession = q.session;
+    r.replacements++;
+    r.failures = 0;
+    r.strategy = 'create';
     delete q.session;
-    q.phase = q.cursor === q.tasks.length ? 'done' : 'ready';
-    if (q.phase === 'done') q.enabled = false;
+    delete q.sent;
+    delete q.dispatch;
+    delete q.request;
     save();
-    return;
   }
-  if (!q.enabled || q.phase !== 'ready' || (await api.busy())) return;
-  if (q.session) {
-    q.phase = 'creating';
-    q.request = randomUUID();
+  const first = !q.session || q.sent === false;
+  q.phase = first ? (q.previousSession ? 'replacing' : 'creating') : 'recovering';
+  if (!q.request || q.session) q.request = randomUUID();
+  q.dispatch = {};
+  save();
+  if (!q.session) {
+    q.session = await api.create(q.request);
+    q.sent = false;
+    if (q.recovery) record(q, '创建会话');
     save();
-    const failure = q.submit?.failure;
-    await api.resume(q.session, q.request, task, failure ? repairMessage(task, failure) : resumeMessage(task));
-    if (failure && q.submit) delete q.submit.failure;
-    q.phase = 'running';
-    save();
-    return;
   }
-  q.phase = 'creating';
-  q.request = randomUUID();
-  q.before = api.evidence(task.evidence);
-  save();
-  q.session = await api.create(q.request);
-  save();
-  await api.send(q.session, q.request, task, message(q, task));
+  const original = message(q, task);
+  const prompt = first && !q.previousSession ? original : recoveryPrompt(q, task, original);
+  const checkpoint = async (signal) => {
+    const from = api.offset ? await api.offset(q.session) : 0;
+    signal?.throwIfAborted();
+    q.dispatch = { from, pending: true, progress: Date.now() };
+    save();
+  };
+  try {
+    if (!api.offset) await checkpoint();
+    await (first ? api.send : api.resume)(q.session, q.request, task, prompt, checkpoint);
+  } catch (error) {
+    if (error?.rejected) {
+      q.dispatch.pending = false;
+      q.dispatch.rejected = true;
+    }
+    throw error;
+  }
+  q.sent = true;
+  q.dispatch.pending = false;
   q.phase = 'running';
+  if (q.recovery) record(q, first ? '已派发' : '继续原会话');
+  delete q.error;
   save();
 }
