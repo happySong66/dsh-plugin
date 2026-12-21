@@ -83,6 +83,7 @@ func openServer(ctx context.Context, project string) (*server, func() error, err
 		return nil, nil, err
 	}
 	cmd := exec.CommandContext(ctx, executable, "app-server", "--listen", "stdio://")
+	hideWindow(cmd)
 	cmd.Dir = project
 	cmd.WaitDelay = 2 * time.Second
 	stdin, err := cmd.StdinPipe()

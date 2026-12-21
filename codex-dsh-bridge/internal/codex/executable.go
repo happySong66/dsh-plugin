@@ -29,7 +29,9 @@ func windowsDesktopCodex(ctx context.Context) (string, error) {
 	const lookup = `[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $app = Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1
 if ($app) { Join-Path $app.InstallLocation 'app/resources/codex.exe' }`
-	result, err := exec.CommandContext(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", lookup).Output()
+	lookupCmd := exec.CommandContext(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", lookup)
+	hideWindow(lookupCmd)
+	result, err := lookupCmd.Output()
 	if err != nil {
 		return "", fmt.Errorf("查找 Windows Codex 桌面端附带的命令行程序: %w", err)
 	}

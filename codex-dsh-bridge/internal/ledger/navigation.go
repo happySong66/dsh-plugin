@@ -18,11 +18,20 @@ type Navigation struct {
 	Title     string `json:"title,omitempty"`
 }
 
+// DerivedDSHSession 按项目和 Codex 会话稳定派生一个独立的 DSH 会话 ID。
+// 同一个 Codex 会话再次切换时仍回到同一个 DSH 会话，不同会话不会混在一起。
+func DerivedDSHSession(project, codexSession string) string {
+	digest := sha256.Sum256([]byte(project + "\x00" + codexSession))
+	return fmt.Sprintf("session-bridge-%x", digest[:16])
+}
+
 // EnsureCodexPair 仅在项目尚未配对时登记由桥接创建的 DSH 会话 ID。
 func (s *Store) EnsureCodexPair(ctx context.Context, from Conversation) (Pair, error) {
-	digest := sha256.Sum256([]byte(from.Project + "\x00" + from.SessionID))
-	sessionID := fmt.Sprintf("session-bridge-%x", digest[:16])
-	return s.EnsurePair(ctx, Pair{Project: from.Project, Codex: from.SessionID, DSH: sessionID})
+	return s.EnsurePair(ctx, Pair{
+		Project: from.Project,
+		Codex:   from.SessionID,
+		DSH:     DerivedDSHSession(from.Project, from.SessionID),
+	})
 }
 
 // EnsurePair 登记首次自动匹配，保留项目已存在的配对。

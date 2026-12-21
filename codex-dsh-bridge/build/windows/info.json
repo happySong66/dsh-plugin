@@ -1,0 +1,15 @@
+{
+  "fixed": {
+    "file_version": "0.3.0"
+  },
+  "info": {
+    "0409": {
+      "ProductVersion": "0.3.0",
+      "CompanyName": "Local",
+      "FileDescription": "Codex DSH Bridge - searchable chat tree and one-click handoff",
+      "LegalCopyright": "© 2026, Local",
+      "ProductName": "Codex DSH Bridge",
+      "Comments": "Switch chats between Codex and DSH"
+    }
+  }
+}

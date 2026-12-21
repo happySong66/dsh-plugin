@@ -3,3 +3,8 @@
 *.exe
 *.sqlite
 *.sqlite-*
+switch-button.log
+.task/
+frontend/dist/
+frontend/node_modules/
+wails_windows_amd64.syso

@@ -35,12 +35,13 @@ type command struct {
 	client     string
 	session    string
 	deliveryID int64
+	index      int
 	token      string
 }
 
 func parseCommand(args []string) (command, error) {
 	if len(args) == 0 {
-		return command{}, errors.New("用法: codex-dsh-bridge <switch-dsh|pair|status|send-codex|send-dsh|stage|inbox|pending|ack> [参数]")
+		return command{}, errors.New("用法: codex-dsh-bridge <switch-active|switch-dsh|pair|status|send-codex|send-dsh|stage|inbox|pending|ack> [参数]")
 	}
 	cmd := command{action: args[0]}
 	flags := flag.NewFlagSet(cmd.action, flag.ContinueOnError)
@@ -49,13 +50,15 @@ func parseCommand(args []string) (command, error) {
 	case "pair":
 		flags.StringVar(&cmd.codex, "codex", "", "Codex 会话 ID")
 		flags.StringVar(&cmd.dsh, "dsh", "", "DSH 会话 ID")
-	case "status", "send-dsh", "dsh-exports", "dsh-target":
+	case "status", "send-dsh", "dsh-exports", "dsh-target", "active-chat", "list-chats":
 	case "finish-navigation", "ack-dsh-title":
 		flags.StringVar(&cmd.token, "token", "", "导航请求标记")
 	case "finish-dsh-export":
 		flags.Int64Var(&cmd.deliveryID, "id", 0, "导出请求 ID")
 	case "send-codex", "switch-dsh", "open-codex", "match-codex":
 		flags.StringVar(&cmd.session, "session", os.Getenv("CODEX_THREAD_ID"), "Codex 会话 ID")
+	case "switch-active":
+		flags.IntVar(&cmd.index, "index", 0, "会话菜单序号（1 起，0 表示最近一个）")
 	case "inbox":
 		flags.StringVar(&cmd.client, "client", "", "收件客户端")
 	case "stage", "pending", "ack":

@@ -16,6 +16,36 @@ import (
 
 func executeSwitch(ctx context.Context, store *ledger.Store, cmd command) error {
 	switch cmd.action {
+	case "active-chat":
+		active, err := codex.LatestChat(ctx)
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(active)
+	case "list-chats":
+		chats, err := codex.RecentChats(ctx, 20)
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(chats)
+	case "switch-active":
+		chat, err := selectChat(ctx, cmd.index)
+		if err != nil {
+			return err
+		}
+		conversation := ledger.Conversation{Project: chat.Project, SessionID: chat.ID, Client: "codex"}
+		// 以用户选中的会话为准：项目已有配对但指向其他会话时，切到该会话专属的 DSH 会话，
+		// 避免把不同 Codex 聊天混进同一个 DSH 对话。
+		if pair, lookupErr := store.Lookup(ctx, chat.Project); lookupErr == nil {
+			if pair.DSH != ledger.DerivedDSHSession(chat.Project, chat.ID) || pair.Codex != chat.ID {
+				if err := bindDerivedPair(ctx, store, chat.Project, chat.ID); err != nil {
+					return err
+				}
+			}
+		} else if !errors.Is(lookupErr, ledger.ErrNoPair) {
+			return lookupErr
+		}
+		return switchDSH(ctx, store, conversation)
 	case "switch-dsh":
 		conversation := ledger.Conversation{Project: cmd.project, SessionID: cmd.session, Client: "codex"}
 		return switchDSH(ctx, store, conversation)
@@ -38,6 +68,25 @@ func executeSwitch(ctx context.Context, store *ledger.Store, cmd command) error 
 	}
 }
 
+// selectChat 按菜单序号选择会话；index<=0 时取最近更新的会话。
+func selectChat(ctx context.Context, index int) (codex.Chat, error) {
+	if index <= 0 {
+		active, err := codex.LatestChat(ctx)
+		if err != nil {
+			return codex.Chat{}, err
+		}
+		return codex.Chat{ID: active.SessionID, Project: active.Project}, nil
+	}
+	chats, err := codex.RecentChats(ctx, 20)
+	if err != nil {
+		return codex.Chat{}, err
+	}
+	if index > len(chats) {
+		return codex.Chat{}, fmt.Errorf("序号 %d 超出范围（共 %d 个会话）", index, len(chats))
+	}
+	return chats[index-1], nil
+}
+
 func switchDSH(ctx context.Context, store *ledger.Store, source ledger.Conversation) error {
 	if source.SessionID == "" {
 		thread, err := projectCodexThread(ctx, store, source.Project)
@@ -53,6 +102,15 @@ func switchDSH(ctx context.Context, store *ledger.Store, source ledger.Conversat
 	return json.NewEncoder(os.Stdout).Encode(struct {
 		Queued int64 `json:"queued"`
 	}{Queued: count})
+}
+
+// bindDerivedPair 把项目绑定到当前 Codex 会话及其专属 DSH 会话。
+func bindDerivedPair(ctx context.Context, store *ledger.Store, project, codexSession string) error {
+	return store.Bind(ctx, ledger.Pair{
+		Project: project,
+		Codex:   codexSession,
+		DSH:     ledger.DerivedDSHSession(project, codexSession),
+	})
 }
 
 func projectCodexThread(ctx context.Context, store *ledger.Store, project string) (string, error) {
@@ -77,12 +135,22 @@ func navigateDSH(ctx context.Context, store *ledger.Store, source ledger.Convers
 	if len(history.Messages) == 0 {
 		return 0, errors.New("当前 Codex 聊天还没有可交接的文字")
 	}
-	pair, err := store.EnsureCodexPair(ctx, source)
+	pair, err := store.Lookup(ctx, source.Project)
+	if errors.Is(err, ledger.ErrNoPair) {
+		pair, err = store.EnsureCodexPair(ctx, source)
+	}
 	if err != nil {
 		return 0, err
 	}
-	if pair.Codex != source.SessionID {
-		return 0, errors.New("当前项目已经绑定另一个 Codex 聊天，请从已绑定的聊天切换")
+	if pair.Codex != source.SessionID || pair.DSH != ledger.DerivedDSHSession(source.Project, source.SessionID) {
+		// 切换到该 Codex 聊天的专属 DSH 会话，避免复用项目里其他聊天的会话。
+		if err := bindDerivedPair(ctx, store, source.Project, source.SessionID); err != nil {
+			return 0, err
+		}
+		pair, err = store.Lookup(ctx, source.Project)
+		if err != nil {
+			return 0, err
+		}
 	}
 	count, err := store.Stage(ctx, source, history.Messages)
 	if err != nil {
