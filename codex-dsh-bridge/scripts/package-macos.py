@@ -56,7 +56,7 @@ def package(architecture, mac_arch, binary, directory):
         add_file(archive, f"{name}/Install.command", installer, 0o755)
         add_file(archive, f"{name}/README.md", (ROOT / "README.md").read_bytes())
         for source in sorted((ROOT / "plugin").rglob("*")):
-            if source.is_file() and source.suffix in {".json", ".md", ".js", ".yml"}:
+            if source.is_file() and source.suffix in {".json", ".md", ".js", ".mjs", ".cjs", ".yml"}:
                 add_file(
                     archive,
                     f"{name}/{source.relative_to(ROOT).as_posix()}",

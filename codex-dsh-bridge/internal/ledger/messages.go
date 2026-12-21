@@ -9,25 +9,43 @@ import (
 )
 
 // Stage 按源端顺序把尚未登记的消息写入同一事务，返回新入队的数量。
+// 保留给 Codex 与 DSH 互传的调用方：目标端自动取另一端。
 func (s *Store) Stage(ctx context.Context, from Conversation, messages []Message) (int64, error) {
+	var target string
+	switch from.Client {
+	case "codex":
+		target = "dsh"
+	case "dsh":
+		target = "codex"
+	default:
+		return 0, errors.New("三端交接需要显式指定目标客户端")
+	}
+	return s.StageTo(ctx, from, Conversation{Project: from.Project, Client: target}, messages)
+}
+
+// StageTo 把源端消息写入指定目标客户端的收件队列。目标会话为空时从项目配对解析。
+func (s *Store) StageTo(ctx context.Context, from, to Conversation, messages []Message) (int64, error) {
 	if err := validateMessages(messages); err != nil {
+		return 0, err
+	}
+	if err := ValidateClient(to.Client); err != nil {
 		return 0, err
 	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, fmt.Errorf("开启消息入队事务: %w", err)
 	}
-	targetSession, err := pairedSession(ctx, tx, from)
+	targetSession, err := pairedSession(ctx, tx, from, to)
 	if err != nil {
 		return 0, rollback(tx, err)
 	}
 	var queued int64
 	for _, message := range messages {
 		result, err := tx.ExecContext(ctx, `INSERT INTO messages
-			(project, source, source_session, target_session, source_message, role, text)
-			VALUES (?, ?, ?, ?, ?, ?, ?)
-			ON CONFLICT(project, source, source_session, target_session, source_message) DO NOTHING`,
-			from.Project, from.Client, from.SessionID, targetSession, message.ID, message.Role, message.Text)
+			(project, source, source_session, target_client, target_session, source_message, role, text)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT(project, source, source_session, target_client, target_session, source_message) DO NOTHING`,
+			from.Project, from.Client, from.SessionID, to.Client, targetSession, message.ID, message.Role, message.Text)
 		if err != nil {
 			return 0, rollback(tx, fmt.Errorf("消息入队: %w", err))
 		}
@@ -43,6 +61,23 @@ func (s *Store) Stage(ctx context.Context, from Conversation, messages []Message
 	return queued, nil
 }
 
+// 客户端标识，与账本 CHECK 约束保持一致。
+const (
+	ClientCodex     = "codex"
+	ClientDSH       = "dsh"
+	ClientWorkbuddy = "workbuddy"
+)
+
+// ValidateClient 检查客户端名称是否属于桥接支持的三个客户端。
+func ValidateClient(client string) error {
+	switch client {
+	case ClientCodex, ClientDSH, ClientWorkbuddy:
+		return nil
+	default:
+		return fmt.Errorf("不支持的客户端 %q", client)
+	}
+}
+
 func validateMessages(messages []Message) error {
 	for _, message := range messages {
 		if strings.TrimSpace(message.ID) == "" {
@@ -55,23 +90,60 @@ func validateMessages(messages []Message) error {
 	return nil
 }
 
-func pairedSession(ctx context.Context, tx *sql.Tx, local Conversation) (string, error) {
-	var codex, dsh string
-	err := tx.QueryRowContext(ctx, "SELECT codex, dsh FROM pairs WHERE project = ?", local.Project).Scan(&codex, &dsh)
+func readPair(ctx context.Context, tx *sql.Tx, project string) (Pair, error) {
+	pair := Pair{Project: project}
+	err := tx.QueryRowContext(ctx, "SELECT codex, dsh, workbuddy FROM pairs WHERE project = ?", project).Scan(&pair.Codex, &pair.DSH, &pair.Workbuddy)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", fmt.Errorf("项目还没有配对: %s", local.Project)
+		return Pair{}, fmt.Errorf("项目还没有配对: %s", project)
 	}
 	if err != nil {
-		return "", fmt.Errorf("查找配对会话: %w", err)
+		return Pair{}, fmt.Errorf("查找配对会话: %w", err)
 	}
-	switch {
-	case local.Client == "codex" && local.SessionID == codex:
-		return dsh, nil
-	case local.Client == "dsh" && local.SessionID == dsh:
-		return codex, nil
+	return pair, nil
+}
+
+func pairSession(pair Pair, client string) string {
+	switch client {
+	case "codex":
+		return pair.Codex
+	case "dsh":
+		return pair.DSH
+	case "workbuddy":
+		return pair.Workbuddy
 	default:
-		return "", errors.New("当前会话与项目配对不符")
+		return ""
 	}
+}
+
+func validateMember(pair Pair, conversation Conversation) error {
+	if err := ValidateClient(conversation.Client); err != nil {
+		return err
+	}
+	if conversation.SessionID == "" || pairSession(pair, conversation.Client) != conversation.SessionID {
+		return errors.New("当前会话与项目配对不符")
+	}
+	return nil
+}
+
+func pairedSession(ctx context.Context, tx *sql.Tx, from, to Conversation) (string, error) {
+	pair, err := readPair(ctx, tx, from.Project)
+	if err != nil {
+		return "", err
+	}
+	if err := validateMember(pair, from); err != nil {
+		return "", err
+	}
+	if from.Client == to.Client {
+		return "", errors.New("源客户端和目标客户端不能相同")
+	}
+	target := pairSession(pair, to.Client)
+	if target == "" {
+		return "", fmt.Errorf("项目还没有绑定 %s 会话", to.Client)
+	}
+	if to.SessionID != "" && to.SessionID != target {
+		return "", errors.New("目标会话与项目配对不符")
+	}
+	return target, nil
 }
 
 // Pending 返回当前目标会话尚未回执的消息，顺序与最初入队时一致。
@@ -80,13 +152,16 @@ func (s *Store) Pending(ctx context.Context, to Conversation) ([]Delivery, error
 	if err != nil {
 		return nil, fmt.Errorf("开启收件查询: %w", err)
 	}
-	partner, err := pairedSession(ctx, tx, to)
+	pair, err := readPair(ctx, tx, to.Project)
 	if err != nil {
 		return nil, rollback(tx, err)
 	}
+	if err := validateMember(pair, to); err != nil {
+		return nil, rollback(tx, err)
+	}
 	rows, err := tx.QueryContext(ctx, `SELECT id, target_session, source_message, role, text FROM messages
-		WHERE project = ? AND source <> ? AND source_session = ? AND target_session = ?
-		AND received_at IS NULL ORDER BY id`, to.Project, to.Client, partner, to.SessionID)
+		WHERE project = ? AND target_client = ? AND target_session = ? AND source <> ? AND received_at IS NULL ORDER BY id`,
+		to.Project, to.Client, to.SessionID, to.Client)
 	if err != nil {
 		return nil, rollback(tx, fmt.Errorf("读取待接收消息: %w", err))
 	}
@@ -126,16 +201,22 @@ func (s *Store) AcknowledgeBatch(ctx context.Context, to Conversation, ids []int
 	if len(ids) == 0 {
 		return errors.New("至少需要一个投递 ID")
 	}
+	if err := ValidateClient(to.Client); err != nil {
+		return err
+	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("开启回执事务: %w", err)
 	}
-	partner, err := pairedSession(ctx, tx, to)
+	pair, err := readPair(ctx, tx, to.Project)
 	if err != nil {
 		return rollback(tx, err)
 	}
+	if err := validateMember(pair, to); err != nil {
+		return rollback(tx, err)
+	}
 	for _, id := range ids {
-		if err := acknowledgeDelivery(ctx, tx, to, receipt{partner, id}); err != nil {
+		if err := acknowledgeDelivery(ctx, tx, to, id); err != nil {
 			return rollback(tx, err)
 		}
 	}
@@ -145,15 +226,10 @@ func (s *Store) AcknowledgeBatch(ctx context.Context, to Conversation, ids []int
 	return nil
 }
 
-type receipt struct {
-	sourceSession string
-	id            int64
-}
-
-func acknowledgeDelivery(ctx context.Context, tx *sql.Tx, to Conversation, item receipt) error {
+func acknowledgeDelivery(ctx context.Context, tx *sql.Tx, to Conversation, id int64) error {
 	result, err := tx.ExecContext(ctx, `UPDATE messages SET received_at = COALESCE(received_at, CURRENT_TIMESTAMP)
-		WHERE id = ? AND project = ? AND source <> ? AND source_session = ? AND target_session = ?`,
-		item.id, to.Project, to.Client, item.sourceSession, to.SessionID)
+		WHERE id = ? AND project = ? AND target_client = ? AND target_session = ? AND source <> ?`,
+		id, to.Project, to.Client, to.SessionID, to.Client)
 	if err != nil {
 		return fmt.Errorf("记录消息回执: %w", err)
 	}
@@ -162,7 +238,7 @@ func acknowledgeDelivery(ctx context.Context, tx *sql.Tx, to Conversation, item 
 		return fmt.Errorf("确认回执结果: %w", err)
 	}
 	if count != 1 {
-		return fmt.Errorf("当前配对中找不到投递 %d", item.id)
+		return fmt.Errorf("当前配对中找不到投递 %d", id)
 	}
 	return nil
 }

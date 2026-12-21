@@ -12,7 +12,7 @@ import (
 )
 
 // App Paths 的键名，Win+R 输入这个名字即可启动程序。
-const appPathName = "CodexDSHBridge.exe"
+const appPathName = "AgentBridge.exe"
 
 const appPathKey = `SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths`
 
@@ -48,7 +48,7 @@ func InstallLaunch() (LaunchStatus, error) {
 		return LaunchStatus{}, fmt.Errorf("写入程序目录: %w", err)
 	}
 	return LaunchStatus{Supported: true, Installed: true, Command: appPathName, ExePath: exe,
-		Hint: "按 Win+R，输入 CodexDSHBridge 后回车即可打开"}, nil
+		Hint: "按 Win+R，输入 AgentBridge 后回车即可打开"}, nil
 }
 
 // UninstallLaunch 删除 HKCU 下的 App Paths 注册，不影响其他用户。
@@ -72,5 +72,5 @@ func LaunchInfo() LaunchStatus {
 		return LaunchStatus{Supported: true, Command: appPathName, Hint: "注册项不完整，建议重新安装"}
 	}
 	return LaunchStatus{Supported: true, Installed: true, Command: appPathName, ExePath: path,
-		Hint: "按 Win+R，输入 CodexDSHBridge 后回车即可打开"}
+		Hint: "按 Win+R，输入 AgentBridge 后回车即可打开"}
 }

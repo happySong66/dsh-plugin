@@ -15,15 +15,15 @@ func main() {
 	var window *application.WebviewWindow
 
 	app := application.New(application.Options{
-		Name:        "Codex DSH Bridge",
-		Description: "在 Codex 与 DSH 之间切换聊天，支持会话树与搜索",
+		Name:        "AgentBridge",
+		Description: "在 Codex、DSH、WorkBuddy 等客户端之间切换聊天，支持会话树与搜索",
 		Services: []application.Service{
 			application.NewService(NewBridgeService()),
 		},
 		// 只允许一个实例。重复点击快捷方式时，第二个进程会自行退出，
 		// 并把第一个实例的窗口从最小化/后台恢复到前台。
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID: "com.local.codexdshbridge",
+			UniqueID: "com.local.agentbridge",
 			OnSecondInstanceLaunch: func(_ application.SecondInstanceData) {
 				if window != nil {
 					window.Restore()
@@ -40,7 +40,7 @@ func main() {
 	})
 
 	window = app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:            "Codex × DSH Bridge",
+		Title:            "AgentBridge · 多 Agent 会话桥接",
 		Width:            1180,
 		Height:           760,
 		MinWidth:         820,

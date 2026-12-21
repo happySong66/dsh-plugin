@@ -4,14 +4,28 @@
       <div class="brand">
         <div class="brand-mark">⇄</div>
         <div>
-          <div class="brand-title">Codex × DSH</div>
-          <div class="brand-sub">会话桥接台</div>
+          <div class="brand-title">AgentBridge</div>
+          <div class="brand-sub">Codex · DSH · WorkBuddy</div>
         </div>
       </div>
 
+      <div class="source-tabs">
+        <button class="source-tab" :class="{ active: source === 'codex' }" @click="switchSource('codex')">Codex</button>
+        <button class="source-tab" :class="{ active: source === 'workbuddy' }" @click="switchSource('workbuddy')">
+          WorkBuddy
+        </button>
+      </div>
+
       <div class="search-row">
-        <input v-model="keyword" class="search" placeholder="搜索会话标题或消息…" @keyup.enter="runSearch" />
-        <button class="icon-btn" title="搜索" @click="runSearch">⌕</button>
+        <input
+          v-if="source === 'codex'"
+          v-model="keyword"
+          class="search"
+          placeholder="搜索会话标题或消息…"
+          @keyup.enter="runSearch"
+        />
+        <div v-else class="search-hint">本机 WorkBuddy 会话</div>
+        <button v-if="source === 'codex'" class="icon-btn" title="搜索" @click="runSearch">⌕</button>
         <button class="icon-btn" title="刷新" @click="loadTree">↻</button>
       </div>
 
@@ -20,7 +34,7 @@
         <span class="count">{{ projectCount }} 个项目</span>
       </div>
 
-      <div v-if="loading" class="empty">正在读取 Codex 会话…</div>
+      <div v-if="loading" class="empty">正在读取 {{ source === 'codex' ? 'Codex' : 'WorkBuddy' }} 会话…</div>
       <div v-else-if="treeError" class="empty error">{{ treeError }}</div>
       <div v-else-if="isSearching" class="tree">
         <div class="search-head">
@@ -56,7 +70,7 @@
             </button>
           </div>
         </div>
-        <div v-if="tree.length === 0" class="empty">还没有 Codex 会话</div>
+        <div v-if="tree.length === 0" class="empty">还没有 {{ source === 'codex' ? 'Codex' : 'WorkBuddy' }} 会话</div>
       </div>
 
       <div v-if="launch.supported" class="launch-box">
@@ -79,15 +93,34 @@
           <span v-if="selected" class="sep">/</span>
           <strong>{{ selected?.title || '选择一个会话' }}</strong>
         </div>
-        <button v-if="selected" class="primary" :disabled="switching" @click="switchChat">
-          {{ switching ? '切换中…' : '切到 DSH →' }}
-        </button>
+        <div v-if="selected" class="actions switch-menu">
+          <button
+            class="primary"
+            :disabled="Boolean(switching)"
+            aria-haspopup="menu"
+            :aria-expanded="menuOpen && !switching"
+            @click="toggleMenu"
+          >
+            {{ switching ? '切换中…' : '切换 ▾' }}
+          </button>
+          <div v-if="menuOpen && !switching" class="menu" role="menu">
+            <button
+              v-for="target in targets"
+              :key="target"
+              class="menu-item"
+              role="menuitem"
+              @click="pickTarget(target)"
+            >
+              切到 {{ labels[target] }}
+            </button>
+          </div>
+        </div>
       </header>
 
       <div v-if="!selected" class="welcome">
         <div class="welcome-icon">⇄</div>
-        <h1>把 Codex 对话接着在 DSH 里聊</h1>
-        <p>左边选一个会话，点“切到 DSH”即可。额度用完、输入框发不了消息时也能用。</p>
+        <h1>把对话接着在另一个 Agent 里聊</h1>
+        <p>左边选一个会话，点右上角“切换”选择目标客户端。切到 WorkBuddy 时会把历史写成原生消息，打开后可以直接继续。</p>
       </div>
 
       <section v-else class="messages">
@@ -99,7 +132,7 @@
         <div v-else-if="messageError" class="empty error">{{ messageError }}</div>
         <div v-else-if="messages.length === 0" class="empty">这个会话还没有文字消息</div>
         <div v-for="message in messages" :key="message.id" class="bubble" :class="message.role">
-          <div class="role">{{ message.role === 'user' ? '我' : 'Codex' }}</div>
+          <div class="role">{{ message.role === 'user' ? '我' : source === 'codex' ? 'Codex' : 'WorkBuddy' }}</div>
           <pre class="text">{{ message.text }}</pre>
         </div>
       </section>
@@ -110,12 +143,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import {
   Tree,
   Messages,
   Search,
   SwitchToDSH,
+  SwitchToWorkbuddy,
+  WorkbuddyTree,
+  WorkbuddyMessages,
+  SwitchWorkbuddyToDSH,
+  SwitchWorkbuddyToCodex,
   InstallLaunch,
   UninstallLaunch,
   LaunchInfo,
@@ -130,6 +168,8 @@ import type {
 
 /** 会话树数据。ref 裹数组，模板里直接用 tree，脚本里要写 tree.value */
 const tree = ref<ProjectNode[]>([]);
+/** 当前左侧会话来源：codex 或 workbuddy */
+const source = ref<'codex' | 'workbuddy'>('codex');
 /** 当前搜索结果 */
 const hits = ref<SearchHit[]>([]);
 /** 当前选中的会话 */
@@ -144,8 +184,18 @@ const isSearching = ref(false);
 const loading = ref(false);
 /** 消息加载标志 */
 const loadingMessages = ref(false);
-/** 切换中标志 */
-const switching = ref(false);
+/** 当前选择的切换目标（会把选中的会话转到该客户端） */
+type Target = 'dsh' | 'workbuddy' | 'codex';
+const labels: Record<Target, string> = { dsh: 'DSH', workbuddy: 'WorkBuddy', codex: 'Codex' };
+
+/** 切换中目标：空字符串表示空闲 */
+const switching = ref<'' | Target>('');
+/** 切换下拉菜单是否展开 */
+const menuOpen = ref(false);
+/** 当前来源下可切换的目标客户端 */
+const targets = computed<Target[]>(() =>
+  source.value === 'codex' ? ['dsh', 'workbuddy'] : ['dsh', 'codex'],
+);
 /** 树加载错误 */
 const treeError = ref('');
 /** 消息加载错误 */
@@ -167,15 +217,25 @@ async function loadTree(): Promise<void> {
   loading.value = true;
   treeError.value = '';
   try {
-    tree.value = (await Tree()) ?? [];
-    if (expanded.value.size === 0 && tree.value.length > 0) {
-      expanded.value = new Set([tree.value[0].path]);
-    }
+    tree.value = ((source.value === 'codex' ? await Tree() : await WorkbuddyTree()) ?? []) as ProjectNode[];
+    expanded.value = new Set(tree.value.length > 0 ? [tree.value[0].path] : []);
   } catch (error) {
     treeError.value = String(error);
   } finally {
     loading.value = false;
   }
+}
+
+/** 切换左侧来源（Codex / WorkBuddy） */
+async function switchSource(next: 'codex' | 'workbuddy'): Promise<void> {
+  if (source.value === next) {
+    return;
+  }
+  source.value = next;
+  selected.value = null;
+  messages.value = [];
+  clearSearch();
+  await loadTree();
 }
 
 /** 展开或收起一个项目 */
@@ -196,7 +256,10 @@ async function selectChat(chat: ChatNode): Promise<void> {
   messageError.value = '';
   loadingMessages.value = true;
   try {
-    messages.value = (await Messages(chat.project, chat.id)) ?? [];
+    messages.value =
+      ((source.value === 'codex'
+        ? await Messages(chat.project, chat.id)
+        : await WorkbuddyMessages(chat.project, chat.id)) ?? []) as MessageNode[];
   } catch (error) {
     messageError.value = String(error);
   } finally {
@@ -236,22 +299,58 @@ function openHit(hit: SearchHit): void {
   void selectChat(chat);
 }
 
-/** 把选中的会话切到 DSH */
-async function switchChat(): Promise<void> {
-  if (!selected.value) {
+/** 展开或收起切换目标菜单 */
+function toggleMenu(): void {
+  if (switching.value) {
     return;
   }
-  switching.value = true;
+  menuOpen.value = !menuOpen.value;
+}
+
+/** 选中一个目标：关闭菜单并开始切换 */
+function pickTarget(target: Target): void {
+  menuOpen.value = false;
+  void switchChat(target);
+}
+
+/** 点击页面其他位置时收起切换菜单 */
+function onDocumentClick(event: MouseEvent): void {
+  if (!(event.target as Element | null)?.closest?.('.switch-menu')) {
+    menuOpen.value = false;
+  }
+}
+
+/** 把选中的会话切到目标客户端 */
+async function switchChat(target: Target): Promise<void> {
+  if (!selected.value || switching.value) {
+    return;
+  }
+  const chat = selected.value;
+  switching.value = target;
   try {
-    const result = await SwitchToDSH(selected.value.project, selected.value.id, selected.value.title);
-    showToast(result.ok ? `已转送 ${result.queued} 条消息，DSH 已打开` : `切换失败：${result.error}`, !result.ok);
+    let result;
+    if (source.value === 'codex') {
+      result =
+        target === 'dsh'
+          ? await SwitchToDSH(chat.project, chat.id, chat.title)
+          : await SwitchToWorkbuddy(chat.project, chat.id, chat.title);
+    } else {
+      result =
+        target === 'codex'
+          ? await SwitchWorkbuddyToCodex(chat.project, chat.id, chat.title)
+          : await SwitchWorkbuddyToDSH(chat.project, chat.id, chat.title);
+    }
+    showToast(
+      result.ok ? `已转送 ${result.queued} 条消息，${labels[target]} 已打开` : `切换失败：${result.error}`,
+      !result.ok,
+    );
     if (result.ok) {
       await loadTree();
     }
   } catch (error) {
     showToast(`切换失败：${String(error)}`, true);
   } finally {
-    switching.value = false;
+    switching.value = '';
   }
 }
 
@@ -292,11 +391,13 @@ function shortPath(path: string): string {
 
 /** 页面挂载后读取会话树和快速唤起状态 */
 async function initialize(): Promise<void> {
+  document.addEventListener('click', onDocumentClick);
   await loadTree();
   launch.value = await LaunchInfo();
 }
 
 onMounted(initialize);
+onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
 </script>
 
 <style scoped>
@@ -336,6 +437,71 @@ onMounted(initialize);
 .brand-sub {
   font-size: 12px;
   color: #8b93a8;
+}
+.source-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px 10px;
+}
+.source-tab {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #2f3548;
+  background: #1a1e2c;
+  color: #9aa6c0;
+  cursor: pointer;
+  font-size: 12px;
+}
+.source-tab.active {
+  background: #243052;
+  border-color: #5b7cfa;
+  color: #fff;
+}
+.search-hint {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  color: #7b849b;
+  font-size: 12px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.switch-menu {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 148px;
+  padding: 4px;
+  background: #1a1e2c;
+  border: 1px solid #343b52;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px #0008;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menu-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #e8ecf6;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.menu-item:hover {
+  background: #2a3350;
 }
 .search-row {
   display: flex;

@@ -1,6 +1,6 @@
 {
   "name": "codex-dsh-bridge-local",
-  "interface": { "displayName": "Codex × DSH Bridge" },
+  "interface": { "displayName": "AgentBridge" },
   "plugins": [
     {
       "name": "codex-dsh-bridge",

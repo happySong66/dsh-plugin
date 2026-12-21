@@ -15,3 +15,17 @@ func TestIsDSHSwitchPrompt(t *testing.T) {
 		}
 	}
 }
+
+// TestIsWorkbuddySwitchPrompt 识别 WorkBuddy 的独立切换口令。
+func TestIsWorkbuddySwitchPrompt(t *testing.T) {
+	for _, text := range []string{"切到 workbuddy", "切换到WorkBuddy", " 切换到 WORKBUDDY "} {
+		if !isWorkbuddySwitchPrompt(text) {
+			t.Errorf("未识别切换口令 %q", text)
+		}
+	}
+	for _, text := range []string{"怎么切到 WorkBuddy", "切到 workbuddy 然后总结", "切到 DSH"} {
+		if isWorkbuddySwitchPrompt(text) {
+			t.Errorf("误拦截普通消息 %q", text)
+		}
+	}
+}

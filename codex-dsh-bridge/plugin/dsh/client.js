@@ -12,7 +12,13 @@ window.__ModuleLoader__.load({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-      const result = await response.json();
+      const text = await response.text();
+      let result = {};
+      try {
+        result = text ? JSON.parse(text) : {};
+      } catch {
+        throw new Error(`HTTP ${response.status}${text ? `: ${text.slice(0, 120)}` : ''}`);
+      }
       if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
     }
 
@@ -40,7 +46,7 @@ window.__ModuleLoader__.load({
           }
           if (!receiving) await post({ action: 'finishNavigation', token: target.token });
         } catch (error) {
-          if (!abort.signal.aborted) console.warn('Codex × DSH Bridge:', error);
+          if (!abort.signal.aborted) console.warn('AgentBridge:', error);
         } finally {
           if (!abort.signal.aborted) timer = setTimeout(tick, 1200);
         }
@@ -52,43 +58,70 @@ window.__ModuleLoader__.load({
       };
     }
 
+    // 切换目标集中在这里维护：新增客户端只需加一项，按钮始终只有一个。
+    const switchTargets = [
+      { action: 'openCodex', label: '切到 Codex', title: '切到配对的 Codex 会话' },
+      { action: 'openWorkbuddy', label: '切到 WorkBuddy', title: '把当前 DSH 会话写入配对的 WorkBuddy 会话' },
+    ];
+
     return {
       inject: ['slots', 'sessions', 'uiWorkspace'],
       apply(ctx) {
         const Switch = () => {
-          const { Button } = require('@deepseek-ai/dsh-client-ui-primitives');
-          const [busy, setBusy] = React.useState(false);
+          const { Button, Menu } = require('@deepseek-ai/dsh-client-ui-primitives');
+          const [open, setOpen] = React.useState(false);
+          const [busy, setBusy] = React.useState('');
           const [error, setError] = React.useState('');
-          const switchApp = async () => {
+          const switchApp = async (action) => {
             const sessionId = activeSession(ctx);
             if (busy || !sessionId) return;
-            setBusy(true);
+            setOpen(false);
+            setBusy(action);
             setError('');
             try {
-              await post({ action: 'openCodex', sessionId });
+              await post({ action, sessionId });
             } catch (cause) {
               setError(cause.message);
             } finally {
-              setBusy(false);
+              setBusy('');
             }
           };
+          const trigger = React.createElement(
+            Button,
+            {
+              type: 'button',
+              size: 'sm',
+              variant: 'ghost',
+              disabled: Boolean(busy),
+              onClick: () => setOpen((value) => !value),
+              'aria-haspopup': 'menu',
+              'aria-expanded': open && !busy,
+              title: '切换到其他客户端',
+              style: { flexShrink: 0, whiteSpace: 'nowrap' },
+            },
+            busy ? '正在切换…' : '切换 ▾',
+          );
           return React.createElement(
             React.Fragment,
             null,
-            React.createElement(
-              Button,
-              {
-                type: 'button',
-                size: 'sm',
-                variant: 'ghost',
-                disabled: busy,
-                onClick: switchApp,
-                'aria-busy': busy,
-                title: '切回配对的 Codex 会话',
-                style: { flexShrink: 0, whiteSpace: 'nowrap' },
+            React.createElement(Menu, {
+              open: open && !busy,
+              anchor: trigger,
+              items: switchTargets.map((target) => ({
+                id: target.action,
+                label: target.label,
+                disabled: Boolean(busy),
+              })),
+              onSelect: (id) => {
+                if (switchTargets.some((target) => target.action === id)) switchApp(id);
               },
-              busy ? '正在切换…' : '切回 Codex',
-            ),
+              onClose: () => setOpen(false),
+              side: 'top',
+              align: 'end',
+              portal: true,
+              dense: true,
+              compact: true,
+            }),
             error &&
               React.createElement(
                 'span',

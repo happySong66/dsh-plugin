@@ -1,13 +1,13 @@
 [Desktop Entry]
 Version=1.0
-Name=Codex DSH Bridge
-Comment=Codex and DSH chat bridge with a searchable chat tree
+Name=AgentBridge
+Comment=Chat bridge for Codex, DSH, WorkBuddy and more
 # The Exec line includes %u to pass the URL to the application
-Exec=/usr/local/bin/CodexDSHBridge %u
+Exec=/usr/local/bin/AgentBridge %u
 Terminal=false
 Type=Application
-Icon=CodexDSHBridge
+Icon=AgentBridge
 Categories=Utility;
-StartupWMClass=CodexDSHBridge
+StartupWMClass=AgentBridge
 
  

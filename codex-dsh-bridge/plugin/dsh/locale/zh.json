@@ -1,1 +1,1 @@
-{ "meta": { "title": "Codex DSH 交接", "description": "在已配对的会话里接收 Codex 的文字聊天历史。" } }
+{ "meta": { "title": "AgentBridge 交接", "description": "在已配对的会话里接收其他 Agent 的文字聊天历史，并切换到目标客户端。" } }

@@ -17,7 +17,8 @@ function bridgeExecutable(config) {
   const candidates = [];
   if (process.platform === 'win32') {
     const local = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local');
-    candidates.push(join(local, 'Programs', 'CodexDSHBridge', 'codex-dsh-bridge.exe'));
+    candidates.push(join(local, 'Programs', 'AgentBridge', 'codex-dsh-bridge.exe'));
+    candidates.push(join(local, 'Programs', 'CodexDSHBridge', 'codex-dsh-bridge.exe')); // 兼容旧版安装目录
   } else {
     candidates.push(join(homedir(), '.local', 'bin', 'codex-dsh-bridge'));
   }
@@ -125,7 +126,7 @@ export async function send(ctx, target, call) {
   await call(['finish-dsh-export', '--project', target.project, '--id', String(target.id)]);
 }
 
-async function stageDSH(ctx, target, call) {
+async function stageDSH(ctx, target, call, to) {
   const live = ctx.agents.get(target.sessionId);
   if (live && live.status !== 'idle') throw new Error('请等这轮 DSH 回复完成后再切换');
   if (live) await ctx.sessionPersistence.flush();
@@ -137,7 +138,8 @@ async function stageDSH(ctx, target, call) {
     await reader.close();
   }
   const endpoint = ['--project', target.project, '--client', 'dsh', '--session', target.sessionId];
-  await call(['stage', ...endpoint], JSON.stringify(exportMessages(events)));
+  const args = to ? ['stage', ...endpoint, '--to', to] : ['stage', ...endpoint];
+  await call(args, JSON.stringify(exportMessages(events)));
 }
 
 export function apply(ctx, config = {}) {
@@ -180,13 +182,25 @@ export function apply(ctx, config = {}) {
       }
     };
     timer = setTimeout(tick, 0);
-    const removeRoutes = registerSwitchRoutes(ctx, call, async (sessionId) => {
+    const switchToWorkbuddy = async (sessionId) => {
       const snapshot = await ctx.sessionPersistence.stat(sessionId);
       const project = await projectPath(snapshot?.header.cwd);
-      await call(['match-codex', '--project', project, '--session', sessionId]);
-      await stageDSH(ctx, { project, sessionId }, call);
-      await call(['open-codex', '--project', project, '--session', sessionId]);
-    });
+      await call(['match-workbuddy', '--project', project, '--client', 'dsh', '--session', sessionId]);
+      await stageDSH(ctx, { project, sessionId }, call, 'workbuddy');
+      await call(['switch-workbuddy', '--project', project, '--client', 'dsh', '--session', sessionId]);
+    };
+    const removeRoutes = registerSwitchRoutes(
+      ctx,
+      call,
+      async (sessionId) => {
+        const snapshot = await ctx.sessionPersistence.stat(sessionId);
+        const project = await projectPath(snapshot?.header.cwd);
+        await call(['match-codex', '--project', project, '--session', sessionId]);
+        await stageDSH(ctx, { project, sessionId }, call);
+        await call(['open-codex', '--project', project, '--session', sessionId]);
+      },
+      switchToWorkbuddy,
+    );
     return () => {
       removeRoutes();
       abort.abort();

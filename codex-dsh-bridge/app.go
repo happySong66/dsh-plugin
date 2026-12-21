@@ -35,6 +35,31 @@ func (b *BridgeService) SwitchToDSH(project, session, title string) (bridgeui.Sw
 	return b.service.SwitchToDSH(project, session, title)
 }
 
+// WorkbuddyTree 返回 WorkBuddy 项目到会话的树形数据。
+func (b *BridgeService) WorkbuddyTree() ([]bridgeui.ProjectNode, error) {
+	return b.service.WorkbuddyTree()
+}
+
+// WorkbuddyMessages 返回 WorkBuddy 会话的文字历史。
+func (b *BridgeService) WorkbuddyMessages(project, session string) ([]bridgeui.MessageNode, error) {
+	return b.service.WorkbuddyMessages(project, session)
+}
+
+// SwitchToWorkbuddy 把选中的 Codex 会话写入配对的 WorkBuddy 会话。
+func (b *BridgeService) SwitchToWorkbuddy(project, session, title string) (bridgeui.SwitchResult, error) {
+	return b.service.SwitchToWorkbuddy(project, session, title)
+}
+
+// SwitchWorkbuddyToDSH 把选中的 WorkBuddy 会话转到 DSH。
+func (b *BridgeService) SwitchWorkbuddyToDSH(project, session, title string) (bridgeui.SwitchResult, error) {
+	return b.service.SwitchWorkbuddyToDSH(project, session, title)
+}
+
+// SwitchWorkbuddyToCodex 把选中的 WorkBuddy 会话转到 Codex。
+func (b *BridgeService) SwitchWorkbuddyToCodex(project, session, title string) (bridgeui.SwitchResult, error) {
+	return b.service.SwitchWorkbuddyToCodex(project, session, title)
+}
+
 // InstallLaunch 注册 Win+R 快速唤起。
 func (b *BridgeService) InstallLaunch() (bridgeui.LaunchStatus, error) {
 	return bridgeui.InstallLaunch()

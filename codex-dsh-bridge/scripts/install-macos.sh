@@ -46,3 +46,4 @@ chmod 755 "$user_bin/codex-dsh-bridge"
 "$codex_command" plugin add codex-dsh-bridge@codex-dsh-bridge-local
 printf '桥接程序和 Codex 插件已安装。请在 Codex 中审核并信任交接插件的 hook。\n'
 printf '在 DSH 的插件管理中安装这个本地插件：\nfile:%s/dsh\n' "$plugins"
+printf '如需在 WorkBuddy 里发送「切到 DSH」或「切回 Codex」，请在 WorkBuddy 插件管理中安装本地插件目录：\n%s/workbuddy\n' "$plugins"

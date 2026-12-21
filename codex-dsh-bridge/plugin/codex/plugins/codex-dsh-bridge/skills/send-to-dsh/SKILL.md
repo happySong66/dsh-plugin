@@ -3,7 +3,7 @@ name: send-to-dsh
 description: 用户明确要求把当前 Codex 聊天交接给配对的 DeepSeek Harness 会话时使用。
 ---
 
-在用户主动发起交接后，在当前聊天的项目目录中运行 `codex-dsh-bridge switch-dsh --project .`。命令从 `CODEX_THREAD_ID` 获取当前会话，自动配对并切到 DSH。
+在用户主动发起交接后，在当前聊天的项目目录中运行 `codex-dsh-bridge switch-dsh --project .`。命令从 `CODEX_THREAD_ID` 获取当前会话，自动配对并切到 DSH。如果用户要求交给 WorkBuddy，则运行 `codex-dsh-bridge switch-workbuddy --project . --client codex`，把历史直接写入配对的 WorkBuddy 会话并打开。
 
 macOS 桌面会话如果找不到命令，使用安装器提供的 `"$HOME/.local/bin/codex-dsh-bridge"` 运行同样的子命令。
 

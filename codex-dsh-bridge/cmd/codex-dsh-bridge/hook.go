@@ -53,28 +53,51 @@ func runHook(ctx context.Context) (err error) {
 	defer func() {
 		err = errors.Join(err, store.Close())
 	}()
-	current := ledger.Conversation{Client: "codex", Project: project, SessionID: input.SessionID}
-	if isDSHSwitchPrompt(input.Prompt) {
-		reason := "已打开 DSH，正在接收当前聊天。"
-		if _, err := navigateDSH(ctx, store, current); err != nil {
-			reason = err.Error()
+	current := ledger.Conversation{Client: ledger.ClientCodex, Project: project, SessionID: input.SessionID}
+	if target, ok := switchPromptTarget(input.Prompt); ok {
+		reason := ""
+		switch target {
+		case ledger.ClientDSH:
+			reason = "已打开 DSH，正在接收当前聊天。"
+			if _, err := navigateDSH(ctx, store, current); err != nil {
+				reason = err.Error()
+			}
+		case ledger.ClientWorkbuddy:
+			reason = "已打开 WorkBuddy，正在写入当前聊天。"
+			if _, _, err := switchCodexToWorkbuddy(ctx, store, current, ""); err != nil {
+				reason = err.Error()
+			}
 		}
 		return encoder.Encode(hookOutput{Decision: "block", Reason: reason})
 	}
 	return returnDSHContext(ctx, store, current, encoder)
 }
 
-func isDSHSwitchPrompt(prompt string) bool {
-	switch strings.ToLower(strings.Join(strings.Fields(prompt), "")) {
+// switchPromptTarget 识别只有切换口令本身的消息，返回目标客户端。
+func switchPromptTarget(prompt string) (string, bool) {
+	compact := strings.ToLower(strings.Join(strings.Fields(prompt), ""))
+	switch compact {
 	case "切到dsh", "切换到dsh":
-		return true
+		return ledger.ClientDSH, true
+	case "切到workbuddy", "切换到workbuddy":
+		return ledger.ClientWorkbuddy, true
 	default:
-		return false
+		return "", false
 	}
 }
 
+func isDSHSwitchPrompt(prompt string) bool {
+	target, ok := switchPromptTarget(prompt)
+	return ok && target == ledger.ClientDSH
+}
+
+func isWorkbuddySwitchPrompt(prompt string) bool {
+	target, ok := switchPromptTarget(prompt)
+	return ok && target == ledger.ClientWorkbuddy
+}
+
 func returnDSHContext(ctx context.Context, store *ledger.Store, current ledger.Conversation, encoder *json.Encoder) error {
-	targets, err := store.Inbox(ctx, "codex")
+	targets, err := store.Inbox(ctx, ledger.ClientCodex)
 	if err != nil {
 		return err
 	}

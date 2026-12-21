@@ -5,7 +5,7 @@
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json",
   "interface": {
-    "displayName": "Codex × DSH Bridge",
+    "displayName": "AgentBridge",
     "shortDescription": "Send this chat to DeepSeek Harness",
     "category": "Developer Tools"
   }

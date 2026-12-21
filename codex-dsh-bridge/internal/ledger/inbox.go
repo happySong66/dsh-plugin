@@ -8,15 +8,18 @@ import (
 
 // Inbox 返回当前配对中存在待收消息的目标会话。
 func (s *Store) Inbox(ctx context.Context, client string) ([]Conversation, error) {
-	if client != "dsh" && client != "codex" {
-		return nil, errors.New("收件客户端必须是 codex 或 dsh")
+	if err := ValidateClient(client); err != nil {
+		return nil, err
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT DISTINCT p.project, m.target_session
+	rows, err := s.db.QueryContext(ctx, `SELECT DISTINCT m.project, m.target_session
 		FROM messages m JOIN pairs p ON m.project = p.project
-		WHERE m.received_at IS NULL AND m.source <> ?
-		AND ((m.source = 'codex' AND m.source_session = p.codex AND m.target_session = p.dsh)
-		  OR (m.source = 'dsh'   AND m.source_session = p.dsh   AND m.target_session = p.codex))
-		ORDER BY p.project, m.target_session`, client)
+		WHERE m.received_at IS NULL AND m.target_client = ? AND m.source <> ?
+		AND m.target_session = CASE ?
+			WHEN 'codex' THEN p.codex
+			WHEN 'dsh' THEN p.dsh
+			WHEN 'workbuddy' THEN p.workbuddy
+			ELSE '' END
+		ORDER BY m.project, m.target_session`, client, client, client)
 	if err != nil {
 		return nil, fmt.Errorf("读取待收会话: %w", err)
 	}

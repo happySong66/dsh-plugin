@@ -25,6 +25,18 @@ func DerivedDSHSession(project, codexSession string) string {
 	return fmt.Sprintf("session-bridge-%x", digest[:16])
 }
 
+// DerivedWorkBuddySession 按项目和源会话稳定派生 WorkBuddy 的本地会话 ID。
+// WorkBuddy 的本地会话 ID 是 UUID 形状，因此把哈希格式化成 v4 UUID；
+// 同一个源会话再次切换仍打开同一个 WorkBuddy 会话。
+func DerivedWorkBuddySession(project, sourceSession string) string {
+	digest := sha256.Sum256([]byte("workbuddy\x00" + project + "\x00" + sourceSession))
+	var id [16]byte
+	copy(id[:], digest[:16])
+	id[6] = (id[6] & 0x0f) | 0x40
+	id[8] = (id[8] & 0x3f) | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", id[0:4], id[4:6], id[6:8], id[8:10], id[10:16])
+}
+
 // EnsureCodexPair 仅在项目尚未配对时登记由桥接创建的 DSH 会话 ID。
 func (s *Store) EnsureCodexPair(ctx context.Context, from Conversation) (Pair, error) {
 	return s.EnsurePair(ctx, Pair{

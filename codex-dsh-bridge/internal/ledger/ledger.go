@@ -27,6 +27,9 @@ var navigationSchema string
 //go:embed 004.sql
 var navigationTitleSchema string
 
+//go:embed 005.sql
+var workbuddySchema string
+
 // Store 管理桥接工具自己的 SQLite 账本，相当于 Java 中持有 DataSource 的存储类。
 type Store struct {
 	db *sql.DB
@@ -35,11 +38,13 @@ type Store struct {
 // ErrNoPair 表示该项目还没有绑定会话。
 var ErrNoPair = errors.New("项目还没有配对")
 
-// Pair 表示一个项目目录以及两个显式绑定的会话 ID。
+// Pair 表示一个项目目录以及三个客户端显式绑定的会话 ID。
+// Workbuddy 为空表示还没有为这个项目建立 WorkBuddy 派生会话。
 type Pair struct {
-	Project string `json:"project"`
-	Codex   string `json:"codex"`
-	DSH     string `json:"dsh"`
+	Project   string `json:"project"`
+	Codex     string `json:"codex"`
+	DSH       string `json:"dsh"`
+	Workbuddy string `json:"workbuddy,omitempty"`
 }
 
 // Conversation 定位一个源端会话，目标端由账本中的项目配对解析。
@@ -98,7 +103,7 @@ func (s *Store) initialize(ctx context.Context) error {
 	if err := tx.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version); err != nil {
 		return rollback(tx, fmt.Errorf("读取账本版本: %w", err))
 	}
-	migrations := []string{schema, exportSchema, navigationSchema, navigationTitleSchema}
+	migrations := []string{schema, exportSchema, navigationSchema, navigationTitleSchema, workbuddySchema}
 	if version < 0 || version > len(migrations) {
 		return rollback(tx, fmt.Errorf("不支持的账本版本 %d", version))
 	}
@@ -148,30 +153,69 @@ func ProjectPath(path string) (string, error) {
 }
 
 // Bind 保存项目的显式配对，已有配对只能通过再次主动调用此方法更改。
+// Workbuddy 可以先留空，首次需要时再按派生 ID 绑定。
 func (s *Store) Bind(ctx context.Context, pair Pair) error {
-	if strings.TrimSpace(pair.Project) == "" || strings.TrimSpace(pair.Codex) == "" || strings.TrimSpace(pair.DSH) == "" {
-		return errors.New("配对需要项目目录和两端会话 ID")
+	if strings.TrimSpace(pair.Project) == "" || strings.TrimSpace(pair.DSH) == "" {
+		return errors.New("配对需要项目目录和 DSH 会话 ID")
 	}
-	_, err := s.db.ExecContext(ctx, `INSERT INTO pairs (project, codex, dsh) VALUES (?, ?, ?)
-		ON CONFLICT(project) DO UPDATE SET codex = excluded.codex, dsh = excluded.dsh`,
-		pair.Project, pair.Codex, pair.DSH)
+	_, err := s.db.ExecContext(ctx, `INSERT INTO pairs (project, codex, dsh, workbuddy) VALUES (?, ?, ?, ?)
+		ON CONFLICT(project) DO UPDATE SET codex = excluded.codex, dsh = excluded.dsh, workbuddy = excluded.workbuddy`,
+		pair.Project, pair.Codex, pair.DSH, pair.Workbuddy)
 	if err != nil {
 		return fmt.Errorf("保存项目配对: %w", err)
 	}
 	return nil
 }
 
-// Lookup 返回项目当前绑定的两个会话。
+// Lookup 返回项目当前绑定的一组会话。
 func (s *Store) Lookup(ctx context.Context, project string) (Pair, error) {
 	pair := Pair{Project: project}
-	row := s.db.QueryRowContext(ctx, "SELECT codex, dsh FROM pairs WHERE project = ?", project)
-	if err := row.Scan(&pair.Codex, &pair.DSH); err != nil {
+	row := s.db.QueryRowContext(ctx, "SELECT codex, dsh, workbuddy FROM pairs WHERE project = ?", project)
+	if err := row.Scan(&pair.Codex, &pair.DSH, &pair.Workbuddy); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return Pair{}, fmt.Errorf("%w: %s", ErrNoPair, project)
 		}
 		return Pair{}, fmt.Errorf("读取项目配对: %w", err)
 	}
 	return pair, nil
+}
+
+// BindWorkbuddyIfEmpty 只在项目还没有 WorkBuddy 绑定时写入派生会话 ID。
+// 返回是否发生了绑定以及当前配对。
+func (s *Store) BindWorkbuddyIfEmpty(ctx context.Context, project, session string) (bool, Pair, error) {
+	if strings.TrimSpace(session) == "" {
+		return false, Pair{}, errors.New("WorkBuddy 会话 ID 不能为空")
+	}
+	result, err := s.db.ExecContext(ctx, "UPDATE pairs SET workbuddy = ? WHERE project = ? AND workbuddy = ''", session, project)
+	if err != nil {
+		return false, Pair{}, fmt.Errorf("绑定 WorkBuddy 会话: %w", err)
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return false, Pair{}, fmt.Errorf("确认 WorkBuddy 绑定: %w", err)
+	}
+	pair, err := s.Lookup(ctx, project)
+	if err != nil {
+		return false, Pair{}, err
+	}
+	return count == 1, pair, nil
+}
+
+// SetWorkbuddy 显式改绑项目的 WorkBuddy 会话。
+func (s *Store) SetWorkbuddy(ctx context.Context, project, session string) error {
+	if strings.TrimSpace(session) == "" {
+		return errors.New("WorkBuddy 会话 ID 不能为空")
+	}
+	result, err := s.db.ExecContext(ctx, "UPDATE pairs SET workbuddy = ? WHERE project = ?", session, project)
+	if err != nil {
+		return fmt.Errorf("改绑 WorkBuddy 会话: %w", err)
+	}
+	if count, err := result.RowsAffected(); err != nil {
+		return fmt.Errorf("确认 WorkBuddy 改绑: %w", err)
+	} else if count != 1 {
+		return ErrNoPair
+	}
+	return nil
 }
 
 func rollback(tx *sql.Tx, cause error) error {

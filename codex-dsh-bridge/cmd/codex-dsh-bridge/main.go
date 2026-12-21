@@ -32,8 +32,11 @@ type command struct {
 	project    string
 	codex      string
 	dsh        string
+	workbuddy  string
 	client     string
 	session    string
+	title      string
+	to         string
 	deliveryID int64
 	index      int
 	token      string
@@ -41,7 +44,7 @@ type command struct {
 
 func parseCommand(args []string) (command, error) {
 	if len(args) == 0 {
-		return command{}, errors.New("用法: codex-dsh-bridge <switch-active|switch-dsh|pair|status|send-codex|send-dsh|stage|inbox|pending|ack> [参数]")
+		return command{}, errors.New("用法: codex-dsh-bridge <switch-active|switch-dsh|switch-workbuddy|switch-codex|pair|status|stage|inbox|pending|ack|list-workbuddy-chats> [参数]")
 	}
 	cmd := command{action: args[0]}
 	flags := flag.NewFlagSet(cmd.action, flag.ContinueOnError)
@@ -50,19 +53,38 @@ func parseCommand(args []string) (command, error) {
 	case "pair":
 		flags.StringVar(&cmd.codex, "codex", "", "Codex 会话 ID")
 		flags.StringVar(&cmd.dsh, "dsh", "", "DSH 会话 ID")
-	case "status", "send-dsh", "dsh-exports", "dsh-target", "active-chat", "list-chats":
+		flags.StringVar(&cmd.workbuddy, "workbuddy", "", "WorkBuddy 会话 ID（可选）")
+	case "status", "send-dsh", "dsh-exports", "dsh-target", "active-chat", "list-chats", "list-workbuddy-chats":
 	case "finish-navigation", "ack-dsh-title":
 		flags.StringVar(&cmd.token, "token", "", "导航请求标记")
 	case "finish-dsh-export":
 		flags.Int64Var(&cmd.deliveryID, "id", 0, "导出请求 ID")
-	case "send-codex", "switch-dsh", "open-codex", "match-codex":
+	case "send-codex", "open-codex", "match-codex":
 		flags.StringVar(&cmd.session, "session", os.Getenv("CODEX_THREAD_ID"), "Codex 会话 ID")
+	case "switch-dsh":
+		flags.StringVar(&cmd.client, "client", "codex", "源客户端 codex 或 workbuddy")
+		flags.StringVar(&cmd.session, "session", os.Getenv("CODEX_THREAD_ID"), "源会话 ID")
+	case "switch-workbuddy":
+		flags.StringVar(&cmd.client, "client", "codex", "源客户端 codex 或 dsh")
+		flags.StringVar(&cmd.session, "session", os.Getenv("CODEX_THREAD_ID"), "源会话 ID")
+		flags.StringVar(&cmd.title, "title", "", "目标会话标题（可选）")
+	case "switch-codex":
+		flags.StringVar(&cmd.client, "client", "workbuddy", "源客户端")
+		flags.StringVar(&cmd.session, "session", "", "源会话 ID")
+		flags.StringVar(&cmd.title, "title", "", "目标会话标题（可选）")
 	case "switch-active":
 		flags.IntVar(&cmd.index, "index", 0, "会话菜单序号（1 起，0 表示最近一个）")
 	case "inbox":
 		flags.StringVar(&cmd.client, "client", "", "收件客户端")
-	case "stage", "pending", "ack":
-		flags.StringVar(&cmd.client, "client", "", "客户端 codex 或 dsh")
+	case "stage":
+		flags.StringVar(&cmd.client, "client", "", "源客户端")
+		flags.StringVar(&cmd.session, "session", "", "源会话 ID")
+		flags.StringVar(&cmd.to, "to", "", "目标客户端（可选，默认另一端的旧行为）")
+	case "match-workbuddy":
+		flags.StringVar(&cmd.client, "client", "dsh", "源客户端")
+		flags.StringVar(&cmd.session, "session", "", "源会话 ID")
+	case "pending", "ack":
+		flags.StringVar(&cmd.client, "client", "", "客户端 codex、dsh 或 workbuddy")
 		flags.StringVar(&cmd.session, "session", "", "当前会话 ID")
 		if cmd.action == "ack" {
 			flags.Int64Var(&cmd.deliveryID, "id", 0, "投递 ID")
@@ -125,7 +147,7 @@ func execute(ctx context.Context, store *ledger.Store, cmd command) error {
 	conversation := ledger.Conversation{Project: cmd.project, Client: cmd.client, SessionID: cmd.session}
 	switch cmd.action {
 	case "pair":
-		pair := ledger.Pair{Project: cmd.project, Codex: cmd.codex, DSH: cmd.dsh}
+		pair := ledger.Pair{Project: cmd.project, Codex: cmd.codex, DSH: cmd.dsh, Workbuddy: cmd.workbuddy}
 		if err := store.Bind(ctx, pair); err != nil {
 			return err
 		}
@@ -137,7 +159,9 @@ func execute(ctx context.Context, store *ledger.Store, cmd command) error {
 		}
 		return encode.Encode(pair)
 	case "stage":
-		return stage(ctx, store, conversation)
+		return stage(ctx, store, conversation, cmd.to)
+	case "list-workbuddy-chats":
+		return listWorkbuddyChats()
 	case "send-codex":
 		conversation.Client = "codex"
 		return sendCodex(ctx, store, conversation)
@@ -181,7 +205,7 @@ func acknowledge(ctx context.Context, store *ledger.Store, target ledger.Convers
 	return store.AcknowledgeBatch(ctx, target, ids)
 }
 
-func stage(ctx context.Context, store *ledger.Store, source ledger.Conversation) error {
+func stage(ctx context.Context, store *ledger.Store, source ledger.Conversation, target string) error {
 	var messages []ledger.Message
 	decoder := json.NewDecoder(os.Stdin)
 	decoder.DisallowUnknownFields()
@@ -194,6 +218,14 @@ func stage(ctx context.Context, store *ledger.Store, source ledger.Conversation)
 	var trailing json.RawMessage
 	if err := decoder.Decode(&trailing); !errors.Is(err, io.EOF) {
 		return errors.New("消息数组后存在额外输入")
+	}
+	if target != "" {
+		if target == ledger.ClientWorkbuddy {
+			if _, err := ensureWorkbuddyBinding(ctx, store, source.Project, source.Client, source.SessionID); err != nil {
+				return err
+			}
+		}
+		return queueMessagesTo(ctx, store, source, ledger.Conversation{Project: source.Project, Client: target}, messages)
 	}
 	return queueMessages(ctx, store, source, messages)
 }
@@ -218,6 +250,18 @@ func queueMessages(ctx context.Context, store *ledger.Store, source ledger.Conve
 	if err != nil {
 		return err
 	}
+	return encodeQueued(count)
+}
+
+func queueMessagesTo(ctx context.Context, store *ledger.Store, source, target ledger.Conversation, messages []ledger.Message) error {
+	count, err := store.StageTo(ctx, source, target, messages)
+	if err != nil {
+		return err
+	}
+	return encodeQueued(count)
+}
+
+func encodeQueued(count int64) error {
 	return json.NewEncoder(os.Stdout).Encode(struct {
 		Queued int64 `json:"queued"`
 	}{Queued: count})

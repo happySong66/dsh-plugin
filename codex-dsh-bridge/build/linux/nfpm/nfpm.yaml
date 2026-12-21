@@ -3,26 +3,26 @@
 #
 # The lines below are called `modelines`. See `:help modeline`
 
-name: 'CodexDSHBridge'
+name: 'AgentBridge'
 arch: ${GOARCH}
 platform: 'linux'
-version: '0.3.0'
+version: '0.4.0'
 section: 'default'
 priority: 'extra'
 maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
-description: 'Codex and DSH chat bridge with a searchable chat tree'
+description: 'Chat bridge for Codex, DSH, WorkBuddy and more'
 vendor: 'Local'
 homepage: 'https://wails.io'
 license: 'MIT'
 release: '1'
 
 contents:
-  - src: './bin/CodexDSHBridge'
-    dst: '/usr/local/bin/CodexDSHBridge'
+  - src: './bin/AgentBridge'
+    dst: '/usr/local/bin/AgentBridge'
   - src: './build/appicon.png'
-    dst: '/usr/share/icons/hicolor/128x128/apps/CodexDSHBridge.png'
-  - src: './build/linux/CodexDSHBridge.desktop'
-    dst: '/usr/share/applications/CodexDSHBridge.desktop'
+    dst: '/usr/share/icons/hicolor/128x128/apps/AgentBridge.png'
+  - src: './build/linux/AgentBridge.desktop'
+    dst: '/usr/share/applications/AgentBridge.desktop'
 
 # Default dependencies for the GTK4 + WebKitGTK 6.0 stack (Ubuntu 24.04+ / Debian 13+)
 depends:

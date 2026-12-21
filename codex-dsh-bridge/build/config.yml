@@ -6,12 +6,12 @@ version: '3'
 # This information is used to generate the build assets.
 info:
   companyName: 'Local' # The name of the company
-  productName: 'Codex DSH Bridge' # The name of the application
-  productIdentifier: 'com.local.codexdshbridge' # The unique product identifier
-  description: 'Codex and DSH chat bridge with a searchable chat tree' # The application description
+  productName: 'AgentBridge' # The name of the application
+  productIdentifier: 'com.local.agentbridge' # The unique product identifier
+  description: 'Chat bridge for Codex, DSH, WorkBuddy and more, with a searchable chat tree' # The application description
   copyright: '(c) 2026, Local' # Copyright text
-  comments: 'Switch chats between Codex and DSH' # Comments
-  version: '0.3.0' # The application version
+  comments: 'Switch chats between Codex, DSH, WorkBuddy and more' # Comments
+  version: '0.4.0' # The application version
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
   #                               # Should match the name of your .icon file without the extension
   #                               # If not set and Assets.car exists, defaults to "appicon"

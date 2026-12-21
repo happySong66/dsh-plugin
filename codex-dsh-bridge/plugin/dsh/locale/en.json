@@ -1,1 +1,1 @@
-{ "meta": { "title": "Codex DSH Bridge", "description": "Receive Codex text history into a paired session." } }
+{ "meta": { "title": "AgentBridge", "description": "Receive text history from another agent into a paired session and switch to the target client." } }

@@ -1,10 +1,19 @@
-# CODEX_HANDOFF — Codex × DSH 个人版
+# CODEX_HANDOFF — AgentBridge（Codex × DSH × WorkBuddy）
 
 这是开发交接和历史设计记录。安装、日常切换和使用排障见 [README](README.md)。
 
 ## 当前开发契约
 
 0.2 版的日常入口是 Codex 中发送「切到 DSH」和 DSH 输入框旁的「切回 Codex」。两端从当前会话识别目录和会话 ID，首次自动建立配对。DSH 的 Client 插件在历史写入后打开目标会话。切回时使用 Codex 的聊天链接定位原会话，下一条正常消息由 hook 读取 DSH 历史。
+
+0.3 版加入第三个客户端 **WorkBuddy**：
+
+- 账本升级到 schema 5：`pairs` 增加 `workbuddy` 列；`messages` 显式记录 `target_client`，支持 `codex`、`dsh`、`workbuddy` 三端任意方向，按 `(project, source, source_session, target_client, target_session, source_message)` 去重。
+- WorkBuddy 没有 DSH 那样的进程内 `sessionPersistence` 插件接口。桥接复用 WorkBuddy 自带的「导入对话」落盘格式：`~/.workbuddy/projects/<slug>/<sessionId>.jsonl` 里的 `session-meta`、`custom-title` 和原生 `message` 行（`providerData.importedFrom = "codex-dsh-bridge"`、ID 前缀 `codex-dsh-bridge-`），并在 `~/.workbuddy/workbuddy.db` 的 `sessions` 表登记或更新行（必要时创建项目 `spaces` / `workspaces` 行），再通过 `workbuddy://chat/<sessionId>` 打开。写入前对已有文件生成 `.bridge-backup`，写入时加锁、原子替换、写后回读校验；`sessions` 结构不认识时返回错误并保留待收消息；目标会话 `status = working` 时拒绝追加。
+- 派生 WorkBuddy 会话 ID 为 UUID 形状（`DerivedWorkBuddySession(project, canonicalSession)`）；同一源会话再次切换仍写回同一 WorkBuddy 会话，只补缺失消息。切换 Codex 会话时 DSH 与 WorkBuddy 绑定一起改绑。
+- 读取 WorkBuddy 历史时从用户消息的 `<user_query>` 提取正文，跳过系统提醒、工具调用/结果、推理和桥接自己写入的行。
+- 入口：Codex 发「切到 WorkBuddy」；DSH 输入框「切到 WorkBuddy」按钮（插件先 `match-workbuddy` + `stage --to workbuddy`，Go 写入并打开）；桌面应用在 Codex / WorkBuddy 两个来源间切换并支持三个方向；WorkBuddy 可选插件 `plugin/workbuddy` 识别「切到 DSH」「切回 Codex」。
+- 已知风险：WorkBuddy 转写和 `workbuddy.db` 属于客户端内部结构，`internal/workbuddy` 的测试使用真实 schema 的副本验证；桌面端实际 UI 往返仍需在目标 WorkBuddy 版本上人工验收。
 
 - Codex 与 DSH 各有一个插件。用户在当前会话主动发起交接，两端按项目目录找到已配对的会话。每个项目先支持一对会话，用户可以显式改绑。
 - 交接保留完整的用户和助手文字对话及其顺序。首次交接传已有对话，之后只补对端缺的消息。Codex → DSH 优先保证在原配对会话以原生消息逐条展示。DSH → Codex 先把文字历史送回原配对会话，逐条原生展示以 Codex 提供的接口为准。附件、工具内部数据和模型推理另行定义。
@@ -538,7 +547,7 @@ plugin/codex/
 ```json
 {
   "name": "codex-dsh-bridge-local",
-  "interface": { "displayName": "Codex × DSH Bridge" },
+  "interface": { "displayName": "AgentBridge" },
   "plugins": [
     {
       "name": "codex-dsh-bridge",
@@ -559,7 +568,7 @@ plugin/codex/
   "description": "Hand off context between Codex and DeepSeek Harness.",
   "hooks": "./hooks/hooks.json",
   "interface": {
-    "displayName": "Codex × DSH Bridge",
+    "displayName": "AgentBridge",
     "shortDescription": "Hand off context between Codex and DeepSeek Harness",
     "longDescription": "…",
     "category": "Developer Tools",

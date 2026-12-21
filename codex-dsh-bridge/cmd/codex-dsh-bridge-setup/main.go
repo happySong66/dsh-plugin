@@ -1,6 +1,6 @@
 //go:build windows
 
-// Command codex-dsh-bridge-setup 是 Codex DSH Bridge 的 Windows 安装程序。
+// Command codex-dsh-bridge-setup 是 AgentBridge 的 Windows 安装程序。
 // 安装到用户目录、写 HKCU 的卸载注册表项，因此会出现在「设置 → 应用」中，
 // 全程不需要管理员权限。
 package main
@@ -25,17 +25,17 @@ import (
 var assets embed.FS
 
 const (
-	productName = "Codex DSH Bridge"
-	productVer  = "0.3.0"
+	productName = "AgentBridge"
+	productVer  = "0.4.0"
 	publisher   = "Local"
 
-	appExeName       = "CodexDSHBridge.exe"
+	appExeName       = "AgentBridge.exe"
 	cliExeName       = "codex-dsh-bridge.exe"
-	uninstallerName  = "CodexDSHBridge-Uninstall.exe"
-	desktopShortcut  = "Codex DSH Bridge.lnk"
-	startMenuFolder  = "Codex DSH Bridge"
-	uninstallKeyPath = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\CodexDSHBridge`
-	appPathKeyPath   = `SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\CodexDSHBridge.exe`
+	uninstallerName  = "AgentBridge-Uninstall.exe"
+	desktopShortcut  = "AgentBridge.lnk"
+	startMenuFolder  = "AgentBridge"
+	uninstallKeyPath = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\AgentBridge`
+	appPathKeyPath   = `SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\AgentBridge.exe`
 )
 
 func main() {
@@ -64,7 +64,7 @@ func installRoot() (string, error) {
 	if local == "" {
 		return "", errors.New("读取 LOCALAPPDATA 失败")
 	}
-	return filepath.Join(local, "Programs", "CodexDSHBridge"), nil
+	return filepath.Join(local, "Programs", "AgentBridge"), nil
 }
 
 func installApp() error {
@@ -88,7 +88,7 @@ func installApp() error {
 
 	fmt.Println("安装完成:", appPath)
 	fmt.Println("可在「设置 → 应用 → 安装的应用」中看到 " + productName + " 并卸载")
-	fmt.Println("Win+R 输入 CodexDSHBridge 可快速打开")
+	fmt.Println("Win+R 输入 AgentBridge 可快速打开")
 	return nil
 }
 

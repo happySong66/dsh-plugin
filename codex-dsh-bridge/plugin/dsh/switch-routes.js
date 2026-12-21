@@ -15,14 +15,15 @@ async function readInput(request) {
   return JSON.parse(text);
 }
 
-export function registerSwitchRoutes(ctx, call, switchToCodex) {
+export function registerSwitchRoutes(ctx, call, switchToCodex, switchToWorkbuddy) {
   return ctx.webServer.register({
     kind: 'exact',
     path,
+    // DSH 0.3 起路由准入由 WebServer 统一处理：required 要求登录后的桌面会话。
+    auth: 'required',
     handler: async (request, response) => {
-      const rejection = ctx.connection.requestRejection(request);
-      if (rejection !== undefined || !localAddresses.has(request.socket.remoteAddress)) {
-        sendJSON(response, rejection ?? 403, { error: '切换功能需要本机桌面会话' });
+      if (!localAddresses.has(request.socket.remoteAddress)) {
+        sendJSON(response, 403, { error: '切换功能需要本机桌面会话' });
         return;
       }
       try {
@@ -39,6 +40,9 @@ export function registerSwitchRoutes(ctx, call, switchToCodex) {
         const input = await readInput(request);
         if (input.action === 'openCodex' && /^session-[a-zA-Z0-9-]{1,120}$/.test(input.sessionId ?? '')) {
           await switchToCodex(input.sessionId);
+        } else if (input.action === 'openWorkbuddy' && /^session-[a-zA-Z0-9-]{1,120}$/.test(input.sessionId ?? '')) {
+          if (!switchToWorkbuddy) throw new Error('未启用 WorkBuddy 交接');
+          await switchToWorkbuddy(input.sessionId);
         } else if (input.action === 'finishNavigation' && /^[A-Z2-7]{26,64}$/.test(input.token ?? '')) {
           await call(['finish-navigation', '--token', input.token]);
         } else {

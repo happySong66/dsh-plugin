@@ -1,0 +1,16 @@
+{
+  "description": "识别 WorkBuddy 会话里的切换口令，交给 codex-dsh-bridge 处理",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CODEBUDDY_PLUGIN_ROOT}/hooks/switch.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

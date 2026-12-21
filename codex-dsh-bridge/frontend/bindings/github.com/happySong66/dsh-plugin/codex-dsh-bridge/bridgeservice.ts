@@ -51,6 +51,27 @@ export function SwitchToDSH(project: string, session: string, title: string): $C
 }
 
 /**
+ * SwitchToWorkbuddy 把选中的 Codex 会话写入配对的 WorkBuddy 会话。
+ */
+export function SwitchToWorkbuddy(project: string, session: string, title: string): $CancellablePromise<bridgeui$0.SwitchResult> {
+    return $Call.ByID(300188856, project, session, title);
+}
+
+/**
+ * SwitchWorkbuddyToCodex 把选中的 WorkBuddy 会话转到 Codex。
+ */
+export function SwitchWorkbuddyToCodex(project: string, session: string, title: string): $CancellablePromise<bridgeui$0.SwitchResult> {
+    return $Call.ByID(1309449437, project, session, title);
+}
+
+/**
+ * SwitchWorkbuddyToDSH 把选中的 WorkBuddy 会话转到 DSH。
+ */
+export function SwitchWorkbuddyToDSH(project: string, session: string, title: string): $CancellablePromise<bridgeui$0.SwitchResult> {
+    return $Call.ByID(153825465, project, session, title);
+}
+
+/**
  * Tree 返回项目到会话的树形数据。
  */
 export function Tree(): $CancellablePromise<bridgeui$0.ProjectNode[] | null> {
@@ -62,4 +83,18 @@ export function Tree(): $CancellablePromise<bridgeui$0.ProjectNode[] | null> {
  */
 export function UninstallLaunch(): $CancellablePromise<bridgeui$0.LaunchStatus> {
     return $Call.ByID(495652573);
+}
+
+/**
+ * WorkbuddyMessages 返回 WorkBuddy 会话的文字历史。
+ */
+export function WorkbuddyMessages(project: string, session: string): $CancellablePromise<bridgeui$0.MessageNode[] | null> {
+    return $Call.ByID(3522871259, project, session);
+}
+
+/**
+ * WorkbuddyTree 返回 WorkBuddy 项目到会话的树形数据。
+ */
+export function WorkbuddyTree(): $CancellablePromise<bridgeui$0.ProjectNode[] | null> {
+    return $Call.ByID(3355719231);
 }

@@ -25,5 +25,5 @@ func UninstallLaunch() (LaunchStatus, error) {
 
 // LaunchInfo 返回非 Windows 平台的提示。
 func LaunchInfo() LaunchStatus {
-	return LaunchStatus{Command: "CodexDSHBridge", Hint: "当前平台不支持注册表安装"}
+	return LaunchStatus{Command: "AgentBridge", Hint: "当前平台不支持注册表安装"}
 }

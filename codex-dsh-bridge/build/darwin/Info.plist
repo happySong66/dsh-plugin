@@ -3,21 +3,21 @@
 <plist version="1.0">
 	<dict>
 		<key>CFBundleExecutable</key>
-		<string>CodexDSHBridge</string>
+		<string>AgentBridge</string>
 		<key>CFBundleGetInfoString</key>
-		<string>Switch chats between Codex and DSH</string>
+		<string>Switch chats between Codex, DSH, WorkBuddy and more</string>
 		<key>CFBundleIconFile</key>
 		<string>icons</string>
 		<key>CFBundleIdentifier</key>
-		<string>com.local.codexdshbridge</string>
+		<string>com.local.agentbridge</string>
 		<key>CFBundleName</key>
-		<string>Codex DSH Bridge</string>
+		<string>AgentBridge</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
-		<string>0.3.0</string>
+		<string>0.4.0</string>
 		<key>CFBundleVersion</key>
-		<string>0.3.0</string>
+		<string>0.4.0</string>
 		<key>LSMinimumSystemVersion</key>
 		<string>12.0.0</string>
 		<key>NSHighResolutionCapable</key>
