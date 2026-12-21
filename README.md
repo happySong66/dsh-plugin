@@ -42,6 +42,8 @@ dsh-plugin/
 
 DSH 按 bundle 的包名识别和更新插件，而不是按仓库目录。插件索引中每个 `name` 有自己的 `versions`、`source.commit` 和 `source.path`，`updateBundle` 只替换该 `name` 对应的已安装依赖（固定到新的完整 commit）。因此只给 A 插件升版本、并让索引里 A 的新版本指向新提交时，DSH 只会把 A 标为可更新；B、C 的已安装版本和固定 commit 不变。
 
+更新渠道由**安装时的 spec** 决定：Git 安装按索引里的 `source.commit` 更新，npm 安装按 npm 上的新版本更新。DSH 不会因为同名包后来发布到 npm，就自动把已安装的 Git 版本换成 npm 源。要从索引的 Git 安装切换到 npm 安装，先在插件详情页卸载、再到 **插件 → 添加插件** 输入 `dsh-flow-queue`；队列状态在 `~/.dsh/flow-queue/`，卸载和重装不会丢。
+
 后续新增插件时保持这些约定：
 
 - 包名和 DSH 插件条目 id 全仓库唯一，各插件的 SemVer 版本独立维护。
@@ -63,13 +65,14 @@ DSH 按 bundle 的包名识别和更新插件，而不是按仓库目录。插�
 https://raw.githubusercontent.com/happySong66/dsh-plugin/main/index.json
 ```
 
-当前维护的 DSH profile 已经启用并添加了这个索引源。
+当前维护的 DSH profile 已经添加了这个索引源；`dsh-flow-queue` 本身已从 Git 源切换为 npm 官方源安装的 0.2.4。
 
 发布新版本时：
 
 1. 只修改目标插件的 `package.json` 的 `version`，然后提交；
-2. 在仓库根目录运行 `node scripts/sync-index.mjs dsh-flow-queue`，把新版本号、当前 HEAD 的 commit 和提交时间写入 `index.json`；
-3. 提交 `index.json` 并推送。
+2. 在插件目录执行 `npm publish`（`package.json` 不能是 `private`；npm 要求账号启用 2FA，或使用启用了 Bypass 2FA 的 Granular Access Token）；
+3. 在仓库根目录运行 `node scripts/sync-index.mjs dsh-flow-queue`，把新版本号、当前 HEAD 的 commit 和提交时间写入 `index.json`；
+4. 提交 `index.json` 并推送到 GitHub 和 Gitee。
 
 其它插件的索引条目和固定 commit 不动，DSH 只会把版本号变大的插件标为可更新。DSH 在打开或刷新「发现」时读取索引，成功读取的索引会缓存约 10 分钟，可以点刷新绕过。它不会在后台轮询 Git 仓库。
 
@@ -128,6 +131,7 @@ dsh plugin --profile desktop add ./dsh-flow-queue
 ### 更新
 
 - npm 安装：DSH 插件详情页的「版本」区块会列出 npm 上新版本，可以直接点「更新」。
+- 切换安装来源不会自动发生：改从 npm 安装（或改回索引 Git 安装）前要先卸载当前 bundle，再按上面相应的方式重新安装。
 - 本地目录安装：拉取代码后在插件页重新启用该 bundle，或重启 DSH。
 - Git 安装：把 `<commit>` 换成新提交后重新执行安装。
 - 更新 `dsh-flow-queue` 前，建议先暂停队列并等待当前项结束，避免重载插件时打断正在执行的任务。队列状态保存在 `~/.dsh/flow-queue/`，不会因插件重载或升级丢失。

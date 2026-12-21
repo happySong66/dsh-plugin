@@ -25,7 +25,15 @@ DSH Flow Queue 是 DeepSeek Harness（DSH）的串行任务队列插件：把一
 
 ## 安装
 
-### 从 Git 远程安装（推荐）
+### 从 npm 安装（推荐）
+
+`dsh-flow-queue` 已发布到 npm。在 DSH 的 **插件 → 添加插件** 输入 `dsh-flow-queue`，安装源选 npm 官方源或中国大陆镜像源并点安装。也可以用 CLI：
+
+```bash
+dsh plugin --profile desktop add dsh-flow-queue
+```
+
+### 从 Git 远程安装
 
 先在插件仓库根目录取得提交号，再安装 monorepo 的子目录：
 
@@ -49,8 +57,10 @@ dsh plugin --profile desktop add ./dsh-flow-queue
 ### 更新与卸载
 
 - 更新前先暂停队列并等当前项结束，避免插件重载打断正在运行的会话。
+- npm 安装：在插件详情页的「版本」区块检查 npm 新版本，然后点「更新」。
 - 本地目录安装：拉取代码后，在插件页重新启用该 bundle 或重启 DSH。
 - Git 安装：用新提交号重新执行安装命令。
+- 安装来源不会自动切换：从 Git 或本地目录安装的副本不会因为 npm 上出现同名包就变成 npm 安装。要切换来源，先卸载，再在 **添加插件** 里按 npm 包名安装（或重新走 Git 安装）。卸载会移除插件功能，但保留 `~/.dsh/flow-queue/` 下的队列状态、历史、归档和会话。
 - 卸载：在插件页停用或移除 **任务队列**，或执行 `dsh plugin --profile desktop remove dsh-flow-queue`。卸载插件不会删除 `~/.dsh/flow-queue/` 下的队列状态、归档和会话。
 
 ## 快速开始
