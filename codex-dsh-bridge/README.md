@@ -97,7 +97,7 @@ python3 scripts/package-macos.py
 
 ### macOS 桌面应用
 
-在 `codex-dsh-bridge` 目录运行 `wails3 task darwin:package`，会生成 `bin/CodexDSHBridge.app`。把它复制到 `~/Applications`（或「应用程序」）后双击打开即可；需要 Go 1.26+、Node 和 Wails CLI（安装方式见「开发与验证」）。应用从 Finder 启动时也会在 `~/.local/share/codex-dsh-bridge/bin/codex` 和 `/Applications/ChatGPT.app` 自带的 `codex-cli` 中查找 Codex CLI，不依赖终端的 `PATH`。
+在 `codex-dsh-bridge` 目录运行 `wails3 task darwin:package:dmg`，会生成 `bin/CodexDSHBridge.dmg` 安装包（`wails3 task darwin:package` 只生成 `bin/CodexDSHBridge.app`）。打开 DMG 后把 **CodexDSHBridge** 拖到 Applications 即可安装；需要 Go 1.26+、Node 和 Wails CLI（安装方式见「开发与验证」）。应用从 Finder 启动时也会在 `~/.local/share/codex-dsh-bridge/bin/codex` 和 `/Applications/ChatGPT.app` 自带的 `codex-cli` 中查找 Codex CLI，不依赖终端的 `PATH`。
 
 ### Windows 安装
 
@@ -128,7 +128,7 @@ macOS 的安装器已经处理了以上步骤。Windows 的 `bin` 目录和 macO
 
 ### 桌面应用
 
-Windows 安装包装有 **Codex DSH Bridge** 桌面应用（Wails + Vue）；macOS 按上面的「macOS 桌面应用」构建后打开 `~/Applications/CodexDSHBridge.app`。从桌面图标、开始菜单、`Win+R` 输入 `CodexDSHBridge`（Windows），或在 macOS 双击应用之后：
+Windows 安装包装有 **Codex DSH Bridge** 桌面应用（Wails + Vue）；macOS 用上面的 `bin/CodexDSHBridge.dmg` 拖入 Applications 后，从应用里打开。从桌面图标、开始菜单、`Win+R` 输入 `CodexDSHBridge`（Windows），或在 macOS 打开 **CodexDSHBridge** 之后：
 
 - 左侧是「项目 → 会话」树，点会话在右侧看文字历史；顶部搜索框查会话标题和消息正文。
 - 选一个会话点「切到 DSH」即可把它转到对应的 DSH 会话。Codex 额度用完、输入框发不了消息时照样能用。
@@ -264,9 +264,9 @@ node scripts/probe-codex-history.mjs  # 需要 codex 命令，会使用临时 CO
 
 - macOS 的 DSH 包位于 `app.asar` 内，普通 Node 读不到这个目录；在 DSH 会话中可用 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" scripts/test-dsh-handoff.mjs …` 运行（其中 `DSH_NODE_EXECUTABLE` 和 `DSH_INSTALL_DIR` 是 DSH 会话提供的环境变量）。
 - `node scripts/probe-codex-history.mjs` 使用独立的临时 `CODEX_HOME` 探测 Codex app-server 接口，不需要调用模型。
-- macOS CLI 安装包：`python3 scripts/package-macos.py`；macOS 桌面应用：`wails3 task darwin:package`（产物 `bin/CodexDSHBridge.app`）。
+- macOS CLI 安装包：`python3 scripts/package-macos.py`；macOS 桌面应用：`wails3 task darwin:package:dmg`（产物 `bin/CodexDSHBridge.dmg`，也可用 `wails3 task darwin:package` 只生成 `bin/CodexDSHBridge.app`）。
 - Windows 构建：`go build -o bin\codex-dsh-bridge.exe .\cmd\codex-dsh-bridge`。
-- 桌面应用：需要 Go 1.26+、Node 和 `wails3`（`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`）。前端单独构建用 `cd frontend && npm ci && npm run build`；完整构建 Windows 用 `wails3 task windows:build`，macOS 用 `wails3 task darwin:package`。
+- 桌面应用：需要 Go 1.26+、Node 和 `wails3`（`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`）。前端单独构建用 `cd frontend && npm ci && npm run build`；完整构建 Windows 用 `wails3 task windows:build`，macOS 用 `wails3 task darwin:package:dmg`。
 - Windows 安装包：`powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1` 生成 `bin\CodexDSHBridge-Setup.exe`。图标由 `python scripts/make-icon.py` 生成。
 - `node scripts/test-dsh-switch-ui.mjs` 通过；`codex-dsh-bridge active-chat` 可只读检查一键按钮会选中的会话。
 
