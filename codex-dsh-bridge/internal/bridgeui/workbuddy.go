@@ -131,6 +131,14 @@ func (s *Service) SwitchToWorkbuddy(project, session, title string) (SwitchResul
 			return result, err
 		}
 	}
+	wb, err := workbuddy.Open()
+	if err != nil {
+		return result, err
+	}
+	pair, err = wb.HealDeletedBinding(ctx, store, project)
+	if err != nil {
+		return result, err
+	}
 	if _, err := store.StageTo(ctx, source, ledger.Conversation{Project: project, Client: ledger.ClientWorkbuddy}, history.Messages); err != nil {
 		return result, err
 	}

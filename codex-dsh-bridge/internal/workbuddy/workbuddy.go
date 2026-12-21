@@ -302,7 +302,7 @@ func (s *Store) findSessionFile(sessionID string) (string, error) {
 
 // SessionExists 判断本地是否已经存在这个 WorkBuddy 会话的转写文件。
 func (s *Store) SessionExists(sessionID string) bool {
-	if !validSessionID(sessionID) {
+	if !validSessionID(sessionID) || s.SessionDeleted(sessionID) {
 		return false
 	}
 	_, err := s.findSessionFile(sessionID)
@@ -326,6 +326,7 @@ func (s *Store) ListSessions(limit int) ([]Session, error) {
 	if err != nil {
 		return nil, fmt.Errorf("读取 WorkBuddy 项目目录: %w", err)
 	}
+	deleted := s.deletedSessionIDs()
 	sessions := make([]Session, 0)
 	for _, entry := range entries {
 		if !entry.IsDir() {
@@ -343,6 +344,9 @@ func (s *Store) ListSessions(limit int) ([]Session, error) {
 			}
 			sessionID := strings.TrimSuffix(name, ".jsonl")
 			if strings.Contains(sessionID, "session-meta") {
+				continue
+			}
+			if deleted[sessionID] {
 				continue
 			}
 			path := filepath.Join(dir, name)
@@ -390,6 +394,9 @@ func (s *Store) ReadDisplayHistory(project, sessionID string) (History, error) {
 func (s *Store) readHistory(project, sessionID string, includeBridge bool) (History, error) {
 	if strings.TrimSpace(project) == "" || strings.TrimSpace(sessionID) == "" {
 		return History{}, errors.New("项目和会话不能为空")
+	}
+	if s.SessionDeleted(sessionID) {
+		return History{}, errors.New("WorkBuddy 会话已被删除")
 	}
 	resolved, err := ledger.ProjectPath(project)
 	if err != nil {

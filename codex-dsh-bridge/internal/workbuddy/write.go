@@ -1,6 +1,7 @@
 package workbuddy
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
@@ -110,6 +111,71 @@ func writeFileAtomic(path string, data []byte, mode os.FileMode) error {
 	return nil
 }
 
+// NewSessionID 生成一个新的 WorkBuddy 会话 ID。
+func NewSessionID() string {
+	return newUUID()
+}
+
+// SessionDeleted 判断该 WorkBuddy 会话是否已在 WorkBuddy 中被标记删除。
+func (s *Store) SessionDeleted(sessionID string) bool {
+	if !validSessionID(sessionID) {
+		return false
+	}
+	db, err := s.openDB()
+	if err != nil {
+		return false
+	}
+	defer db.Close()
+	var deletedAt sql.NullInt64
+	if err := db.QueryRow("SELECT deleted_at FROM sessions WHERE id = ?", sessionID).Scan(&deletedAt); err != nil {
+		return false
+	}
+	return deletedAt.Valid && deletedAt.Int64 != -1 && deletedAt.Int64 != 0
+}
+
+// deletedSessionIDs 返回 WorkBuddy 数据库中所有已软删除的会话 ID。
+func (s *Store) deletedSessionIDs() map[string]bool {
+	result := make(map[string]bool)
+	db, err := s.openDB()
+	if err != nil {
+		return result
+	}
+	defer db.Close()
+	rows, err := db.Query("SELECT id FROM sessions WHERE deleted_at IS NOT NULL AND deleted_at NOT IN (-1, 0)")
+	if err != nil {
+		return result
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id string
+		if rows.Scan(&id) == nil {
+			result[id] = true
+		}
+	}
+	return result
+}
+
+// HealDeletedBinding 检查项目绑定的 WorkBuddy 会话是否已被删除；如果已删除，
+// 就改绑到一个新的 WorkBuddy 会话 ID，后续写入会重新建立会话。
+func (s *Store) HealDeletedBinding(ctx context.Context, pairs *ledger.Store, project string) (ledger.Pair, error) {
+	pair, err := pairs.Lookup(ctx, project)
+	if err != nil {
+		return pair, err
+	}
+	if pair.Workbuddy == "" || !s.SessionDeleted(pair.Workbuddy) {
+		return pair, nil
+	}
+	replacement := newUUID()
+	for attempt := 0; attempt < 5 && s.SessionDeleted(replacement); attempt++ {
+		replacement = newUUID()
+	}
+	pair.Workbuddy = replacement
+	if err := pairs.Bind(ctx, pair); err != nil {
+		return ledger.Pair{}, err
+	}
+	return pair, nil
+}
+
 // WriteHistory 把消息以 WorkBuddy 原生 message 行写入目标会话。
 // 新会话会生成 session-meta、custom-title、转写文件和 .acp-session.json；
 // 已存在的会话只追加缺失的桥接消息，不修改用户已有消息。
@@ -121,6 +187,9 @@ func (s *Store) WriteHistory(project, sessionID, title string, messages []ledger
 	resolved, err := ledger.ProjectPath(project)
 	if err != nil {
 		return 0, err
+	}
+	if s.SessionDeleted(sessionID) {
+		return 0, errors.New("WorkBuddy 会话已被删除，无法写入历史")
 	}
 	valid := make([]ledger.Message, 0, len(messages))
 	seen := make(map[string]bool)

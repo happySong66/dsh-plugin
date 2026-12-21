@@ -206,30 +206,34 @@ func navigateDSH(ctx context.Context, store *ledger.Store, source ledger.Convers
 	return count, nil
 }
 
-// ensureWorkbuddyBinding 在项目还没有 WorkBuddy 会话时按源会话登记一个派生 ID。
+// ensureWorkbuddyBinding 在项目还没有 WorkBuddy 会话时按源会话登记一个派生 ID；
+// 如果已绑定的 WorkBuddy 会话被用户删除，则换绑到一个新的会话 ID。
 func ensureWorkbuddyBinding(ctx context.Context, store *ledger.Store, project, sourceClient, sourceSession string) (ledger.Pair, error) {
 	pair, err := store.Lookup(ctx, project)
 	if err != nil {
 		return pair, err
 	}
-	if pair.Workbuddy != "" {
-		return pair, nil
+	if pair.Workbuddy == "" {
+		canonical := pair.Codex
+		if canonical == "" {
+			canonical = pair.DSH
+		}
+		if canonical == "" {
+			canonical = sourceSession
+		}
+		_, pair, err = store.BindWorkbuddyIfEmpty(ctx, project, ledger.DerivedWorkBuddySession(project, canonical))
+		if err != nil {
+			return pair, err
+		}
+		if pair.Workbuddy == "" {
+			return pair, errors.New("无法为项目登记 WorkBuddy 会话")
+		}
 	}
-	canonical := pair.Codex
-	if canonical == "" {
-		canonical = pair.DSH
-	}
-	if canonical == "" {
-		canonical = sourceSession
-	}
-	_, pair, err = store.BindWorkbuddyIfEmpty(ctx, project, ledger.DerivedWorkBuddySession(project, canonical))
+	wb, err := workbuddy.Open()
 	if err != nil {
 		return pair, err
 	}
-	if pair.Workbuddy == "" {
-		return pair, errors.New("无法为项目登记 WorkBuddy 会话")
-	}
-	return pair, nil
+	return wb.HealDeletedBinding(ctx, store, project)
 }
 
 // flushWorkbuddy 把账本里发给 WorkBuddy 的待收消息写成原生 message 行并回执。
@@ -320,6 +324,14 @@ func switchCodexToWorkbuddy(ctx context.Context, store *ledger.Store, source led
 		if err != nil {
 			return 0, "", err
 		}
+	}
+	wb, err := workbuddy.Open()
+	if err != nil {
+		return 0, pair.Workbuddy, err
+	}
+	pair, err = wb.HealDeletedBinding(ctx, store, source.Project)
+	if err != nil {
+		return 0, pair.Workbuddy, err
 	}
 	if _, err := store.StageTo(ctx, source, ledger.Conversation{Project: source.Project, Client: ledger.ClientWorkbuddy}, history.Messages); err != nil {
 		return 0, pair.Workbuddy, err
@@ -556,6 +568,12 @@ func matchWorkbuddy(ctx context.Context, store *ledger.Store, cmd command) error
 			if err != nil {
 				return err
 			}
+		}
+	}
+	if wb, openErr := workbuddy.Open(); openErr == nil {
+		pair, err = wb.HealDeletedBinding(ctx, store, cmd.project)
+		if err != nil {
+			return err
 		}
 	}
 	return json.NewEncoder(os.Stdout).Encode(pair)

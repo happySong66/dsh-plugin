@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -102,4 +103,70 @@ func TestStageAndSwitchDSHToWorkbuddy(t *testing.T) {
 	if listErr != nil {
 		t.Fatal(listErr)
 	}
+}
+
+// TestEnsureWorkbuddyBindingReplacesDeletedTarget 验证目标 WorkBuddy 会话被删除后会改绑新会话。
+func TestEnsureWorkbuddyBindingReplacesDeletedTarget(t *testing.T) {
+	project, wbDir := setupWorkbuddyTest(t)
+	ctx := t.Context()
+	store, err := ledger.Open(ctx, os.Getenv("CODEX_DSH_BRIDGE_HOME"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	oldID := ledger.DerivedWorkBuddySession(project, "codex-1")
+	dslSession := "session-bridge-deleted"
+	if err := store.Bind(ctx, ledger.Pair{Project: project, Codex: "codex-1", DSH: dslSession, Workbuddy: oldID}); err != nil {
+		t.Fatal(err)
+	}
+	db, err := sql.Open("sqlite", filepath.Join(wbDir, "workbuddy.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec(`INSERT INTO sessions (id, cwd, user_id, title, status, created_at, updated_at, deleted_at, transport)
+		VALUES (?, ?, 'user-1', '交接会话', 'completed', 1, 2, 3, 'local')`, oldID, project); err != nil {
+		t.Fatal(err)
+	}
+
+	pair, err := ensureWorkbuddyBinding(ctx, store, project, ledger.ClientDSH, dslSession)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pair.Workbuddy == "" || pair.Workbuddy == oldID {
+		t.Fatalf("已删除的目标会话应改绑新 ID: %+v", pair)
+	}
+	source := ledger.Conversation{Project: project, Client: ledger.ClientDSH, SessionID: dslSession}
+	if _, err := store.StageTo(ctx, source, ledger.Conversation{Project: project, Client: ledger.ClientWorkbuddy}, []ledger.Message{
+		{ID: "dsh-u1", Role: "user", Text: "删除后重新切换"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	count, gotPair, err := flushWorkbuddy(ctx, store, project, "删除后重新切换")
+	if err != nil || count != 1 || gotPair.Workbuddy != pair.Workbuddy {
+		t.Fatalf("写入新会话失败: count=%d pair=%+v err=%v", count, gotPair, err)
+	}
+	if _, err := os.Stat(filepath.Join(wbDir, "projects", projectDirNameForTest(project), oldID+".jsonl")); err == nil {
+		t.Fatal("不应写入已删除的旧会话")
+	}
+	entries, err := os.ReadDir(filepath.Join(wbDir, "projects"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	foundNew := false
+	for _, entry := range entries {
+		if _, statErr := os.Stat(filepath.Join(wbDir, "projects", entry.Name(), pair.Workbuddy+".jsonl")); statErr == nil {
+			foundNew = true
+		}
+	}
+	if !foundNew {
+		t.Fatal("新绑定的 WorkBuddy 会话文件应已创建")
+	}
+}
+
+// projectDirNameForTest 按 WorkBuddy 规则把项目路径转成目录名。
+func projectDirNameForTest(project string) string {
+	name := strings.NewReplacer("/", "-", "\\", "-", ":", "-").Replace(project)
+	return strings.Trim(name, "-")
 }

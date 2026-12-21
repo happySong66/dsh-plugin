@@ -288,3 +288,86 @@ func TestWriteHistoryRejectsUnknownSchema(t *testing.T) {
 		t.Fatalf("列缺失应返回 ErrUnsupportedFormat，实际 %v", err)
 	}
 }
+
+func TestDeletedSessionHealedAndHidden(t *testing.T) {
+	store, project := newTestStore(t)
+	ctx := t.Context()
+	pairs, err := ledger.Open(ctx, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pairs.Close()
+
+	deletedID := "7c7cb866-af0d-4cfb-9f98-a678a86f74d6"
+	dir := filepath.Join(store.projectsDir(), projectDirName(project))
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	rows := []map[string]any{
+		{"type": "session-meta", "id": deletedID + "-meta", "sessionId": deletedID, "timestamp": 1, "meta": map[string]any{"cwd": project}},
+		{"type": "custom-title", "id": deletedID + "-title", "sessionId": deletedID, "customTitle": "已删除会话", "timestamp": 2},
+		{"type": "message", "id": "u1", "role": "user", "sessionId": deletedID, "cwd": project, "timestamp": 3, "content": []map[string]string{{"type": "input_text", "text": "你好"}}},
+	}
+	var content []byte
+	for _, row := range rows {
+		line, err := json.Marshal(row)
+		if err != nil {
+			t.Fatal(err)
+		}
+		content = append(append(content, line...), '\n')
+	}
+	path := filepath.Join(dir, deletedID+".jsonl")
+	if err := os.WriteFile(path, content, 0600); err != nil {
+		t.Fatal(err)
+	}
+	db, err := sql.Open("sqlite", store.DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec(`INSERT INTO sessions (id, cwd, user_id, title, status, created_at, updated_at, deleted_at, transport)
+		VALUES (?, ?, 'user-1', '已删除会话', 'completed', 1, 2, 3, 'local')`, deletedID, project); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := pairs.Bind(ctx, ledger.Pair{Project: project, Codex: "codex-1", DSH: "session-bridge-test", Workbuddy: deletedID}); err != nil {
+		t.Fatal(err)
+	}
+	if !store.SessionDeleted(deletedID) {
+		t.Fatal("应检测到会话已删除")
+	}
+	healed, err := store.HealDeletedBinding(ctx, pairs, project)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if healed.Workbuddy == "" || healed.Workbuddy == deletedID {
+		t.Fatalf("已删除会话应改绑到新 ID: %+v", healed)
+	}
+	if restored, err := pairs.Lookup(ctx, project); err != nil || restored.Workbuddy != healed.Workbuddy {
+		t.Fatalf("新绑定应写回账本: %+v %v", restored, err)
+	}
+	again, err := store.HealDeletedBinding(ctx, pairs, project)
+	if err != nil || again.Workbuddy != healed.Workbuddy {
+		t.Fatalf("未删除会话不应再次改绑: %+v %v", again, err)
+	}
+	// 已删除会话不再出现在列表里，也不能读写。
+	list, err := store.ListSessions(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, session := range list {
+		if session.ID == deletedID {
+			t.Fatalf("已删除会话不应出现在列表: %+v", session)
+		}
+	}
+	if _, err := store.ReadHistory(project, deletedID); err == nil {
+		t.Fatal("已删除会话不应能读取")
+	}
+	if _, err := store.WriteHistory(project, deletedID, "已删除会话", []ledger.Message{{ID: "u2", Role: "user", Text: "继续"}}, time.Now()); err == nil {
+		t.Fatal("已删除会话不应能写入")
+	}
+	// 改绑后的新 ID 可以新建会话。
+	if added, err := store.WriteHistory(project, healed.Workbuddy, "交接会话", []ledger.Message{{ID: "u3", Role: "user", Text: "重新开始"}}, time.Now()); err != nil || added != 1 {
+		t.Fatalf("新会话应可写入: added=%d err=%v", added, err)
+	}
+}
