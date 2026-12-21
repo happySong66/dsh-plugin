@@ -3,7 +3,7 @@
 在 Codex、DeepSeek Harness（DSH）和 WorkBuddy 之间交接同一个项目的聊天，让三边可以接着对方的上下文继续工作。
 
 - **Codex → DSH**：在 Codex 当前聊天发送「切到 DSH」或「切换到 DSH」，桥接会读取文字历史并打开配对的 DSH 会话。
-- **DSH → Codex**：在 DSH 输入框旁点「切回 Codex」，桥接会打开配对的 Codex 聊天；下一条正常消息自动带上 DSH 的文字历史。
+- **DSH → Codex**：在 DSH 输入框旁点「切换 → 切到 Codex」，桥接会打开配对的 Codex 聊天；下一条正常消息自动带上 DSH 的文字历史。
 - **Codex / DSH → WorkBuddy**：在 Codex 发「切到 WorkBuddy」、在 DSH 点「切换 → 切到 WorkBuddy」，或从桌面应用点「切换 → 切到 WorkBuddy」。桥接把文字历史直接写成 WorkBuddy 原生 message 行（复用 WorkBuddy 的导入会话格式），打开后是正常聊天记录，可以直接继续对话。
 - **WorkBuddy → DSH / Codex**：在 WorkBuddy 发「切到 DSH」或「切回 Codex」（需安装 WorkBuddy 插件），或从桌面应用的 WorkBuddy 会话列表切换；桥接读取 WorkBuddy 本机转写并写入目标客户端。
 - 每个 Codex 会话自动对应一个独立的 DSH 会话；同一个源会话对应同一个派生 WorkBuddy 会话。之后只补传双方缺的新消息，不重复导入，也不回传桥接自己导入的消息。
@@ -53,7 +53,7 @@ Codex / DSH 当前会话 ──「切到 WorkBuddy」──▶ Go CLI ──▶ 
 
 WorkBuddy 当前会话 ──「切到 DSH」──▶ Go CLI 读取 JSONL ──▶ 本机 SQLite 账本 ──▶ DSH / Codex
 
-DSH 当前会话 ──「切回 Codex」──▶ Go CLI 暂存 DSH 文字 ──▶ 打开配对的 Codex 聊天
+DSH 当前会话 ──「切换 → 切到 Codex」──▶ Go CLI 暂存 DSH 文字 ──▶ 打开配对的 Codex 聊天
                                                           │
                                       下一条 Codex 消息的 UserPromptSubmit hook
                                         读取待收历史并作为上下文注入
@@ -69,6 +69,14 @@ DSH 当前会话 ──「切回 Codex」──▶ Go CLI 暂存 DSH 文字 ─�
 
 ## 环境与安装
 
+### 让 AI 帮你安装
+
+把下面的提示词发给能执行终端命令的 AI 编程助手（WorkBuddy、Codex 等）：
+
+```text
+请帮我在本机安装并配置当前仓库里的 AgentBridge 会话桥接：先阅读 codex-dsh-bridge/README.md 的「环境与安装」「日常切换」「常见问题」，检查我的系统（macOS 或 Windows）、DSH Desktop、Codex、WorkBuddy 和所需工具是否就绪，然后按 README 完成构建、命令行程序和插件的安装，并实际验证切换可用。需要我手动确认或重启客户端的步骤，单独列出来提醒我。
+```
+
 ### 环境要求
 
 - macOS 或 Windows 桌面端；需要已经安装 **DSH Desktop** 和 **Codex**（包含 CLI 与插件 hooks）。使用 WorkBuddy 交接还需要本机安装并登录 **WorkBuddy**。
@@ -77,9 +85,9 @@ DSH 当前会话 ──「切回 Codex」──▶ Go CLI 暂存 DSH 文字 ─�
 - 运行测试需要 Node.js 20+。DSH 插件本身是没有 npm 依赖的 ESM，DSH 自带运行时即可加载。
 - 安装过程中需要允许 Codex 审核并信任桥接插件的 hook；修改 hook 后可能需要重新审核。
 
-> 当前仓库已在 Windows 验证过 Codex 会话读取、插件发现和 DSH 存储回读，并检查过 macOS 包格式；实际 macOS 桌面端的完整往返仍待实测。更细的历史验收记录见 [CODEX_HANDOFF.md](CODEX_HANDOFF.md)。
+> 已在 Windows 验证过 Codex 会话读取、插件发现和 DSH 存储回读；在 macOS 验证过桌面应用、命令行程序和 DSH / WorkBuddy 三端切换。更细的历史验收记录见 [CODEX_HANDOFF.md](CODEX_HANDOFF.md)。
 >
-> DSH 集成测试已验证 **DSH 0.3.0-rc.4** 的存储与回放链路（改用 `dsh-session` 的 `deriveEventMessage` 读取消息）。这只覆盖测试脚本中的临时账本与临时会话，不等同于 macOS 桌面端完整界面的往返验收。
+> DSH 集成测试覆盖 **DSH 0.3.0-rc.4** 的存储与回放链路（使用 `dsh-session` 的 `deriveEventMessage` 读取消息），测试本身只使用临时账本与临时会话。
 
 ### macOS 安装
 
@@ -105,7 +113,7 @@ python3 scripts/package-macos.py
 
 然后：
 
-1. 把安装器打印的 `file:…/dsh` 路径粘贴到 **DSH → 插件 → 添加插件**，或在插件页选择该目录，安装并启用「Codex DSH 交接」。
+1. 把安装器打印的 `file:…/dsh` 路径粘贴到 **DSH → 插件 → 添加插件**，或在插件页选择该目录，安装并启用「AgentBridge 交接」。
 2. 重启 DSH。
 3. 打开 Codex，按提示审核并信任 **AgentBridge** 的 hook；更新后再次出现审核提示时再确认一次。
 
@@ -124,7 +132,7 @@ go build -o bin\codex-dsh-bridge.exe .\cmd\codex-dsh-bridge
 ```
 
 1. **让命令行找到桥接程序**：把 `<仓库路径>\codex-dsh-bridge\bin` 加入当前用户的 `Path`，然后重新打开终端和两个客户端。Codex hook 使用的是 `codex-dsh-bridge.exe hook`，因此必须在 `PATH` 中。
-2. **安装 Codex 插件**：在 Codex 桌面端点「添加项目」，选择仓库内的 `codex-dsh-bridge` 目录（其中的 `.agents/plugins/marketplace.json` 提供本插件的本地来源）。打开「插件」，选择来源 **AgentBridge**，进入 `codex-dsh-bridge` 后点「安装」。
+2. **安装 Codex 插件**：在 Codex 桌面端点「添加项目」，选择仓库内的 `codex-dsh-bridge` 目录（其中的 `.agents/plugins/marketplace.json` 提供本插件的本地来源）。打开「插件」，选择来源 **AgentBridge**，进入 `agent-bridge` 后点「安装」。
 3. **安装 DSH 插件**：在 DSH 的 **插件 → 添加插件** 中选 `<仓库路径>\codex-dsh-bridge\plugin\dsh`；界面要安装来源时填 `file:<仓库路径>\codex-dsh-bridge\plugin\dsh`。
 4. **重启两个客户端**，并在 Codex 里审核、信任桥接插件的 hook。
 
@@ -132,7 +140,7 @@ macOS 的安装器已经处理了以上步骤。Windows 的 `bin` 目录和 macO
 
 ### 更新与卸载
 
-- 更新：拉取代码 → 重新构建（macOS 重新打包并运行 `Install.command`，Windows 重新 `go build`）→ 重启两个客户端。若 Codex 提示，重新审核 hook。
+- 更新：拉取代码 → 重新构建（macOS 重新打包并运行 `Install.command`，Windows 重新运行 `scripts\build-installer.ps1` 并安装）→ 重启相关客户端。若 Codex 提示，重新审核 hook。
 - 升级后旧的历史与配对继续保存在 `~/.codex-dsh-bridge/ledger.sqlite`（Windows 在 `%USERPROFILE%\.codex-dsh-bridge\ledger.sqlite`）。
 - 卸载：分别在 Codex 与 DSH 的插件管理里移除对应插件；Windows 的桌面应用在「设置 → 应用」里卸载，或运行安装目录里的卸载程序；macOS 还可删除 `~/.local/share/codex-dsh-bridge` 和 `~/.local/bin/codex-dsh-bridge`。账本目录默认保留，按需手动删除（删除后配对与未接收消息都会丢失）。
 
@@ -162,7 +170,7 @@ Windows 安装包装有 **AgentBridge** 桌面应用（Wails + Vue）；macOS �
 
 ### DSH → Codex
 
-1. 在 DSH 当前会话的输入框右侧点 **切回 Codex**。
+1. 在 DSH 当前会话的输入框右侧点 **切换 → 切到 Codex**。
 2. 插件确认当前 DSH 会话属于哪个项目，并通过配对找到 Codex 聊天（没有配对时找同目录下最近使用的 Codex 聊天），把 DSH 中尚未导出的文字历史写入账本，然后打开对应的 Codex 聊天。
 3. Codex 里**下一条正常消息**会触发 `UserPromptSubmit` hook；hook 把待收的 DSH 历史作为上下文注入，然后记录回执。
 4. 注意：这些历史会进入模型上下文，但**不会逐条显示在 Codex 的聊天时间线里**。
@@ -209,7 +217,7 @@ DSH 的切换入口只允许在正常的本地桌面会话中使用。Codex 的�
 codex-dsh-bridge switch-dsh --project .
 ```
 
-仓库内还提供了一个 Windows 快捷脚本 `scripts/switch-to-dsh.cmd`：它默认把 `codex-dsh-bridge` 目录本身当作项目，适合在桥接仓库里试用；其他项目请直接在对应目录运行 `switch-dsh --project <项目目录>` 或复制后改路径。
+仓库内还提供了一个 Windows 快捷脚本 `scripts/switch-to-dsh.cmd`：它调用 `pick-chat.py` 列出最近的 Codex 会话并让你输入序号，再通过 `switch-active --index` 切换（需要 Python）。其他项目也可以直接在对应目录运行 `switch-dsh --project <项目目录>`。
 
 ## 数据与隐私
 
@@ -222,7 +230,7 @@ codex-dsh-bridge switch-dsh --project .
 
 ## 命令行排障
 
-安装器把可执行文件（macOS 为 `~/.local/bin/codex-dsh-bridge`，Windows 在 `bin` 目录）加入可用路径后，可以用这些命令检查状态：
+安装器或构建产物提供可执行文件（macOS 为 `~/.local/bin/codex-dsh-bridge`，Windows 在 `%LOCALAPPDATA%\Programs\AgentBridge` 或源码 `bin` 目录）后，可以用这些命令检查状态：
 
 | 命令                                                                                      | 用途                                                               |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -266,7 +274,7 @@ codex-dsh-bridge switch-dsh --project .
 | ----------------------------- | ---------------------------------------------------------------- |
 | `cmd/codex-dsh-bridge/`       | CLI 命令解析、hook、切换/配对动作。                              |
 | `cmd/codex-dsh-bridge-setup/` | Windows 安装包。                                                 |
-| `internal/ledger/`            | SQLite 账本和迁移（`001.sql`–`004.sql`）、消息入队、回执与导航。 |
+| `internal/ledger/`            | SQLite 账本和迁移（`001.sql`–`005.sql`）、消息入队、回执与导航。 |
 | `internal/codex/`             | 读取 Codex 会话和历史，定位最新聊天。                            |
 | `internal/workbuddy/`         | 读取 WorkBuddy 本机会话转写，按原生导入格式写入消息与 `sessions` 索引。 |
 | `internal/bridgeui/`          | 桌面应用的业务服务：Codex/WorkBuddy 会话树、搜索、三端切换。      |
