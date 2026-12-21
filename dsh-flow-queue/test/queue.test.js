@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { appendTask, editTask, removeTask, saveSettings, publicQueue } from '../src/index.js';
+import { appendTask, editTask, removeTask, saveSettings, publicQueue, manage } from '../src/index.js';
 import { initial, step, control } from '../src/engine.js';
 import { recover, policy } from '../src/recovery.js';
 
@@ -19,7 +19,8 @@ function fixture(t) {
   );
   fs.mkdirSync(path.dirname(file), { recursive: true });
   t.after(() => {
-    fs.rmSync(file, { force: true });
+    for (const name of fs.readdirSync(path.dirname(file)))
+      if (name.startsWith(path.basename(file))) fs.rmSync(path.join(path.dirname(file), name), { force: true });
     fs.rmdirSync(ws.path);
   });
   const save = (q) => fs.writeFileSync(file, JSON.stringify(q));
@@ -117,12 +118,63 @@ test('批量导入只负责载入任务，重试选项通过队列设置保存',
   assert.equal(view.rules, '检查文档');
 });
 
-test('旧版专用队列只读，不允许修改或删除原任务', (t) => {
+test('旧版专用队列读取时自动迁移并备份，保留进度、设置和当前任务现场', (t) => {
   const { ws, load, save } = fixture(t);
-  const q = { ...load(), phase: 'blocked', workflow: 'legacy' };
-  save(q);
-  assert.equal(publicQueue(q).legacy, true);
-  assert.throws(() => editTask(ws, 1, { prompt: '改动' }), /仅可归档/);
-  assert.throws(() => removeTask(ws, 1), /仅可归档/);
-  assert.deepEqual(load(), q);
+  const file = path.join(
+    os.homedir(),
+    '.dsh',
+    'flow-queue',
+    createHash('sha256').update(ws.path).digest('hex') + '.json',
+  );
+  const legacy = {
+    ...load(),
+    workflow: 't25a',
+    phase: 'blocked',
+    enabled: false,
+    cursor: 1,
+    history: [{ id: 'A', session: 'sA', finished: 123 }],
+    rules: '先核对基线',
+    modelSelection: { provider: 'splash-local', model: 'qwen', reasoningEffort: 'low' },
+    session: 's-current',
+    request: 'req-old',
+    before: null,
+    error: 'Error: 会话中止或截断',
+  };
+  save(legacy);
+  const backups = () =>
+    fs
+      .readdirSync(path.dirname(file))
+      .filter((name) => name.startsWith(path.basename(file) + '.') && name.endsWith('.legacy.bak'));
+  assert.match(manage(ws, 'status'), /1\/3/);
+  const q = load();
+  assert.equal(q.workflow, undefined);
+  assert.equal(q.request, undefined);
+  assert.equal(q.phase, 'blocked');
+  assert.equal(q.enabled, false);
+  assert.equal(q.cursor, 1);
+  assert.deepEqual(q.history, [{ id: 'A', session: 'sA', finished: 123 }]);
+  assert.equal(q.session, 's-current');
+  assert.equal(q.before, null);
+  assert.equal(q.error, 'Error: 会话中止或截断');
+  assert.equal(q.rules, '先核对基线');
+  assert.deepEqual(q.modelSelection, {
+    provider: 'splash-local',
+    model: 'qwen',
+    reasoningEffort: 'low',
+  });
+  assert.equal(q.migratedFrom.completed, 1);
+  assert.equal(q.migratedFrom.total, 3);
+  assert.equal(publicQueue(q).legacy, false);
+  assert.equal(publicQueue(q).migratedFrom.completed, 1);
+  assert.equal(backups().length, 1);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(path.dirname(file), backups()[0]), 'utf8')), legacy);
+  manage(ws, 'status');
+  assert.equal(backups().length, 1);
+  editTask(ws, 1, { prompt: '迁移后可以编辑' });
+  assert.equal(load().tasks[1].prompt, '迁移后可以编辑');
+  removeTask(ws, 2, 'C');
+  assert.deepEqual(
+    load().tasks.map((item) => item.id),
+    ['A', 'B'],
+  );
 });

@@ -109,7 +109,7 @@ export function control(q, verb, arg = '') {
     q.enabled = false;
     return;
   }
-  if (q.workflow || q.submit) throw Error('旧版专用队列已停用，请归档后导入通用计划');
+  if (q.workflow || q.submit) throw Error('旧版队列格式不完整，无法自动迁移，仅可归档');
   if (verb === 'start') {
     if (!['ready', 'running', 'retry_wait'].includes(q.phase)) throw Error('请先核对当前状态');
   } else if (['retry', 'replace'].includes(verb)) {

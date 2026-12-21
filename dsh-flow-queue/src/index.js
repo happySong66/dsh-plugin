@@ -6,6 +6,7 @@ import { initial, control, step, evidenceAt, clearTask, completedIds, selectNext
 import { create, resume, send, occupied, readSession, bounded } from './desktop.js';
 import { deliver } from './external.js';
 import { recover, dueAutoRecovery, policy, block } from './recovery.js';
+import { migrateLegacy } from './migrate.js';
 
 export const name = 'dsh-flow-queue';
 export const inject = [
@@ -24,7 +25,23 @@ function write(file, value) {
   fs.writeFileSync(tmp, JSON.stringify(value, null, 2), { mode: 0o600, flag: 'wx' });
   fs.renameSync(tmp, file);
 }
-const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+function backupLegacy(file) {
+  const base = file + '.' + Date.now() + '.legacy.bak';
+  let target = base;
+  for (let i = 1; fs.existsSync(target); i++) target = base + '.' + i;
+  fs.copyFileSync(file, target, fs.constants.COPYFILE_EXCL);
+  fs.chmodSync(target, 0o600);
+}
+// Reading a 0.2.x queue upgrades it in place after keeping the original bytes as a backup.
+const read = (file) => {
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!raw || typeof raw !== 'object' || (!raw.workflow && !raw.submit)) return raw;
+  const migrated = migrateLegacy(raw);
+  if (!migrated) return raw;
+  backupLegacy(file);
+  write(file, migrated);
+  return migrated;
+};
 const key = (ws) => createHash('sha256').update(ws.path).digest('hex');
 const store = (ws) => path.join(home, key(ws) + '.json');
 const help =
@@ -63,6 +80,7 @@ export function publicQueue(q, withPrompts = false) {
         }
       : null,
     legacy: Boolean(q.workflow || q.submit),
+    migratedFrom: q.migratedFrom || null,
     modelSelection: q.modelSelection || null,
   };
 }
@@ -112,7 +130,7 @@ export function status(q) {
 export function saveSettings(ws, settings) {
   const file = store(ws);
   const q = read(file);
-  if (q.workflow || q.submit) throw Error('旧版队列仅可归档');
+  if (q.workflow || q.submit) throw Error('旧版队列格式不完整，无法自动迁移，仅可归档');
   if (typeof settings.rules !== 'string' || settings.rules.length > 8000) throw Error('公共规则最多 8000 字符');
   if (!settings.retry) throw Error('缺少恢复设置');
   q.rules = settings.rules;
@@ -144,7 +162,7 @@ export function saveSettings(ws, settings) {
 export function appendTask(ws, task, afterId) {
   const file = store(ws);
   let q = fs.existsSync(file) ? read(file) : null;
-  if (q?.workflow || q?.submit) throw Error('旧版队列仅可归档');
+  if (q?.workflow || q?.submit) throw Error('旧版队列格式不完整，无法自动迁移，仅可归档');
   const tasks = q?.tasks.slice() ?? [];
   const anchor = afterId === undefined ? tasks.length - 1 : tasks.findIndex((t) => t.id === afterId);
   if (afterId !== undefined && anchor < 0) throw Error('所选任务已不存在，请刷新后重新选择');
@@ -168,7 +186,7 @@ export function editTask(ws, index, patch, expectedId) {
   const file = store(ws);
   if (!fs.existsSync(file)) throw Error('队列不存在');
   const q = read(file);
-  if (q.workflow || q.submit) throw Error('旧版队列仅可归档');
+  if (q.workflow || q.submit) throw Error('旧版队列格式不完整，无法自动迁移，仅可归档');
   if (index < 0 || index >= q.tasks.length) throw Error('找不到该任务');
   if (q.phase === 'done') throw Error('已完成的队列不能编辑');
   if (expectedId !== undefined && q.tasks[index].id !== expectedId) throw Error('任务位置已变，请刷新后重试');
@@ -203,7 +221,7 @@ export function setQueueModel(ws, modelSelection) {
   const file = store(ws);
   if (!fs.existsSync(file)) throw Error('队列不存在');
   const q = read(file);
-  if (q.workflow || q.submit) throw Error('旧版队列仅可归档');
+  if (q.workflow || q.submit) throw Error('旧版队列格式不完整，无法自动迁移，仅可归档');
   if (modelSelection === null || modelSelection === undefined) {
     delete q.modelSelection;
   } else {
@@ -230,7 +248,7 @@ export function removeTask(ws, index, expectedId) {
   const file = store(ws);
   if (!fs.existsSync(file)) throw Error('队列不存在');
   const q = read(file);
-  if (q.workflow || q.submit) throw Error('旧版队列仅可归档');
+  if (q.workflow || q.submit) throw Error('旧版队列格式不完整，无法自动迁移，仅可归档');
   if (index < 0 || index >= q.tasks.length) throw Error('找不到该任务');
   if (q.phase === 'done') throw Error('已完成的队列不能删除任务');
   if (expectedId !== undefined && q.tasks[index].id !== expectedId) throw Error('任务位置已变，请刷新后重试');
@@ -566,7 +584,7 @@ export function apply(ctx, config = {}) {
       };
       if (q.workflow || q.submit) {
         if (q.phase !== 'done' && (q.enabled || q.phase !== 'blocked')) {
-          block(q, '旧版专用队列已停用。请核对工作区，归档后导入通用计划。');
+          block(q, '旧版队列格式不完整，无法自动迁移。请核对工作区后归档或修复队列文件。');
           save();
         }
         return;

@@ -21,7 +21,7 @@
 https://raw.githubusercontent.com/happySong66/dsh-plugin/main/index.json
 ```
 
-[插件索引](index.json) 目前只收录任务队列。索引安装使用指定的 Git 提交，npm 安装跟随 npm 的发布版本。升级前先暂停队列并等当前任务结束。切换来源时，先移除原插件，再从新来源安装。队列数据保存在本机 `~/.dsh/flow-queue/`。
+[插件索引](index.json) 目前只收录任务队列。索引安装使用指定的 Git 提交，npm 安装跟随 npm 的发布版本。升级前先暂停队列并等当前任务结束；从 0.2.x 升级时旧队列会自动转换为通用队列，并保留一份 `.legacy.bak` 备份。切换来源时，先移除原插件，再从新来源安装。队列数据保存在本机 `~/.dsh/flow-queue/`。
 
 ## 开发与验证
 

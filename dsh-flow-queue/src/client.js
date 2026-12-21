@@ -59,6 +59,8 @@ window.__ModuleLoader__.load({
       refresh: '刷新',
       refreshing: '刷新中…',
       refreshedAt: '刷新于',
+      migratedNotice:
+        '已从旧版队列自动升级，保留了 {completed} / {total} 项完成记录、任务说明和设置。原文件已另存备份。',
       stateUpdatedAt: '最后状态变化',
       modelLabel: '模型',
       permissionLabel: '访问权限',
@@ -138,9 +140,9 @@ window.__ModuleLoader__.load({
       progressLabel: '队列进度',
       completedSuffix: '已完成',
       waitingHint: '工作区里还有活跃会话，本轮先等待，检查会自动继续。',
-      legacyTitle: '旧版专用队列已停用',
+      legacyTitle: '旧版队列无法自动迁移',
       legacyHelp:
-        '历史会话和任务仍可查看。请核对进度后归档，再创建通用队列。原队列不会自动运行。下面是上次记录的错误。',
+        '该队列文件格式不完整，无法自动升级。请核对任务和历史后归档，再创建通用队列。原文件会保留，不会被自动删除。',
       blockedTitle: '这一项没有通过自动检查，队列已停止。',
       blockedHelp: '检查原会话、文件差异和已有副作用后，再决定是否重试。已有文件修改不会回滚。',
       retryTask: '重试当前任务',
@@ -239,6 +241,8 @@ window.__ModuleLoader__.load({
       refresh: 'Refresh',
       refreshing: 'Refreshing…',
       refreshedAt: 'Refreshed',
+      migratedNotice:
+        'Upgraded automatically from a legacy queue. Kept {completed} / {total} completed records, task prompts and settings. A backup of the original file was saved.',
       stateUpdatedAt: 'Last queue change',
       modelLabel: 'Model',
       permissionLabel: 'Access',
@@ -321,9 +325,9 @@ window.__ModuleLoader__.load({
       completedSuffix: 'done',
       waitingHint:
         'Another session is active in this workspace, so dispatch waits for it. This check repeats automatically.',
-      legacyTitle: 'Legacy workflow retired',
+      legacyTitle: 'Legacy queue could not be upgraded',
       legacyHelp:
-        'Review the saved tasks and sessions, then archive this queue and create a new one. This queue will stay stopped. The previous error appears below.',
+        'This queue file is incomplete and could not be migrated automatically. Review its tasks and history, then archive it and create a general queue. The original file is kept.',
       blockedTitle: 'This task did not pass the automatic check; the queue has stopped.',
       blockedHelp:
         'Review the original session, file changes and side effects before retrying. Existing changes are kept.',
@@ -464,6 +468,7 @@ window.__ModuleLoader__.load({
 .fq-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .fq-headline{margin:8px 0 2px;font-size:18px;line-height:24px;font-weight:600}
 .fq-sub{margin:0;color:var(--dsw-alias-label-secondary);line-height:1.6}
+.fq-migrated{margin-top:12px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6}
 .fq-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .fq-progress{height:8px;background:var(--dsw-alias-bg-layer-2);border-radius:999px;overflow:hidden;margin-top:18px}
 .fq-progressFill{height:100%;border-radius:999px;background:var(--dsw-alias-brand-primary);transition:width .25s ease}
@@ -1986,6 +1991,15 @@ window.__ModuleLoader__.load({
               h('span', null, q.completed + ' / ' + q.total + ' ' + t('completedSuffix')),
               h('span', null, pct + '%'),
             ),
+            q.migratedFrom
+              ? h(
+                  'div',
+                  { className: 'fq-migrated', role: 'status' },
+                  t('migratedNotice')
+                    .replace('{completed}', String(q.migratedFrom.completed ?? q.completed))
+                    .replace('{total}', String(q.migratedFrom.total ?? q.total)),
+                )
+              : null,
             !q.legacy &&
               h(
                 'div',
