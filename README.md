@@ -83,13 +83,21 @@ https://raw.githubusercontent.com/happySong66/dsh-plugin/main/index.json
 
 ## 安装
 
-推荐在 DSH 的 **插件 → 添加插件** 中选择插件目录；也可以使用 DSH CLI。下面的示例假设 `dsh` 命令已在 `PATH` 中。macOS 上如果命令不在 `PATH`，可以用应用内 CLI 的完整路径：
+推荐在 DSH 的 **插件 → 添加插件** 中输入 `dsh-flow-queue` 从 npm 安装；也可以按 Git 地址、本地目录安装，或使用 DSH CLI。下面的示例假设 `dsh` 命令已在 `PATH` 中。macOS 上如果命令不在 `PATH`，可以用应用内 CLI 的完整路径：
 
 ```text
 /Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh
 ```
 
 把下面命令中的 `dsh` 换成这个路径（记得给路径加引号）即可。
+
+### 从 npm 安装
+
+`dsh-flow-queue` 已发布到 npm。在 DSH 的 **插件 → 添加插件** 输入 `dsh-flow-queue`，安装源选 npm 官方源或中国大陆镜像源并点安装。也可以用 CLI：
+
+```bash
+dsh plugin --profile desktop add dsh-flow-queue
+```
 
 ### 从 Git 远程安装
 
@@ -119,6 +127,7 @@ dsh plugin --profile desktop add ./dsh-flow-queue
 
 ### 更新
 
+- npm 安装：DSH 插件详情页的「版本」区块会列出 npm 上新版本，可以直接点「更新」。
 - 本地目录安装：拉取代码后在插件页重新启用该 bundle，或重启 DSH。
 - Git 安装：把 `<commit>` 换成新提交后重新执行安装。
 - 更新 `dsh-flow-queue` 前，建议先暂停队列并等待当前项结束，避免重载插件时打断正在执行的任务。队列状态保存在 `~/.dsh/flow-queue/`，不会因插件重载或升级丢失。
