@@ -28,6 +28,16 @@
       },
       "versions": [
         {
+          "version": "0.2.4",
+          "publishTimestamp": 1797815214,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/happySong66/dsh-plugin",
+            "commit": "73c9018442c43a5e39e037ad95eeb2710b7b6a9d",
+            "path": "dsh-flow-queue"
+          }
+        },
+        {
           "version": "0.2.3",
           "publishTimestamp": 1797811831,
           "source": {
