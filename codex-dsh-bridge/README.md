@@ -48,7 +48,7 @@ DSH 当前会话 ──「切回 Codex」──▶ Go CLI 暂存 DSH 文字 ─�
 ```
 
 - **项目**按解析后的真实目录路径匹配（解析符号链接；Windows 下忽略大小写）。
-- **每个 Codex 会话对应一个派生的 DSH 会话**（`session-bridge-<哈希>`）。同一个会话再次切换仍回到原来的 DSH 会话；从桌面应用或 `switch-active` 选另一个 Codex 会话时，会改绑到该会话的专属 DSH 会话，不同 Codex 聊天不会混进同一个对话。
+- **每个 Codex 会话对应自己的 DSH 会话**：从 Codex 侧首次切换时生成 `session-bridge-<哈希>` 的派生会话；从 DSH 侧首次切回则配对当前 DSH 会话。同一个 Codex 会话再次切换仍回到原来的 DSH 会话；从桌面应用或 `switch-active` 选另一个 Codex 会话时，会改绑到该会话的派生 DSH 会话，不同 Codex 聊天不会混进同一个对话。
 - **首次从 Codex 切换**：自动选取当前 Codex 会话，并生成对应的 `session-bridge-<哈希>` DSH 会话 ID；DSH 插件会创建并打开这个会话。
 - **首次从 DSH 切换**：找同目录下最近使用的 Codex 聊天，然后配对。
 - 账本按源消息 ID 去重并记录回执。DSH 侧导入的消息使用 `codex-dsh-bridge-` 前缀的消息 ID，导出时会跳过，避免回声。
@@ -95,6 +95,10 @@ python3 scripts/package-macos.py
 2. 重启 DSH。
 3. 打开 Codex，按提示审核并信任 **Codex × DSH Bridge** 的 hook；更新后再次出现审核提示时再确认一次。
 
+### macOS 桌面应用
+
+在 `codex-dsh-bridge` 目录运行 `wails3 task darwin:package`，会生成 `bin/CodexDSHBridge.app`。把它复制到 `~/Applications`（或「应用程序」）后双击打开即可；需要 Go 1.26+、Node 和 Wails CLI（安装方式见「开发与验证」）。应用从 Finder 启动时也会在 `~/.local/share/codex-dsh-bridge/bin/codex` 和 `/Applications/ChatGPT.app` 自带的 `codex-cli` 中查找 Codex CLI，不依赖终端的 `PATH`。
+
 ### Windows 安装
 
 - **安装桌面应用（推荐）。** 在 `codex-dsh-bridge` 目录运行 `powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1` 生成 `bin\CodexDSHBridge-Setup.exe`（或使用已构建好的该文件）后双击安装。它会安装到 `%LOCALAPPDATA%\Programs\CodexDSHBridge`，写入「设置 → 应用」的卸载项和 `CODEX_DSH_BRIDGE_COMMAND`，创建桌面/开始菜单快捷方式并注册 Win+R 快速唤起。全程不需要管理员权限。
@@ -124,7 +128,7 @@ macOS 的安装器已经处理了以上步骤。Windows 的 `bin` 目录和 macO
 
 ### 桌面应用
 
-Windows 安装包装有 **Codex DSH Bridge** 桌面应用（Wails + Vue）。从桌面图标、开始菜单或 `Win+R` 输入 `CodexDSHBridge` 打开之后：
+Windows 安装包装有 **Codex DSH Bridge** 桌面应用（Wails + Vue）；macOS 按上面的「macOS 桌面应用」构建后打开 `~/Applications/CodexDSHBridge.app`。从桌面图标、开始菜单、`Win+R` 输入 `CodexDSHBridge`（Windows），或在 macOS 双击应用之后：
 
 - 左侧是「项目 → 会话」树，点会话在右侧看文字历史；顶部搜索框查会话标题和消息正文。
 - 选一个会话点「切到 DSH」即可把它转到对应的 DSH 会话。Codex 额度用完、输入框发不了消息时照样能用。
@@ -151,7 +155,7 @@ Windows 安装包装有 **Codex DSH Bridge** 桌面应用（Wails + Vue）。从
 
 ### 配对与重新绑定
 
-每个 Codex 会话对应一个派生的 DSH 会话，配对记录指向当前选中的那一对。同一会话再次切换仍回到原来的 DSH 会话；从桌面应用或 `switch-active` 切换到别的 Codex 会话会自动改绑：
+每个 Codex 会话对应自己的 DSH 会话（从 DSH 侧首次切回时保留当前 DSH 会话，从 Codex 侧首次切换时为派生会话），配对记录指向当前选中的那一对。同一 Codex 会话再次切换仍回到原来的 DSH 会话；从桌面应用或 `switch-active` 切换到别的 Codex 会话会自动改绑到该会话的派生 DSH 会话：
 
 - 如果项目已经绑定另一个 Codex 聊天，可以直接从桌面应用选择新的会话，或显式改绑。
 - 查看当前配对：
@@ -205,11 +209,11 @@ codex-dsh-bridge switch-dsh --project .
 
 - **Codex 插件页看不到来源。** 确认 Codex 打开的是仓库的 `codex-dsh-bridge` 目录（不是上层 monorepo 根目录），该目录里有 `.agents/plugins/marketplace.json`；然后重启 Codex 并重新打开「插件」。
 - **切到 DSH 没有反应。** 检查三件事：两端的插件都已启用；Codex hook 已审核；`codex-dsh-bridge` 能被找到。Windows 正式安装包会把它安装到 `%LOCALAPPDATA%\Programs\CodexDSHBridge` 并写入 `CODEX_DSH_BRIDGE_COMMAND`，DSH 插件 0.2.4+ 也会自动到这个目录查找；源码运行需要 `Path` 包含 `bin` 目录并已重启客户端。macOS 可检查 `~/.local/bin/codex-dsh-bridge`。
-- **Codex 额度用完，输入框发不了消息。** Windows 上打开桌面应用，选会话后点「切到 DSH」；或在终端运行 `codex-dsh-bridge switch-active`（`--index N` 可选）。如果提示找不到桥接程序，确认 `bin\codex-dsh-bridge.exe` 存在。
+- **Codex 额度用完，输入框发不了消息。** 打开桌面应用（Windows 安装包，或 macOS 的 `CodexDSHBridge.app`），选会话后点「切到 DSH」；或在终端运行 `codex-dsh-bridge switch-active`（`--index N` 可选）。如果提示找不到桥接程序，确认 `bin\codex-dsh-bridge.exe` 存在。
 - **设置 → 应用里找不到本程序。** 用 `bin\CodexDSHBridge-Setup.exe` 安装；从 `bin` 直接运行 exe 只是绿色运行，不会注册卸载信息。卸载到「设置 → 应用」点卸载，或在安装目录运行卸载程序。
 - **启动时还看到黑窗。** 确认使用的是安装包生成的 **Codex DSH Bridge** 快捷方式，而不是旧的 **切到 DSH.cmd**（后者是批处理，自身会闪一次控制台）。应用拉起的 Codex 子进程已设置为无窗口。
 - **DSH 打开了，但选中的对话没有带过去。** 确认 DSH 桌面端插件是 0.2.4+，并且已经完全退出并重新打开 DSH。插件会重新加载并重放待收消息。
-- **Codex 聊天不同会话混在一起。** 本版本会为每个 Codex 会话派生独立的 DSH 会话；升级后请从桌面应用重新选一次会话，或运行 `switch-active`。
+- **Codex 聊天不同会话混在一起。** 本版本会为每个 Codex 会话保留独立的 DSH 会话；升级后请从桌面应用重新选一次会话，或运行 `switch-active`。
 - **DSH 能打开会话但暂时看不到新增消息。** 目标会话被 DSH 运行进程加载时，插件会保留待收消息、等待会话关闭。等当前工作结束后退出并重新打开 DSH，插件会再补齐；待收状态不会丢失。
 - **提示项目已经配对。** 每个项目当前保存一个配对；从桌面应用或 `switch-active` 选中其他 Codex 会话时会自动改绑到该会话专属的 DSH 会话。同一会话再次切换仍回到原会话。
 - **在 Codex 发消息后没有带上 DSH 历史。** 先确认上一条切换已经触发，并检查 hook 是否被信任；`pending` 能看到待收消息时，说明还在等 Codex 的下一条正常消息触发 hook。
@@ -260,9 +264,9 @@ node scripts/probe-codex-history.mjs  # 需要 codex 命令，会使用临时 CO
 
 - macOS 的 DSH 包位于 `app.asar` 内，普通 Node 读不到这个目录；在 DSH 会话中可用 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" scripts/test-dsh-handoff.mjs …` 运行（其中 `DSH_NODE_EXECUTABLE` 和 `DSH_INSTALL_DIR` 是 DSH 会话提供的环境变量）。
 - `node scripts/probe-codex-history.mjs` 使用独立的临时 `CODEX_HOME` 探测 Codex app-server 接口，不需要调用模型。
-- macOS 重新打包：`python3 scripts/package-macos.py`。
+- macOS CLI 安装包：`python3 scripts/package-macos.py`；macOS 桌面应用：`wails3 task darwin:package`（产物 `bin/CodexDSHBridge.app`）。
 - Windows 构建：`go build -o bin\codex-dsh-bridge.exe .\cmd\codex-dsh-bridge`。
-- 桌面应用：需要 Go 1.26+、Node 和 `wails3`（`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`）。前端单独构建用 `cd frontend && npm ci && npm run build`；完整构建用 `wails3 task windows:build`。
+- 桌面应用：需要 Go 1.26+、Node 和 `wails3`（`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`）。前端单独构建用 `cd frontend && npm ci && npm run build`；完整构建 Windows 用 `wails3 task windows:build`，macOS 用 `wails3 task darwin:package`。
 - Windows 安装包：`powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1` 生成 `bin\CodexDSHBridge-Setup.exe`。图标由 `python scripts/make-icon.py` 生成。
 - `node scripts/test-dsh-switch-ui.mjs` 通过；`codex-dsh-bridge active-chat` 可只读检查一键按钮会选中的会话。
 
@@ -274,7 +278,7 @@ node scripts/probe-codex-history.mjs  # 需要 codex 命令，会使用临时 CO
 - 不自动同步、不后台守护；靠两个客户端里的插件轮询和 hook 驱动。
 - DSH 的目标会话正在使用中时，要等它关闭后才能写入待收历史。
 - DSH → Codex 的导入历史只进入模型上下文，不在 Codex 时间线逐条显示。
-- 每个项目保存当前的一对配对；每个 Codex 会话派生自己的 DSH 会话，切换其他聊天会改绑。不做 Git 分支/HEAD 检查、自动合并或冲突处理。
+- 每个项目保存当前的一对配对；每个 Codex 会话有自己的 DSH 会话（从 Codex 侧首次切换时按 `session-bridge-<哈希>` 派生），切换其他聊天会改绑。不做 Git 分支/HEAD 检查、自动合并或冲突处理。
 - Windows 与 macOS 的完整桌面往返验证程度不同，详见上文「环境要求」和 `CODEX_HANDOFF.md`。
 
 ## 许可证

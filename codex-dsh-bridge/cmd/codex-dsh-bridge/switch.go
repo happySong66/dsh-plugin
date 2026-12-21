@@ -34,17 +34,6 @@ func executeSwitch(ctx context.Context, store *ledger.Store, cmd command) error 
 			return err
 		}
 		conversation := ledger.Conversation{Project: chat.Project, SessionID: chat.ID, Client: "codex"}
-		// 以用户选中的会话为准：项目已有配对但指向其他会话时，切到该会话专属的 DSH 会话，
-		// 避免把不同 Codex 聊天混进同一个 DSH 对话。
-		if pair, lookupErr := store.Lookup(ctx, chat.Project); lookupErr == nil {
-			if pair.DSH != ledger.DerivedDSHSession(chat.Project, chat.ID) || pair.Codex != chat.ID {
-				if err := bindDerivedPair(ctx, store, chat.Project, chat.ID); err != nil {
-					return err
-				}
-			}
-		} else if !errors.Is(lookupErr, ledger.ErrNoPair) {
-			return lookupErr
-		}
 		return switchDSH(ctx, store, conversation)
 	case "switch-dsh":
 		conversation := ledger.Conversation{Project: cmd.project, SessionID: cmd.session, Client: "codex"}
@@ -142,8 +131,10 @@ func navigateDSH(ctx context.Context, store *ledger.Store, source ledger.Convers
 	if err != nil {
 		return 0, err
 	}
-	if pair.Codex != source.SessionID || pair.DSH != ledger.DerivedDSHSession(source.Project, source.SessionID) {
-		// 切换到该 Codex 聊天的专属 DSH 会话，避免复用项目里其他聊天的会话。
+	if pair.Codex != source.SessionID {
+		// 只有换到另一个 Codex 会话才改绑到该会话的派生 DSH 会话。同一个 Codex 会话
+		// 保留已有配对（首次从 DSH 切回建立的配对可能不是派生 ID），避免把旧 DSH
+		// 会话的待收消息、导出请求和「切回 Codex」入口丢掉。
 		if err := bindDerivedPair(ctx, store, source.Project, source.SessionID); err != nil {
 			return 0, err
 		}

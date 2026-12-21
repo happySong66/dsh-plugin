@@ -11,7 +11,10 @@ export const inject = ['agents', 'sessionPersistence', 'workspaceRegistry', 'web
 // 安装程序会把命令行程序放到固定目录。优先用绝对路径，避免 DSH 进程 PATH
 // 里没有 codex-dsh-bridge 时插件完全收不到消息。
 function bridgeExecutable(config) {
-  const candidates = [config.bridgeCommand, process.env.CODEX_DSH_BRIDGE_COMMAND];
+  // 显式配置保持原样，可以是要靠 PATH 解析的命令名；只有自动探测的路径才检查存在性。
+  if (config.bridgeCommand) return config.bridgeCommand;
+  if (process.env.CODEX_DSH_BRIDGE_COMMAND) return process.env.CODEX_DSH_BRIDGE_COMMAND;
+  const candidates = [];
   if (process.platform === 'win32') {
     const local = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local');
     candidates.push(join(local, 'Programs', 'CodexDSHBridge', 'codex-dsh-bridge.exe'));
@@ -19,7 +22,7 @@ function bridgeExecutable(config) {
     candidates.push(join(homedir(), '.local', 'bin', 'codex-dsh-bridge'));
   }
   for (const candidate of candidates) {
-    if (candidate && existsSync(candidate)) return candidate;
+    if (existsSync(candidate)) return candidate;
   }
   return 'codex-dsh-bridge';
 }

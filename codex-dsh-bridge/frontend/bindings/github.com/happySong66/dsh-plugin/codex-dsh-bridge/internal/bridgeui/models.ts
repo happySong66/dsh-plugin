@@ -16,6 +16,7 @@ export interface ChatNode {
  * LaunchStatus 描述快速唤起的安装状态。非 Windows 平台暂不支持注册表安装。
  */
 export interface LaunchStatus {
+    "supported": boolean;
     "installed": boolean;
     "command": string;
     "exePath": string;

@@ -7,7 +7,8 @@ import (
 	"github.com/happySong66/dsh-plugin/codex-dsh-bridge/internal/ledger"
 )
 
-// TestRebindSessionUsesDerivedDSH 验证切换到另一个 Codex 会话时会使用独立 DSH 会话。
+// TestRebindSessionUsesDerivedDSH 验证切换到另一个 Codex 会话时会使用它的派生 DSH 会话，
+// 同一个 Codex 会话则保留已有配对（例如首次从 DSH 切回建立的配对）。
 func TestRebindSessionUsesDerivedDSH(t *testing.T) {
 	ctx := context.Background()
 	store, err := ledger.Open(ctx, t.TempDir())
@@ -40,7 +41,7 @@ func TestRebindSessionUsesDerivedDSH(t *testing.T) {
 		t.Fatal("新 Codex 会话不应复用旧 DSH 会话")
 	}
 
-	// 即使 Codex 会话相同，旧的非派生 DSH 会话也要换成专属会话。
+	// 同一个 Codex 会话已有配对时，不应改绑到派生会话。
 	if err := store.Bind(ctx, ledger.Pair{Project: project, Codex: "codex-new", DSH: "session-bridge-old"}); err != nil {
 		t.Fatal(err)
 	}
@@ -51,8 +52,45 @@ func TestRebindSessionUsesDerivedDSH(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if pair.DSH != want {
-		t.Fatalf("同 Codex 会话也应使用派生 DSH 会话，实际 %q", pair.DSH)
+	if pair.DSH != "session-bridge-old" {
+		t.Fatalf("同一 Codex 会话应保留已有 DSH 会话，实际 %q", pair.DSH)
+	}
+}
+
+// TestRebindSessionKeepsPendingForSameCodex 验证同一 Codex 会话的已有配对及其待收消息不会被改绑丢掉。
+func TestRebindSessionKeepsPendingForSameCodex(t *testing.T) {
+	ctx := context.Background()
+	store, err := ledger.Open(ctx, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+
+	const project = "d:\\project\\pending"
+	if err := store.Bind(ctx, ledger.Pair{Project: project, Codex: "codex-one", DSH: "session-existing"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Stage(ctx, ledger.Conversation{Project: project, Client: "dsh", SessionID: "session-existing"},
+		[]ledger.Message{{ID: "dsh-message-1", Role: "user", Text: "待收"}}); err != nil {
+		t.Fatal(err)
+	}
+	before, err := store.Inbox(ctx, "codex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(before) != 1 || before[0].SessionID != "codex-one" {
+		t.Fatalf("改绑前应能看到待收会话，实际 %+v", before)
+	}
+
+	if err := rebindSession(ctx, store, project, "codex-one"); err != nil {
+		t.Fatal(err)
+	}
+	after, err := store.Inbox(ctx, "codex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(after) != 1 || after[0].SessionID != "codex-one" {
+		t.Fatalf("同一 Codex 会话改绑后待收会话不应消失，实际 %+v", after)
 	}
 }
 

@@ -5,7 +5,7 @@
 | 把几项工作排好顺序，让 DSH 逐项执行，失败时自动重试    | [任务队列](dsh-flow-queue/README.md) · [使用手册](dsh-flow-queue/docs/使用手册.md)                      |
 | 把同一项目的对话从 Codex 交给 DSH，或从 DSH 切回 Codex | [Codex × DSH Bridge](codex-dsh-bridge/README.md) · [macOS 安装](codex-dsh-bridge/docs/install-macos.md) |
 
-两个插件可以单独使用。任务队列只装在 DSH 里。双向切换还需要安装 Codex 插件和配套命令行工具，具体步骤见 [Bridge 安装说明](codex-dsh-bridge/README.md#环境与安装)。`codex-dsh-bridge` 还带一个 Wails + Vue 桌面应用（Windows 安装包），Codex 额度用完、输入框发不了消息时，可以在应用里选 Codex 会话并直接切到 DSH。
+两个插件可以单独使用。任务队列只装在 DSH 里。双向切换还需要安装 Codex 插件和配套命令行工具，具体步骤见 [Bridge 安装说明](codex-dsh-bridge/README.md#环境与安装)。`codex-dsh-bridge` 还带一个 Wails + Vue 桌面应用（Windows 安装包；macOS 用 `wails3 task darwin:package` 构建），Codex 额度用完、输入框发不了消息时，可以在应用里选 Codex 会话并直接切到 DSH。
 
 ## 安装任务队列
 

@@ -18,6 +18,7 @@ const appPathKey = `SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths`
 
 // LaunchStatus 描述快速唤起的安装状态。
 type LaunchStatus struct {
+	Supported bool   `json:"supported"`
 	Installed bool   `json:"installed"`
 	Command   string `json:"command"`
 	ExePath   string `json:"exePath"`
@@ -46,7 +47,7 @@ func InstallLaunch() (LaunchStatus, error) {
 	if err := key.SetStringValue("Path", filepath.Dir(exe)); err != nil {
 		return LaunchStatus{}, fmt.Errorf("写入程序目录: %w", err)
 	}
-	return LaunchStatus{Installed: true, Command: appPathName, ExePath: exe,
+	return LaunchStatus{Supported: true, Installed: true, Command: appPathName, ExePath: exe,
 		Hint: "按 Win+R，输入 CodexDSHBridge 后回车即可打开"}, nil
 }
 
@@ -56,20 +57,20 @@ func UninstallLaunch() (LaunchStatus, error) {
 	if err != nil && !errors.Is(err, registry.ErrNotExist) {
 		return LaunchStatus{}, fmt.Errorf("删除注册表项: %w", err)
 	}
-	return LaunchStatus{Installed: false, Command: appPathName, Hint: "已移除 Win+R 快速唤起"}, nil
+	return LaunchStatus{Supported: true, Installed: false, Command: appPathName, Hint: "已移除 Win+R 快速唤起"}, nil
 }
 
 // LaunchInfo 返回当前快速唤起的安装状态。
 func LaunchInfo() LaunchStatus {
 	key, err := registry.OpenKey(registry.CURRENT_USER, appPathKey+`\`+appPathName, registry.QUERY_VALUE)
 	if err != nil {
-		return LaunchStatus{Command: appPathName, Hint: "尚未安装，点“安装快速唤起”后可用 Win+R 打开"}
+		return LaunchStatus{Supported: true, Command: appPathName, Hint: "尚未安装，点“安装快速唤起”后可用 Win+R 打开"}
 	}
 	defer key.Close()
 	path, _, err := key.GetStringValue("")
 	if err != nil {
-		return LaunchStatus{Command: appPathName, Hint: "注册项不完整，建议重新安装"}
+		return LaunchStatus{Supported: true, Command: appPathName, Hint: "注册项不完整，建议重新安装"}
 	}
-	return LaunchStatus{Installed: true, Command: appPathName, ExePath: path,
+	return LaunchStatus{Supported: true, Installed: true, Command: appPathName, ExePath: path,
 		Hint: "按 Win+R，输入 CodexDSHBridge 后回车即可打开"}
 }

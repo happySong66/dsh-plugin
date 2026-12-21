@@ -26,9 +26,6 @@ func (s *Service) SwitchToDSH(project, session, title string) (SwitchResult, err
 	}
 	defer store.Close()
 
-	if err := rebindSession(ctx, store, project, session); err != nil {
-		return result, err
-	}
 	history, err := codex.ReadChatHistory(ctx, ledger.Conversation{
 		Project: project, SessionID: session, Client: "codex",
 	})
@@ -37,6 +34,10 @@ func (s *Service) SwitchToDSH(project, session, title string) (SwitchResult, err
 	}
 	if len(history.Messages) == 0 {
 		return result, errors.New("这个会话还没有可交接的文字")
+	}
+	// 先确认会话可读、有内容，再改绑；失败的切换不应改变当前配对。
+	if err := rebindSession(ctx, store, project, session); err != nil {
+		return result, err
 	}
 	pair, err := store.Lookup(ctx, project)
 	if err != nil {
@@ -57,8 +58,9 @@ func (s *Service) SwitchToDSH(project, session, title string) (SwitchResult, err
 	return result, nil
 }
 
-// rebindSession 把项目当前 Codex 会话改为选中的会话，并切到该会话专属的 DSH 会话。
-// 这样不同 Codex 聊天不会被塞进同一个 DSH 会话；同一会话再次切换仍回到原 DSH 会话。
+// rebindSession 把项目当前 Codex 会话改为选中的会话；换到另一个 Codex 会话时
+// 改绑到它专属的派生 DSH 会话。同一个 Codex 会话保留已有配对，这样首次从
+// DSH 切回建立的配对仍能原路返回。
 func rebindSession(ctx context.Context, store *ledger.Store, project, session string) error {
 	want := ledger.Pair{Project: project, Codex: session, DSH: ledger.DerivedDSHSession(project, session)}
 	pair, err := store.Lookup(ctx, project)
@@ -69,7 +71,7 @@ func rebindSession(ctx context.Context, store *ledger.Store, project, session st
 	if err != nil {
 		return err
 	}
-	if pair == want {
+	if pair.Codex == session {
 		return nil
 	}
 	return store.Bind(ctx, want)

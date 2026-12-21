@@ -6,6 +6,7 @@ import "errors"
 
 // LaunchStatus 描述快速唤起的安装状态。非 Windows 平台暂不支持注册表安装。
 type LaunchStatus struct {
+	Supported bool   `json:"supported"`
 	Installed bool   `json:"installed"`
 	Command   string `json:"command"`
 	ExePath   string `json:"exePath"`

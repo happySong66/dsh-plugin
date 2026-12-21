@@ -59,7 +59,7 @@
         <div v-if="tree.length === 0" class="empty">还没有 Codex 会话</div>
       </div>
 
-      <div class="launch-box">
+      <div v-if="launch.supported" class="launch-box">
         <div class="launch-state">
           <span class="dot" :class="{ paired: launch.installed }"></span>
           <span>{{ launch.installed ? '快速唤起已安装' : '快速唤起未安装' }}</span>
@@ -157,7 +157,7 @@ const toastBad = ref(false);
 /** 展开的项目路径集合 */
 const expanded = ref<Set<string>>(new Set());
 /** 快速唤起的安装状态 */
-const launch = ref<LaunchStatus>({ installed: false, command: '', exePath: '', hint: '' });
+const launch = ref<LaunchStatus>({ supported: false, installed: false, command: '', exePath: '', hint: '' });
 
 /** 项目数量，由树计算得到 */
 const projectCount = computed(() => tree.value.length);

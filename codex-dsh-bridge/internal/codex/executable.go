@@ -6,22 +6,53 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 )
 
 func findCodex(ctx context.Context) (string, error) {
-	if runtime.GOOS != "windows" {
-		path, err := exec.LookPath("codex")
-		if err != nil {
-			return "", fmt.Errorf("找不到 Codex CLI: %w", err)
+	if runtime.GOOS == "windows" {
+		if path, err := exec.LookPath("codex.exe"); err == nil {
+			return path, nil
 		}
+		return windowsDesktopCodex(ctx)
+	}
+	path, err := exec.LookPath("codex")
+	if err == nil {
 		return path, nil
 	}
-	if path, err := exec.LookPath("codex.exe"); err == nil {
-		return path, nil
+	if runtime.GOOS == "darwin" {
+		// 从 Finder 启动的桌面应用不继承终端的 PATH；安装器留下的 codex 链接
+		// 和 ChatGPT.app 自带的 CLI 都要能找到，否则界面无法读取会话列表。
+		if path := firstExecutable(macOSCodexCandidates()); path != "" {
+			return path, nil
+		}
 	}
-	return windowsDesktopCodex(ctx)
+	return "", fmt.Errorf("找不到 Codex CLI: %w", err)
+}
+
+// macOSCodexCandidates 列出 macOS 桌面应用可尝试的 Codex CLI 位置。
+func macOSCodexCandidates() []string {
+	candidates := []string{
+		"/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+	}
+	if home, err := os.UserHomeDir(); err == nil {
+		candidates = append([]string{
+			filepath.Join(home, ".local", "share", "codex-dsh-bridge", "bin", "codex"),
+			filepath.Join(home, "Applications", "ChatGPT.app", "Contents", "Resources", "codex-cli", "bin", "codex"),
+		}, candidates...)
+	}
+	return candidates
+}
+
+func firstExecutable(candidates []string) string {
+	for _, candidate := range candidates {
+		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+			return candidate
+		}
+	}
+	return ""
 }
 
 // 资源管理器启动的进程没有桌面 Codex 附加的 PATH，从应用包查找随附的 CLI。
