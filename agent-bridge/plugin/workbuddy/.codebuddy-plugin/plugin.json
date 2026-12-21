@@ -1,0 +1,12 @@
+{
+  "name": "codex-dsh-bridge-workbuddy",
+  "version": "0.3.0",
+  "description": "在 WorkBuddy 会话中发送「切到 DSH」或「切回 Codex」，把当前聊天写入对应客户端。",
+  "author": {
+    "name": "happySong66",
+    "email": ""
+  },
+  "homepage": "https://github.com/happySong66/dsh-plugin/tree/main/agent-bridge",
+  "license": "MIT",
+  "hooks": "./hooks/hooks.json"
+}

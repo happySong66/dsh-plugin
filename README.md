@@ -3,9 +3,9 @@
 | 想做什么                                               | 选哪个插件                                                                                              |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | 把几项工作排好顺序，让 DSH 逐项执行，失败时自动重试    | [任务队列](dsh-flow-queue/README.md) · [使用手册](dsh-flow-queue/docs/使用手册.md)                      |
-| 在 Codex、DSH、WorkBuddy 之间交接同一项目的对话 | [AgentBridge](codex-dsh-bridge/README.md) · [macOS 安装](codex-dsh-bridge/docs/install-macos.md) |
+| 在 Codex、DSH、WorkBuddy 之间交接同一项目的对话 | [AgentBridge](agent-bridge/README.md) · [macOS 安装](agent-bridge/docs/install-macos.md) |
 
-两个插件可以单独使用。任务队列只装在 DSH 里。双向切换还需要安装 Codex 插件和配套命令行工具，具体步骤见 [Bridge 安装说明](codex-dsh-bridge/README.md#环境与安装)。`codex-dsh-bridge` 还带一个 Wails + Vue 桌面应用 **AgentBridge**（Windows 安装包；macOS 用 `wails3 task darwin:package:dmg` 生成 DMG），Codex 额度用完、输入框发不了消息时，可以在应用里选会话并通过「切换」菜单切到目标客户端（DSH / WorkBuddy / Codex）。切换到 WorkBuddy 时桥接会把历史写成 WorkBuddy 原生消息，打开后可以直接继续对话。
+两个插件可以单独使用。任务队列只装在 DSH 里。双向切换还需要安装 Codex 插件和配套命令行工具，具体步骤见 [Bridge 安装说明](agent-bridge/README.md#环境与安装)。`agent-bridge` 还带一个 Wails + Vue 桌面应用 **AgentBridge**（Windows 安装包；macOS 用 `wails3 task darwin:package:dmg` 生成 DMG），Codex 额度用完、输入框发不了消息时，可以在应用里选会话并通过「切换」菜单切到目标客户端（DSH / WorkBuddy / Codex）。切换到 WorkBuddy 时桥接会把历史写成 WorkBuddy 原生消息，打开后可以直接继续对话。
 
 ## 安装任务队列
 
@@ -25,11 +25,11 @@ https://raw.githubusercontent.com/happySong66/dsh-plugin/main/index.json
 
 ## 开发与验证
 
-从仓库根目录执行相应命令。任务队列使用 Node.js 22 或更高版本，无需构建。Bridge 的完整验证步骤见[开发与验证](codex-dsh-bridge/README.md#开发与验证)。
+从仓库根目录执行相应命令。任务队列使用 Node.js 22 或更高版本，无需构建。Bridge 的完整验证步骤见[开发与验证](agent-bridge/README.md#开发与验证)。
 
 ```bash
 (cd dsh-flow-queue && node --test)
-(cd codex-dsh-bridge && go test ./... && go vet ./... && go build ./...)
+(cd agent-bridge && go test ./... && go vet ./... && go build ./...)
 ```
 
 ### 发布任务队列

@@ -18,21 +18,21 @@ jobs:
       - working-directory: dsh-flow-queue
         run: node --test
 
-  codex-dsh-bridge:
+  agent-bridge:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: codex-dsh-bridge/go.mod
-          cache-dependency-path: codex-dsh-bridge/go.sum
+          go-version-file: agent-bridge/go.mod
+          cache-dependency-path: agent-bridge/go.sum
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Build desktop frontend
-        working-directory: codex-dsh-bridge/frontend
+        working-directory: agent-bridge/frontend
         run: npm ci && npm run build
-      - working-directory: codex-dsh-bridge
+      - working-directory: agent-bridge
         run: |
           test -z "$(gofmt -l .)"
           go test ./...
