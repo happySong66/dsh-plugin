@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "if [ -x \"$HOME/.local/bin/codex-dsh-bridge\" ]; then exec \"$HOME/.local/bin/codex-dsh-bridge\" hook; else exec codex-dsh-bridge hook; fi",
-            "commandWindows": "codex-dsh-bridge.exe hook",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = [Text.UTF8Encoding]::new(); if (Test-Path Env:CODEX_DSH_BRIDGE_COMMAND) { & ([Environment]::GetEnvironmentVariable('CODEX_DSH_BRIDGE_COMMAND')) hook } elseif (Test-Path -LiteralPath (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\\AgentBridge\\codex-dsh-bridge.exe')) { & (Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\\AgentBridge\\codex-dsh-bridge.exe') hook } else { codex-dsh-bridge.exe hook }\"",
             "timeout": 30
           }
         ]

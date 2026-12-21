@@ -1,6 +1,6 @@
 {
   "name": "agent-bridge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Send this project's Codex chat history to its paired DSH session.",
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json",

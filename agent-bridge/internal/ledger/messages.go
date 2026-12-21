@@ -159,7 +159,7 @@ func (s *Store) Pending(ctx context.Context, to Conversation) ([]Delivery, error
 	if err := validateMember(pair, to); err != nil {
 		return nil, rollback(tx, err)
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT id, target_session, source_message, role, text FROM messages
+	rows, err := tx.QueryContext(ctx, `SELECT id, target_session, source, source_message, role, text FROM messages
 		WHERE project = ? AND target_client = ? AND target_session = ? AND source <> ? AND received_at IS NULL ORDER BY id`,
 		to.Project, to.Client, to.SessionID, to.Client)
 	if err != nil {
@@ -179,7 +179,7 @@ func scanDeliveries(rows *sql.Rows) ([]Delivery, error) {
 	deliveries := make([]Delivery, 0)
 	for rows.Next() {
 		var delivery Delivery
-		err := rows.Scan(&delivery.ID, &delivery.TargetSession, &delivery.Message.ID, &delivery.Message.Role, &delivery.Message.Text)
+		err := rows.Scan(&delivery.ID, &delivery.TargetSession, &delivery.Source, &delivery.Message.ID, &delivery.Message.Role, &delivery.Message.Text)
 		if err != nil {
 			return nil, errors.Join(fmt.Errorf("读取消息字段: %w", err), rows.Close())
 		}

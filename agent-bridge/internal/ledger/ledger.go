@@ -63,6 +63,7 @@ type Message struct {
 
 // Delivery 是目标端待处理的一条消息，ID 也用于提交回执。
 type Delivery struct {
+	Source        string  `json:"source"`
 	ID            int64   `json:"id"`
 	TargetSession string  `json:"targetSession"`
 	Message       Message `json:"message"`
