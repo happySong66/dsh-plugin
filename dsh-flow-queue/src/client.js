@@ -209,6 +209,133 @@ window.__ModuleLoader__.load({
       readErrorTitle: '读取队列文件失败',
       dismiss: '关闭提示',
       noTasks: '计划里没有任务。',
+
+      // 无人值守、补询与夜间运维
+      confirmationTitle: '末尾状态与补询',
+      confirmationEnabled: '漏标时发送一次短确认（补询）',
+      formatToleranceLabel: '容错解析末尾状态（成对加粗、✅、单行代码块）',
+      confirmationTimeout: '补询等待时间（秒）',
+      confirmationMaxAttempts: '每次开发尝试最多补询（次）',
+      confirmationMaxHint: '最多一次；0 表示不补询。补询独立于普通重试，不扣开发尝试或接管次数，但耗时计入阶段与任务。',
+      confirmationPromptOnly: '当前宿主无法按轮强制禁用工具，补询将以“仅提示约束”发送；可在此关闭补询。',
+      confirmationEnforced: '宿主支持会话级工具限制，补询期间会强制禁用工具。',
+      confirmationFrozenHint: '运行中的任务冻结执行计划；保存后对之后开始或手动重试的任务生效。',
+      unattendedTitle: '无人值守与模型接管',
+      unattendedEnabled: '启用无人值守阶段策略',
+      policyExclusive:
+        '无人值守阶段策略与“失败后自动重试”互斥：启用后按阶段尝试次数执行（含首次正式派发，使用新会话），不再叠加原恢复的 5 次；原退避时间与空闲超时仍复用。原自动重试开关关闭时不会自动重派或接管。',
+      onFailureLabel: '失败后的处理',
+      onFailureStop: '停止队列（沿用阻塞语义）',
+      onFailureDefer: '挂起当前任务并继续独立任务',
+      onFailureFallback: '备用模型依次接管，仍失败则挂起',
+      sessionMinutes: '单会话硬超时（分钟）',
+      taskMinutes: '任务总时限（分钟）',
+      inputMinutes: '等待用户输入超时（分钟）',
+      sameErrorLimit: '连续相同错误上限（次）',
+      primaryTitle: '主阶段（含首次正式开发）',
+      primaryAttempts: '主阶段尝试次数（含首次）',
+      primaryMinutes: '主阶段时长（分钟）',
+      fallbacksTitle: '备用模型接管链',
+      addFallback: '添加备用模型',
+      removeFallback: '移除',
+      moveUp: '上移',
+      moveDown: '下移',
+      fallbackModel: '备用模型',
+      fallbackRemote: '远程（云端，消耗日预算）',
+      fallbackAttempts: '尝试次数',
+      fallbackMinutes: '时长（分钟）',
+      allowCloudLabel: '允许自动云端授权（远程备用阶段）',
+      allowCloudHint:
+        '关闭后不会向远程模型发送任何请求或摘录。开启后，远程备用阶段会发送：原始任务要求、公共规则、验收条件、失败摘要、工作区修改路径、已执行检查与脱敏摘录（不含密钥）；需显式开启并设置每日次数上限，未接入计费接口时只显示次数。',
+      dailyCloudLimit: '每日远程接管上限（次）',
+      dailyCloudLimitHint: '按工作区本地自然日持久计数，跨队列、归档与重启不重置；0 表示禁用。',
+      consecutiveFailures: '连续失败触发健康检查（个任务）',
+      fallbackEmpty: '备用链为空：耗尽主阶段后按失败策略挂起。',
+      effectiveScopeTitle: '生效范围预览',
+      effectiveScopeFrozen: '保存后：新任务与手动重试使用新计划；运行中的任务保持冻结。',
+      effectiveScopeImmediate: '立即生效：暂停队列、撤销云端授权、收紧每日预算。',
+      effectiveScopeDeps:
+        '启用无人值守后，未标注 dependsOn 的任务会被视为相互独立；启用前请为有顺序关系的任务标注实际依赖。',
+      dependsWarningTitle: '启用无人值守前请标注实际依赖',
+      dependsWarningBody:
+        '启用后，已挂起的任务会被跳过，无依赖且可执行的任务继续运行。依赖独立不能证明文件互不影响；未标注 dependsOn 的任务会被视为独立任务。',
+      dependsLabel: '依赖任务编号',
+      dependsHint: '逗号分隔，例如 T27,T28。必须指向队列中已有编号，允许前向引用，不能自依赖或成环。',
+      allowCloudTask: '禁止本任务使用云端',
+      allowCloudTaskHint: '勾选后本任务不会进入远程备用阶段；若同时显式指定远程模型，派发前会提示冲突。',
+      taskMinutesOverride: '本任务总时限（分钟，留空用队列默认）',
+      noAutoRetryLabel: '禁止自动重做（有不可重复副作用）',
+      noAutoRetryHint: '失败后不自动重试或接管，由人工核实后处理。',
+      nightSummaryTitle: '夜间摘要',
+      summaryDone: '已完成',
+      summaryLocal: '本地完成',
+      summaryRemote: '远程完成',
+      summaryRunning: '运行中',
+      summaryDeferred: '待处理',
+      summaryWaitingDependency: '等待依赖',
+      summaryPending: '未开始',
+      summaryElapsed: '总耗时',
+      summaryTakeovers: '接管次数',
+      summaryTotal: '总数',
+      phaseHalted: '运行结束，待处理',
+      phaseSuspended: '安全暂停',
+      phaseSystemPaused: '系统暂停',
+      headlineHalted: '没有可运行的任务，仍有待处理或等待依赖项',
+      haltedHint: '已停止轮询派发。处理或重试挂起项后，依赖它的任务会自动解锁。',
+      blockedTitleSafety: '队列因安全原因暂停，未自动继续。',
+      blockedHelpSafety: '请核对涉及文件与会话后确认已处理，再继续独立任务；插件不会清理或覆盖用户修改。',
+      residueFiles: '涉及文件',
+      ackResidue: '确认已处理，继续独立任务',
+      ackSuccess: '已确认现场，继续调度独立任务。',
+      systemPauseTitle: '系统暂停，等待健康探测',
+      systemPauseNext: '下次探测',
+      systemPauseHint:
+        '探测只检查模型目录、工作区可写性与调度连接，不会创建真实开发任务或付费请求。探测恢复只解除系统暂停，不解除人工暂停。',
+      suspendReasonLabel: '挂起原因',
+      suspendQuestionLabel: '待回答的问题',
+      taskConflictLabel: '模型与云端禁止配置冲突',
+      retrySelected: '批量重试选中项',
+      selectForRetry: '选择以便批量重试',
+      selectedCount: '已选 {n} 项',
+      retryModelLabel: '本次重试指定模型',
+      retryWithModel: '指定模型重试',
+      defaultStage: '阶段',
+      stageLabel: '阶段',
+      actualModelLabel: '实际模型',
+      elapsedLabel: '耗时',
+      nextActionLabel: '下一动作',
+      dependenciesLabel: '依赖',
+      takeoversLabel: '接管次数',
+      batchRetrySuccess: '已安排重试选中项。',
+      noRetrySelection: '请先勾选已挂起的任务。',
+      capabilityTitle: '宿主能力与降级',
+      capabilityCancel: '停止当前会话',
+      capabilityState: '等待输入/审批状态',
+      capabilityEvents: '会话事件读取',
+      capabilityTools: '补询按轮禁用工具',
+      capabilityProtocol: '压缩后持久短协议',
+      capabilityBilling: '费用预算',
+      capabilityAvailable: '可用',
+      capabilityDegraded: '降级/不可用',
+      capabilityPromptOnly: '仅提示约束（运行中会话无法强制禁用工具）',
+      capabilityCountOnly: '仅计数，不承诺金额封顶',
+      phaseConfirming: '补询确认中',
+      phaseRecovering: '恢复/重试中',
+      confirmToolsEnforced: '已强制禁用工具',
+      confirmToolsPromptOnly: '仅提示约束',
+      confirmUsedLabel: '补询已用',
+      taskStatePending: '未开始',
+      taskStateRunning: '运行中',
+      taskStateConfirming: '补询确认中',
+      taskStateRecovering: '恢复中',
+      taskStateDeferred: '待处理',
+      taskStateWaiting: '等待依赖',
+      taskStateDone: '已完成',
+      supplementPrompt: '补充要求',
+      editModelConflict: '模型冲突：任务禁止云端但显式指定了远程或来源不明模型。',
+      blockedDefaultTitle: '这一项没有通过自动检查，队列已停止。',
+      waitingTitle: '等待用户输入',
+      waitingQuestion: '当前问题',
     };
 
     const en = {
@@ -399,6 +526,142 @@ window.__ModuleLoader__.load({
       readErrorTitle: 'Couldn’t read the queue file',
       dismiss: 'Dismiss',
       noTasks: 'The plan has no tasks.',
+
+      confirmationTitle: 'Final state and confirmation',
+      confirmationEnabled: 'Send one short confirmation when the marker is missing',
+      formatToleranceLabel: 'Tolerate marker formatting (paired bold, ✅, single-line fenced block)',
+      confirmationTimeout: 'Confirmation timeout (seconds)',
+      confirmationMaxAttempts: 'Confirmations per development attempt',
+      confirmationMaxHint:
+        'At most one; 0 disables confirmation. Confirmation is independent of ordinary retries and does not consume attempts or takeovers, but its time counts toward stage and task limits.',
+      confirmationPromptOnly:
+        'This host cannot force-disable tools per turn; confirmation falls back to prompt-only wording. You can turn confirmation off here.',
+      confirmationEnforced:
+        'The host supports session-scoped tool restrictions; tools are force-disabled during confirmation.',
+      confirmationFrozenHint:
+        'Running tasks keep a frozen plan; saved changes apply to tasks started or manually retried later.',
+      unattendedTitle: 'Unattended execution and model takeover',
+      unattendedEnabled: 'Enable unattended stage policy',
+      policyExclusive:
+        'Unattended stage policy and automatic retries are mutually exclusive: stages count formal dispatches (including the first) and retry in fresh sessions instead of adding the old five recoveries. Original backoff delays and idle timeout are still reused. When automatic retry is off, nothing is redispatched or taken over automatically.',
+      onFailureLabel: 'After final failure',
+      onFailureStop: 'Stop the queue (legacy blocked behaviour)',
+      onFailureDefer: 'Suspend this task and continue independent tasks',
+      onFailureFallback: 'Take over with fallback models in order, then suspend',
+      sessionMinutes: 'Hard per-session timeout (minutes)',
+      taskMinutes: 'Total task limit (minutes)',
+      inputMinutes: 'Waiting-for-input timeout (minutes)',
+      sameErrorLimit: 'Consecutive same-error limit',
+      primaryTitle: 'Primary stage (includes first formal dispatch)',
+      primaryAttempts: 'Primary attempts (including first)',
+      primaryMinutes: 'Primary stage duration (minutes)',
+      fallbacksTitle: 'Fallback takeover chain',
+      addFallback: 'Add fallback model',
+      removeFallback: 'Remove',
+      moveUp: 'Move up',
+      moveDown: 'Move down',
+      fallbackModel: 'Fallback model',
+      fallbackRemote: 'Remote (cloud, consumes daily budget)',
+      fallbackAttempts: 'Attempts',
+      fallbackMinutes: 'Duration (minutes)',
+      allowCloudLabel: 'Allow automatic cloud authorization (remote fallback stages)',
+      allowCloudHint:
+        'When off, no request or excerpt is sent to a remote model. When enabled, remote fallback stages send the original task requirements, shared rules, acceptance conditions, failure summary, changed file paths, executed checks and sanitized excerpts (no secrets). Enable explicitly and set a daily count limit; without a billing API only counts are shown.',
+      dailyCloudLimit: 'Daily remote takeover limit (count)',
+      dailyCloudLimitHint:
+        'Persisted per workspace local calendar day across queues, archives and restarts. 0 disables remote stages.',
+      consecutiveFailures: 'Consecutive failed tasks before health check',
+      fallbackEmpty: 'No fallback models: exhausting the primary stage suspends according to the failure policy.',
+      effectiveScopeTitle: 'Effective scope preview',
+      effectiveScopeFrozen: 'After saving: new tasks and manual retries use the new plan; running tasks stay frozen.',
+      effectiveScopeImmediate:
+        'Immediate: pausing the queue, revoking cloud authorization, tightening the daily budget.',
+      effectiveScopeDeps:
+        'With unattended mode, tasks without dependsOn are treated as independent. Mark real dependencies before enabling it.',
+      dependsWarningTitle: 'Mark real dependencies before enabling unattended mode',
+      dependsWarningBody:
+        'Suspended tasks will be skipped so runnable independent tasks can continue. Independent dependencies do not prove files do not overlap; tasks without dependsOn are treated as independent.',
+      dependsLabel: 'Dependency task IDs',
+      dependsHint:
+        'Comma-separated, e.g. T27,T28. Must reference existing IDs; forward references are allowed; self/duplicate/cycles are rejected.',
+      allowCloudTask: 'Forbid cloud for this task',
+      allowCloudTaskHint:
+        'When checked this task never enters remote fallback stages. Explicitly selecting a remote/unknown-source model prompts a conflict before dispatch.',
+      taskMinutesOverride: 'Task total limit (minutes, blank uses queue default)',
+      noAutoRetryLabel: 'Disable automatic redo (non-repeatable side effects)',
+      noAutoRetryHint:
+        'After failure the task is not retried or taken over automatically; verify and handle it manually.',
+      nightSummaryTitle: 'Overnight summary',
+      summaryDone: 'Done',
+      summaryLocal: 'Local done',
+      summaryRemote: 'Remote done',
+      summaryRunning: 'Running',
+      summaryDeferred: 'Pending action',
+      summaryWaitingDependency: 'Waiting on dependency',
+      summaryPending: 'Not started',
+      summaryElapsed: 'Total time',
+      summaryTakeovers: 'Takeovers',
+      summaryTotal: 'Total',
+      phaseHalted: 'Run ended, items pending',
+      phaseSuspended: 'Safely paused',
+      phaseSystemPaused: 'System paused',
+      headlineHalted: 'Nothing runnable remains; deferred or dependency-waiting items are left',
+      haltedHint: 'Dispatch polling stopped. Retry or resolve a suspended item to unlock its dependents.',
+      blockedTitleSafety: 'The queue paused for safety and did not continue.',
+      blockedHelpSafety:
+        'Review the involved files and session, confirm they are handled, then continue independent tasks. The plugin never cleans or overwrites user changes.',
+      residueFiles: 'Involved files',
+      ackResidue: 'Confirm handled and continue independent tasks',
+      ackSuccess: 'Scene confirmed; continuing independent tasks.',
+      systemPauseTitle: 'System paused; waiting for health probe',
+      systemPauseNext: 'Next probe',
+      systemPauseHint:
+        'Probes only check the model catalog, workspace writability and scheduler connection. They never start real tasks or paid requests. Recovery only lifts a system pause, never a manual pause.',
+      suspendReasonLabel: 'Suspend reason',
+      suspendQuestionLabel: 'Question awaiting an answer',
+      taskConflictLabel: 'Model conflicts with cloud prohibition',
+      retrySelected: 'Retry selected',
+      selectForRetry: 'Select for batch retry',
+      selectedCount: '{n} selected',
+      retryModelLabel: 'Model for this retry',
+      retryWithModel: 'Retry with model',
+      defaultStage: 'Stage',
+      stageLabel: 'Stage',
+      actualModelLabel: 'Actual model',
+      elapsedLabel: 'Elapsed',
+      nextActionLabel: 'Next action',
+      dependenciesLabel: 'Dependencies',
+      takeoversLabel: 'Takeovers',
+      batchRetrySuccess: 'Selected tasks scheduled for retry.',
+      noRetrySelection: 'Select suspended tasks first.',
+      capabilityTitle: 'Host capabilities and degradation',
+      capabilityCancel: 'Stop current session',
+      capabilityState: 'Waiting input/approval state',
+      capabilityEvents: 'Session event reading',
+      capabilityTools: 'Per-turn tool disabling for confirmation',
+      capabilityProtocol: 'Persistent protocol after compaction',
+      capabilityBilling: 'Cost budget',
+      capabilityAvailable: 'Available',
+      capabilityDegraded: 'Degraded/unavailable',
+      capabilityPromptOnly: 'Prompt-only constraint (cannot force-disable tools on live sessions)',
+      capabilityCountOnly: 'Count-only; no monetary cap promised',
+      phaseConfirming: 'Confirming',
+      phaseRecovering: 'Recovering/retrying',
+      confirmToolsEnforced: 'Tools force-disabled',
+      confirmToolsPromptOnly: 'Prompt-only constraint',
+      confirmUsedLabel: 'Confirmations used',
+      taskStatePending: 'Not started',
+      taskStateRunning: 'Running',
+      taskStateConfirming: 'Confirming',
+      taskStateRecovering: 'Recovering',
+      taskStateDeferred: 'Pending action',
+      taskStateWaiting: 'Waiting on dependency',
+      taskStateDone: 'Done',
+      supplementPrompt: 'Supplement requirements',
+      editModelConflict: 'Model conflict: this task forbids cloud but names a remote/unknown-source model.',
+      blockedDefaultTitle: 'This task did not pass the automatic check; the queue has stopped.',
+      waitingTitle: 'Waiting for user input',
+      waitingQuestion: 'Current question',
     };
 
     const CSS = `
@@ -565,6 +828,10 @@ window.__ModuleLoader__.load({
 .fq-emptyIcon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-brand-primary);margin-bottom:10px}
 .fq-workspaceEmpty{display:flex;align-items:center;justify-content:center;min-height:240px;color:var(--dsw-alias-label-secondary);text-align:center}
 .fq-help .fq-code{margin:0 0 8px}
+.fq-sep{border:0;border-top:1px solid var(--dsw-alias-border-l1);margin:6px 0}
+.fq-fallback{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.fq-scope{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:4px}
+.fq-summaryGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:820px){
   .fq-grid{grid-template-columns:minmax(0,1fr);gap:16px}
   .fq-workspaceList{flex-direction:row;overflow-x:auto;padding-bottom:2px}
@@ -734,9 +1001,21 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function formatDuration(ms) {
+      if (!Number.isFinite(ms) || ms <= 0) return '0s';
+      const total = Math.round(ms / 1000);
+      if (total < 60) return total + 's';
+      const minutes = Math.floor(total / 60);
+      const seconds = total % 60;
+      if (minutes < 60) return minutes + 'm' + (seconds ? ' ' + seconds + 's' : '');
+      const hours = Math.floor(minutes / 60);
+      return hours + 'h ' + (minutes % 60) + 'm';
+    }
+
     function badgeTone(phase, enabled, waiting) {
       if (phase === 'done') return 'success';
       if (phase === 'blocked') return 'error';
+      if (phase === 'halted') return 'warn';
       if (phase === 'running' || phase === 'creating') return enabled ? 'brand' : 'warn';
       if (phase === 'ready') return enabled ? (waiting ? 'warn' : 'brand') : 'idle';
       return 'idle';
@@ -747,7 +1026,13 @@ window.__ModuleLoader__.load({
       const q = workspace.queue;
       if (!q) return t('noQueue');
       if (q.phase === 'done') return t('phaseDone');
-      if (q.phase === 'blocked') return t('phaseBlocked');
+      if (q.phase === 'halted') return t('phaseHalted');
+      if (q.phase === 'blocked')
+        return q.pause?.kind === 'safety'
+          ? t('phaseSuspended')
+          : q.pause?.kind === 'system'
+            ? t('phaseSystemPaused')
+            : t('phaseBlocked');
       if (q.phase === 'retry_wait') return q.enabled ? t('retryWait') : t('phasePaused');
       if (['replacing', 'recovering'].includes(q.phase)) return t(q.phase);
       if (q.phase === 'creating') return t('phaseCreating');
@@ -776,7 +1061,13 @@ window.__ModuleLoader__.load({
     function headlineFor(workspace, t) {
       const q = workspace.queue;
       if (q.phase === 'done') return t('headlineDone');
-      if (q.phase === 'blocked') return t('headlineBlocked');
+      if (q.phase === 'halted') return t('headlineHalted');
+      if (q.phase === 'blocked')
+        return q.pause?.kind === 'safety'
+          ? t('blockedTitleSafety')
+          : q.pause?.kind === 'system'
+            ? t('systemPauseTitle')
+            : t('headlineBlocked');
       if (q.phase === 'retry_wait') return q.enabled ? t('retryWait') : t('phasePaused');
       if (['replacing', 'recovering'].includes(q.phase)) return t(q.phase);
       if (q.phase === 'creating') return t('headlineCreating');
@@ -843,6 +1134,7 @@ window.__ModuleLoader__.load({
       workspaceId,
       index,
       task,
+      q,
       t,
       history,
       session,
@@ -851,6 +1143,7 @@ window.__ModuleLoader__.load({
       modelChoices,
       permissionOptions,
       onChanged,
+      onRetry,
     }) {
       const [detail, setDetail] = useState(null);
       const [failure, setFailure] = useState(null);
@@ -863,6 +1156,9 @@ window.__ModuleLoader__.load({
       const [confirmDelete, setConfirmDelete] = useState(false);
       const [deleting, setDeleting] = useState(false);
       const [deleteError, setDeleteError] = useState(null);
+      const [retryModel, setRetryModel] = useState('');
+      const [retrying, setRetrying] = useState(false);
+      const [retryError, setRetryError] = useState(null);
       useEffect(() => {
         let stopped = false;
         const controller = new AbortController();
@@ -908,11 +1204,29 @@ window.__ModuleLoader__.load({
           evidence: detail.evidence || '',
           model: currentModelKey,
           permission: detail.permission || '',
+          dependsOn: (detail.dependsOn || []).join(','),
+          denyCloud: detail.allowCloud === false,
+          taskMinutes: detail.taskMinutes ?? '',
+          noAutoRetry: Boolean(detail.noAutoRetry),
         });
         setSaveError(null);
         setSaved(false);
         setConfirmDelete(false);
         setEditing(true);
+      }
+
+      async function retryWithModel() {
+        if (!onRetry || retrying) return;
+        setRetrying(true);
+        setRetryError(null);
+        try {
+          const choice = editModelChoices.find((item) => item.key === retryModel);
+          await onRetry(task.id, choice ? choice.selection : null);
+        } catch (error) {
+          setRetryError(String(error && error.message ? error.message : error));
+        } finally {
+          setRetrying(false);
+        }
       }
 
       async function saveEdit() {
@@ -925,12 +1239,20 @@ window.__ModuleLoader__.load({
         setSaveError(null);
         try {
           const modelChoice = editModelChoices.find((choice) => choice.key === draft.model);
+          const deps = parseDeps(draft.dependsOn);
           const patch = {
             title: draft.title.trim() || null,
             prompt: draft.prompt,
             evidence: draft.evidence.trim() || null,
             modelSelection: modelChoice ? modelChoice.selection : null,
             permission: draft.permission || null,
+            dependsOn: deps.length ? deps : null,
+            allowCloud: draft.denyCloud ? false : null,
+            taskMinutes:
+              draft.taskMinutes === '' || draft.taskMinutes === undefined || draft.taskMinutes === null
+                ? null
+                : Number(draft.taskMinutes),
+            noAutoRetry: draft.noAutoRetry ? true : null,
           };
           await requestJson(apiPath('edit'), {
             method: 'POST',
@@ -1015,6 +1337,58 @@ window.__ModuleLoader__.load({
                 onChange: (event) => setDraft({ ...draft, evidence: event.target.value }),
               }),
             ),
+            h(
+              'label',
+              { className: 'fq-field' },
+              h('span', { className: 'fq-fieldLabel' }, t('dependsLabel')),
+              h('span', { className: 'fq-fieldHint' }, t('dependsHint')),
+              h('input', {
+                className: 'fq-input',
+                value: draft.dependsOn || '',
+                placeholder: 'T27,T28',
+                disabled: saving,
+                onChange: (event) => setDraft({ ...draft, dependsOn: event.target.value }),
+              }),
+            ),
+            h(
+              'label',
+              { className: 'fq-field' },
+              h('span', { className: 'fq-fieldLabel' }, t('taskMinutesOverride')),
+              h('input', {
+                className: 'fq-input',
+                type: 'number',
+                min: 1,
+                max: 10080,
+                step: 1,
+                value: draft.taskMinutes ?? '',
+                disabled: saving,
+                onChange: (event) => setDraft({ ...draft, taskMinutes: event.target.value }),
+              }),
+            ),
+            h(
+              'label',
+              { className: 'fq-formRow' },
+              h('input', {
+                type: 'checkbox',
+                checked: Boolean(draft.denyCloud),
+                disabled: saving,
+                onChange: (event) => setDraft({ ...draft, denyCloud: event.target.checked }),
+              }),
+              h('span', { className: 'fq-fieldLabel' }, t('allowCloudTask')),
+            ),
+            h('span', { className: 'fq-fieldHint' }, t('allowCloudTaskHint')),
+            h(
+              'label',
+              { className: 'fq-formRow' },
+              h('input', {
+                type: 'checkbox',
+                checked: Boolean(draft.noAutoRetry),
+                disabled: saving,
+                onChange: (event) => setDraft({ ...draft, noAutoRetry: event.target.checked }),
+              }),
+              h('span', { className: 'fq-fieldLabel' }, t('noAutoRetryLabel')),
+            ),
+            h('span', { className: 'fq-fieldHint' }, t('noAutoRetryHint')),
             h(
               'label',
               { className: 'fq-field' },
@@ -1135,7 +1509,118 @@ window.__ModuleLoader__.load({
               h('span', { className: 'fq-detailLabel' }, t('evidenceNote')),
             )
           : null,
+        task.dependsOn?.length
+          ? h(
+              'div',
+              { className: 'fq-evidence' },
+              h('span', { className: 'fq-detailLabel' }, t('dependenciesLabel')),
+              h('code', { className: 'fq-mono' }, task.dependsOn.join(', ')),
+            )
+          : null,
+        task.allowCloud === false
+          ? h('div', { className: 'fq-evidence' }, h('span', { className: 'fq-detailLabel' }, t('allowCloudTask')))
+          : null,
+        task.taskMinutes !== undefined
+          ? h(
+              'div',
+              { className: 'fq-evidence' },
+              h('span', { className: 'fq-detailLabel' }, t('taskMinutesOverride')),
+              h('span', null, String(task.taskMinutes) + ' 分钟'),
+            )
+          : null,
+        task.noAutoRetry
+          ? h('div', { className: 'fq-evidence' }, h('span', { className: 'fq-detailLabel' }, t('noAutoRetryLabel')))
+          : null,
+        task.conflict
+          ? h(
+              'div',
+              { className: 'fq-blocked', role: 'alert' },
+              h(
+                'div',
+                { className: 'fq-blockedBody' },
+                h('strong', null, t('taskConflictLabel')),
+                h('pre', { className: 'fq-errorText' }, task.conflict),
+              ),
+            )
+          : null,
+        task.suspend
+          ? h(
+              'div',
+              { className: 'fq-blocked', role: 'status' },
+              h(
+                'div',
+                { className: 'fq-blockedBody' },
+                h('strong', null, t('suspendReasonLabel') + ' · ' + (task.suspend.reason || '')),
+                task.suspend.question
+                  ? h(
+                      'div',
+                      null,
+                      h('div', { className: 'fq-detailLabel' }, t('suspendQuestionLabel')),
+                      h('pre', { className: 'fq-pre' }, task.suspend.question),
+                    )
+                  : null,
+                task.suspend.message ? h('p', null, task.suspend.message) : null,
+                task.suspend.files?.length
+                  ? h('p', null, t('residueFiles') + '：' + task.suspend.files.join(', '))
+                  : null,
+              ),
+            )
+          : null,
+        task.suspendHistory?.length
+          ? h(
+              'details',
+              { className: 'fq-muted' },
+              h('summary', null, t('suspendReasonLabel') + ' (' + task.suspendHistory.length + ')'),
+              ...task.suspendHistory.map((entry, i) =>
+                h(
+                  'div',
+                  { key: i, style: { overflowWrap: 'anywhere', marginTop: '4px' } },
+                  h('span', { className: 'fq-detailLabel' }, (entry.reason || '') + ' · ' + formatDate(entry.at) + ' '),
+                  entry.session
+                    ? h(
+                        'button',
+                        { type: 'button', className: 'fq-link', onClick: () => onOpenSession(entry.session) },
+                        entry.session,
+                      )
+                    : null,
+                  entry.question ? h('pre', { className: 'fq-pre' }, entry.question) : null,
+                ),
+              ),
+            )
+          : null,
+        task.state === 'deferred' && !q?.legacy && onRetry
+          ? h(
+              'div',
+              { className: 'fq-confirm', role: 'group', 'aria-label': t('retryWithModel') },
+              h('h4', null, t('retryWithModel')),
+              h(
+                'div',
+                { className: 'fq-formRow' },
+                h(
+                  'select',
+                  {
+                    className: 'fq-select',
+                    style: { maxWidth: '300px' },
+                    value: retryModel,
+                    disabled: retrying,
+                    onChange: (event) => setRetryModel(event.target.value),
+                  },
+                  h('option', { value: '' }, t('modelDefaultOption')),
+                  ...editModelChoices.map((choice) =>
+                    h('option', { key: choice.key, value: choice.key }, choice.label),
+                  ),
+                ),
+                h(
+                  Button,
+                  { variant: 'primary', icon: 'retry', disabled: retrying, onClick: retryWithModel },
+                  retrying ? t('needing') : t('retryWithModel'),
+                ),
+              ),
+              retryError ? h('p', { className: 'fq-errorText' }, retryError) : null,
+            )
+          : null,
         saved ? h('p', { className: 'fq-muted' }, t('editSaved')) : null,
+        !history && task.log?.length ? recoveryLog(task.log, t, onOpenSession) : null,
         confirmDelete
           ? h(
               'div',
@@ -1170,6 +1655,9 @@ window.__ModuleLoader__.load({
           { className: 'fq-taskFoot' },
           history && history.finished ? h('span', null, t('finishedAt') + ' ' + formatDate(history.finished)) : null,
           editable && detail
+            ? h('button', { type: 'button', className: 'fq-link', onClick: beginEdit }, t('supplementPrompt'))
+            : null,
+          editable && detail
             ? h('button', { type: 'button', className: 'fq-link', onClick: beginEdit }, t('editTask'))
             : null,
           editable && detail
@@ -1197,10 +1685,18 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function QueueSettings({ q, t, pending, run }) {
-      const [draft, setDraft] = useState(q.retry);
+    function modelKeyOf(selection) {
+      return selection ? selection.provider + '\u0000' + selection.model : '';
+    }
+
+    function QueueSettings({ q, t, pending, run, modelChoices = [], capabilities }) {
+      const [draft, setDraft] = useState(() => JSON.parse(JSON.stringify(q.retry)));
+      const [conf, setConf] = useState(() => JSON.parse(JSON.stringify(q.confirmation || q.confirmationDefaults)));
+      const [un, setUn] = useState(() => JSON.parse(JSON.stringify(q.unattended || q.unattendedDefaults)));
       const [rules, setRules] = useState(q.rules);
       const update = (key, value) => setDraft((old) => ({ ...old, [key]: value }));
+      const updateConf = (key, value) => setConf((old) => ({ ...old, [key]: value }));
+      const updateUn = (key, value) => setUn((old) => ({ ...old, [key]: value }));
       const toggle = (key, label) =>
         h(
           'label',
@@ -1228,6 +1724,50 @@ window.__ModuleLoader__.load({
       const field = (key, min = 0, max = 50) => number(t(key), draft[key], min, max, (value) => update(key, value));
       const count = Math.min(50, Math.max(0, Number(draft.maxAttempts) || 0));
       const delays = Array.from({ length: count }, (_, i) => draft.delaysSeconds[i] ?? draft.delaysSeconds.at(-1));
+
+      const choicesFor = (current) => {
+        const list = Array.isArray(modelChoices) ? modelChoices.slice() : [];
+        const key = modelKeyOf(current);
+        if (key && !list.some((choice) => choice.key === key))
+          list.push({
+            key,
+            label: current.provider + ' · ' + current.model,
+            selection: current,
+          });
+        return list;
+      };
+      function fallbackSelection(key, old) {
+        if (!key) return old || null;
+        const choice = choicesFor(old).find((item) => item.key === key);
+        return choice ? choice.selection : old;
+      }
+      function updateFallback(index, patch) {
+        setUn((oldState) => {
+          const list = oldState.fallbacks.slice();
+          list[index] = { ...list[index], ...patch };
+          return { ...oldState, fallbacks: list };
+        });
+      }
+      function moveFallback(index, delta) {
+        setUn((oldState) => {
+          const list = oldState.fallbacks.slice();
+          const target = index + delta;
+          if (target < 0 || target >= list.length) return oldState;
+          [list[index], list[target]] = [list[target], list[index]];
+          return { ...oldState, fallbacks: list };
+        });
+      }
+      function addFallback() {
+        const first = Array.isArray(modelChoices) && modelChoices[0] ? modelChoices[0].selection : null;
+        setUn((oldState) => ({
+          ...oldState,
+          fallbacks: [...oldState.fallbacks, { modelSelection: first, remote: true, attempts: 1, minutes: 20 }],
+        }));
+      }
+      function removeFallback(index) {
+        setUn((oldState) => ({ ...oldState, fallbacks: oldState.fallbacks.filter((_, i) => i !== index) }));
+      }
+
       function save(e) {
         e.preventDefault();
         const retry = draft.enabled
@@ -1239,8 +1779,176 @@ window.__ModuleLoader__.load({
                 : q.retry.maxSessionReplacements,
             }
           : { ...q.retry, enabled: false, idleTimeoutMinutes: draft.idleTimeoutMinutes };
-        run('settings', undefined, t('settingsSaved'), { settings: { retry, rules } });
+        const confirmation = {
+          enabled: Boolean(conf.enabled),
+          formatTolerance: Boolean(conf.formatTolerance),
+          timeoutSeconds: Number(conf.timeoutSeconds),
+          maxAttempts: Number(conf.maxAttempts),
+        };
+        const unattended = {
+          enabled: Boolean(un.enabled),
+          onFailure: un.onFailure,
+          sessionMinutes: Number(un.sessionMinutes),
+          taskMinutes: Number(un.taskMinutes),
+          inputMinutes: Number(un.inputMinutes),
+          sameErrorLimit: Number(un.sameErrorLimit),
+          primary: { attempts: Number(un.primary.attempts), minutes: Number(un.primary.minutes) },
+          fallbacks: (un.fallbacks || []).map((fb) => ({
+            modelSelection: fb.modelSelection
+              ? {
+                  provider: fb.modelSelection.provider,
+                  model: fb.modelSelection.model,
+                  ...(fb.modelSelection.reasoningEffort ? { reasoningEffort: fb.modelSelection.reasoningEffort } : {}),
+                }
+              : undefined,
+            remote: fb.remote !== false,
+            attempts: Number(fb.attempts),
+            minutes: Number(fb.minutes),
+          })),
+          allowCloud: Boolean(un.allowCloud),
+          dailyCloudLimit: Number(un.dailyCloudLimit),
+          consecutiveFailures: Number(un.consecutiveFailures),
+        };
+        run('settings', undefined, t('settingsSaved'), {
+          settings: { retry, rules, confirmation, unattended },
+        });
       }
+
+      const onFailureText = (value) =>
+        value === 'stop' ? t('onFailureStop') : value === 'defer' ? t('onFailureDefer') : t('onFailureFallback');
+      const previewLines = [
+        t('effectiveScopeFrozen'),
+        t('effectiveScopeImmediate'),
+        un.enabled
+          ? '无人值守：' +
+            onFailureText(un.onFailure) +
+            ' · 主阶段 ' +
+            un.primary.attempts +
+            ' 次/' +
+            un.primary.minutes +
+            ' 分 · 备用阶段 ' +
+            (un.fallbacks?.length || 0) +
+            ' 个' +
+            (un.allowCloud ? ' · 已授权云端，日限额 ' + un.dailyCloudLimit : ' · 未授权云端') +
+            ' · 单会话 ' +
+            un.sessionMinutes +
+            ' 分 · 任务 ' +
+            un.taskMinutes +
+            ' 分 · 输入 ' +
+            un.inputMinutes +
+            ' 分 · 同错 ' +
+            un.sameErrorLimit +
+            ' 次 · 连续失败 ' +
+            un.consecutiveFailures +
+            ' 个触发健康检查'
+          : '无人值守未启用：沿用失败后自动重试（或人工处理）。',
+        conf.enabled
+          ? '补询：开启 · ' +
+            conf.timeoutSeconds +
+            ' 秒 · 每次最多 ' +
+            conf.maxAttempts +
+            ' 次 · ' +
+            (conf.formatTolerance ? '格式容错' : '严格匹配')
+          : '补询：关闭。',
+        draft.enabled ? '自动重试：开启 · 最多 ' + draft.maxAttempts + ' 次' : '自动重试：关闭（不自动重派或接管）。',
+        t('effectiveScopeDeps'),
+      ];
+      const capLine = capabilities
+        ? t('capabilityTitle') +
+          '：' +
+          t('capabilityCancel') +
+          (capabilities.hostCancel ? ' ✓' : ' ✗') +
+          ' · ' +
+          t('capabilityState') +
+          (capabilities.hostState ? ' ✓' : ' ✗') +
+          ' · ' +
+          t('capabilityTools') +
+          (q.confirm?.toolsMode === 'prompt-only' ? '（' + t('capabilityPromptOnly') + '）' : ' ✓') +
+          ' · ' +
+          t('capabilityProtocol') +
+          (capabilities.persistentCompactionProtocol ? ' ✓' : ' ✗') +
+          ' · ' +
+          t('capabilityBilling') +
+          '（' +
+          t('capabilityCountOnly') +
+          '）'
+        : null;
+
+      const fallbackRows = (un.fallbacks || []).map((fb, index) =>
+        h(
+          'div',
+          { key: 'fallback-' + index, className: 'fq-fallback' },
+          h(
+            'div',
+            { className: 'fq-fields' },
+            h(
+              'label',
+              { className: 'fq-field' },
+              h('span', { className: 'fq-fieldLabel' }, t('fallbackModel')),
+              h(
+                'select',
+                {
+                  className: 'fq-select',
+                  value: modelKeyOf(fb.modelSelection),
+                  onChange: (e) =>
+                    updateFallback(index, { modelSelection: fallbackSelection(e.target.value, fb.modelSelection) }),
+                },
+                h('option', { value: '' }, t('modelDefaultOption')),
+                ...choicesFor(fb.modelSelection).map((choice) =>
+                  h('option', { key: choice.key, value: choice.key }, choice.label),
+                ),
+              ),
+            ),
+            number(t('fallbackAttempts'), fb.attempts, 1, 50, (value) => updateFallback(index, { attempts: value })),
+            number(t('fallbackMinutes'), fb.minutes, 1, 10080, (value) => updateFallback(index, { minutes: value })),
+          ),
+          h(
+            'div',
+            { className: 'fq-formRow' },
+            h(
+              'label',
+              { className: 'fq-formRow' },
+              h('input', {
+                type: 'checkbox',
+                checked: fb.remote !== false,
+                onChange: (e) => updateFallback(index, { remote: e.target.checked }),
+              }),
+              t('fallbackRemote'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'fq-link',
+                disabled: !!pending || index === 0,
+                onClick: () => moveFallback(index, -1),
+              },
+              t('moveUp'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'fq-link',
+                disabled: !!pending || index === (un.fallbacks || []).length - 1,
+                onClick: () => moveFallback(index, 1),
+              },
+              t('moveDown'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'fq-link fq-dangerLink',
+                disabled: !!pending,
+                onClick: () => removeFallback(index),
+              },
+              t('removeFallback'),
+            ),
+          ),
+        ),
+      );
+
       return h(
         'details',
         { className: 'fq-card' },
@@ -1251,9 +1959,11 @@ window.__ModuleLoader__.load({
           h(
             'span',
             { className: 'fq-muted' },
-            q.retry.enabled && q.retry.maxAttempts
-              ? t('maxAttempts') + ' · ' + q.retry.maxAttempts
-              : t('disabledRetry'),
+            (q.unattended?.enabled ? t('unattendedTitle') + ' · ' : '') +
+              (q.retry.enabled && q.retry.maxAttempts
+                ? t('maxAttempts') + ' · ' + q.retry.maxAttempts
+                : t('disabledRetry')) +
+              (q.confirmation?.enabled ? ' · ' + t('confirmationTitle') : ''),
           ),
           h(Icon, { name: 'chevron', className: 'fq-chev' }),
         ),
@@ -1272,6 +1982,7 @@ window.__ModuleLoader__.load({
               placeholder: t('rulesHint'),
             }),
           ),
+          h('strong', null, t('autoRetryLabel')),
           toggle('enabled', 'autoRetryLabel'),
           draft.enabled
             ? h(
@@ -1297,6 +2008,161 @@ window.__ModuleLoader__.load({
             : null,
           field('idleTimeoutMinutes', 1, 1440),
           h('span', { className: 'fq-fieldHint' }, t('settingsHint')),
+
+          h('hr', { className: 'fq-sep' }),
+          h('strong', null, t('confirmationTitle')),
+          h(
+            'label',
+            { className: 'fq-formRow' },
+            h('input', {
+              type: 'checkbox',
+              checked: Boolean(conf.enabled),
+              onChange: (e) => updateConf('enabled', e.target.checked),
+            }),
+            t('confirmationEnabled'),
+          ),
+          h(
+            'label',
+            { className: 'fq-formRow' },
+            h('input', {
+              type: 'checkbox',
+              checked: Boolean(conf.formatTolerance),
+              onChange: (e) => updateConf('formatTolerance', e.target.checked),
+            }),
+            t('formatToleranceLabel'),
+          ),
+          h(
+            'div',
+            { className: 'fq-fields' },
+            number(t('confirmationTimeout'), conf.timeoutSeconds, 1, 3600, (v) => updateConf('timeoutSeconds', v)),
+            number(t('confirmationMaxAttempts'), conf.maxAttempts, 0, 1, (v) => updateConf('maxAttempts', v)),
+          ),
+          h('span', { className: 'fq-fieldHint' }, t('confirmationMaxHint')),
+          h('span', { className: 'fq-fieldHint' }, t('confirmationFrozenHint')),
+          q.confirm?.status
+            ? h(
+                'div',
+                { className: 'fq-notice fq-notice--info' },
+                h(
+                  'div',
+                  { className: 'fq-noticeBody' },
+                  h(
+                    'div',
+                    { className: 'fq-noticeText' },
+                    t('phaseConfirming') +
+                      ' · ' +
+                      t('confirmUsedLabel') +
+                      ' ' +
+                      q.confirm.used +
+                      '/' +
+                      q.confirm.maxAttempts +
+                      ' · ' +
+                      (q.confirm.toolsMode === 'enforced' ? t('confirmToolsEnforced') : t('confirmToolsPromptOnly')),
+                  ),
+                ),
+              )
+            : null,
+          q.confirm?.toolsMode === 'prompt-only'
+            ? h('span', { className: 'fq-fieldHint' }, t('confirmationPromptOnly'))
+            : null,
+
+          h('hr', { className: 'fq-sep' }),
+          h('strong', null, t('unattendedTitle')),
+          h(
+            'label',
+            { className: 'fq-formRow' },
+            h('input', {
+              type: 'checkbox',
+              checked: Boolean(un.enabled),
+              onChange: (e) => updateUn('enabled', e.target.checked),
+            }),
+            t('unattendedEnabled'),
+          ),
+          h('span', { className: 'fq-fieldHint' }, t('policyExclusive')),
+          un.enabled
+            ? h(
+                'div',
+                { className: 'fq-form' },
+                h(
+                  'div',
+                  { className: 'fq-notice fq-notice--info' },
+                  h(
+                    'div',
+                    { className: 'fq-noticeBody' },
+                    h('strong', { className: 'fq-noticeText' }, t('dependsWarningTitle')),
+                    h('span', { className: 'fq-fieldHint' }, t('dependsWarningBody')),
+                  ),
+                ),
+                h(
+                  'label',
+                  { className: 'fq-field' },
+                  h('span', { className: 'fq-fieldLabel' }, t('onFailureLabel')),
+                  h(
+                    'select',
+                    {
+                      className: 'fq-select',
+                      value: un.onFailure,
+                      onChange: (e) => updateUn('onFailure', e.target.value),
+                    },
+                    h('option', { value: 'stop' }, t('onFailureStop')),
+                    h('option', { value: 'defer' }, t('onFailureDefer')),
+                    h('option', { value: 'fallback_then_defer' }, t('onFailureFallback')),
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'fq-fields' },
+                  number(t('sessionMinutes'), un.sessionMinutes, 1, 10080, (v) => updateUn('sessionMinutes', v)),
+                  number(t('taskMinutes'), un.taskMinutes, 1, 10080, (v) => updateUn('taskMinutes', v)),
+                  number(t('inputMinutes'), un.inputMinutes, 1, 10080, (v) => updateUn('inputMinutes', v)),
+                  number(t('sameErrorLimit'), un.sameErrorLimit, 1, 50, (v) => updateUn('sameErrorLimit', v)),
+                  number(t('consecutiveFailures'), un.consecutiveFailures, 1, 100, (v) =>
+                    updateUn('consecutiveFailures', v),
+                  ),
+                ),
+                h('strong', null, t('primaryTitle')),
+                h(
+                  'div',
+                  { className: 'fq-fields' },
+                  number(t('primaryAttempts'), un.primary.attempts, 1, 50, (v) =>
+                    updateUn('primary', { ...un.primary, attempts: v }),
+                  ),
+                  number(t('primaryMinutes'), un.primary.minutes, 1, 10080, (v) =>
+                    updateUn('primary', { ...un.primary, minutes: v }),
+                  ),
+                ),
+                h('strong', null, t('fallbacksTitle')),
+                ...fallbackRows,
+                (un.fallbacks || []).length ? null : h('span', { className: 'fq-fieldHint' }, t('fallbackEmpty')),
+                h(Button, { icon: 'plus', disabled: !!pending, onClick: addFallback }, t('addFallback')),
+                h(
+                  'label',
+                  { className: 'fq-formRow' },
+                  h('input', {
+                    type: 'checkbox',
+                    checked: Boolean(un.allowCloud),
+                    onChange: (e) => updateUn('allowCloud', e.target.checked),
+                  }),
+                  t('allowCloudLabel'),
+                ),
+                h('span', { className: 'fq-fieldHint' }, t('allowCloudHint')),
+                h(
+                  'div',
+                  { className: 'fq-fields' },
+                  number(t('dailyCloudLimit'), un.dailyCloudLimit, 0, 100000, (v) => updateUn('dailyCloudLimit', v)),
+                ),
+                h('span', { className: 'fq-fieldHint' }, t('dailyCloudLimitHint')),
+              )
+            : null,
+
+          h('hr', { className: 'fq-sep' }),
+          h(
+            'div',
+            { className: 'fq-scope' },
+            h('strong', null, t('effectiveScopeTitle')),
+            ...previewLines.map((line, i) => h('div', { key: i, className: 'fq-fieldHint' }, line)),
+            capLine ? h('div', { className: 'fq-fieldHint' }, capLine) : null,
+          ),
           h(
             'div',
             { className: 'fq-formRow' },
@@ -1308,7 +2174,9 @@ window.__ModuleLoader__.load({
                 variant: 'quiet',
                 disabled: !!pending,
                 onClick: () => {
-                  setDraft(q.retry);
+                  setDraft(JSON.parse(JSON.stringify(q.retry)));
+                  setConf(JSON.parse(JSON.stringify(q.confirmation || q.confirmationDefaults)));
+                  setUn(JSON.parse(JSON.stringify(q.unattended || q.unattendedDefaults)));
                   setRules(q.rules);
                 },
               },
@@ -1317,6 +2185,14 @@ window.__ModuleLoader__.load({
           ),
         ),
       );
+    }
+
+    function parseDeps(raw) {
+      const list = String(raw || '')
+        .split(/[,，\s]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+      return [...new Set(list)];
     }
 
     function TaskForm({ t, modelChoices, permissionOptions, pending, run, afterId, onClose }) {
@@ -1347,11 +2223,29 @@ window.__ModuleLoader__.load({
             ...choices.map((item) => h('option', { key: item.key, value: item.key }, item.label)),
           ),
         );
+      const check = (key, label, hint) =>
+        h(
+          'label',
+          { className: 'fq-formRow' },
+          h('input', {
+            type: 'checkbox',
+            checked: Boolean(draft[key]),
+            onChange: (e) => setDraft((old) => ({ ...old, [key]: e.target.checked })),
+          }),
+          h('span', { className: 'fq-fieldLabel' }, t(label)),
+          hint ? h('span', { className: 'fq-fieldHint' }, t(hint)) : null,
+        );
       async function submit(e) {
         e.preventDefault();
         const task = { id: draft.id.trim(), prompt: draft.prompt.trim() };
         for (const key of ['title', 'evidence', 'permission']) if (draft[key]?.trim()) task[key] = draft[key].trim();
         if (draft.model) task.modelSelection = modelChoices.find((m) => m.key === draft.model)?.selection;
+        const deps = parseDeps(draft.dependsOn);
+        if (deps.length) task.dependsOn = deps;
+        if (draft.denyCloud) task.allowCloud = false;
+        if (draft.taskMinutes !== undefined && String(draft.taskMinutes).trim() !== '')
+          task.taskMinutes = Number(draft.taskMinutes);
+        if (draft.noAutoRetry) task.noAutoRetry = true;
         if (await run('add', undefined, afterId ? t('inserted') : t('addSuccess'), { task, afterId })) {
           setDraft({});
           onClose?.();
@@ -1382,6 +2276,13 @@ window.__ModuleLoader__.load({
         ),
         field('evidence', 'evidence', { placeholder: t('evidenceHint') }),
         h(
+          'label',
+          { className: 'fq-field' },
+          h('span', { className: 'fq-fieldLabel' }, t('dependsLabel')),
+          h('input', { className: 'fq-input', placeholder: 'T27,T28', ...bind('dependsOn') }),
+          h('span', { className: 'fq-fieldHint' }, t('dependsHint')),
+        ),
+        h(
           'div',
           { className: 'fq-fields' },
           select('model', 'modelLabel', 'modelDefaultOption', modelChoices),
@@ -1396,7 +2297,23 @@ window.__ModuleLoader__.load({
                 : o.name,
             })),
           ),
+          h(
+            'label',
+            { className: 'fq-field' },
+            h('span', { className: 'fq-fieldLabel' }, t('taskMinutesOverride')),
+            h('input', {
+              className: 'fq-input',
+              type: 'number',
+              min: 1,
+              max: 10080,
+              step: 1,
+              value: draft.taskMinutes ?? '',
+              onChange: (e) => setDraft((old) => ({ ...old, taskMinutes: e.target.value })),
+            }),
+          ),
         ),
+        check('denyCloud', 'allowCloudTask', 'allowCloudTaskHint'),
+        check('noAutoRetry', 'noAutoRetryLabel', 'noAutoRetryHint'),
         h(
           'div',
           { className: 'fq-formRow' },
@@ -1426,21 +2343,81 @@ window.__ModuleLoader__.load({
       modelChoices,
       permissionOptions,
       onChanged,
+      selectedForRetry,
+      onSelectRetry,
+      onRetry,
+      retryPending,
     }) {
-      const label = state === 'done' ? t('taskDone') : state === 'active' ? t('taskCurrent') : t('taskUpcoming');
+      const stateName = task.state || state || (history ? 'done' : 'pending');
+      const label = t(
+        {
+          done: 'taskStateDone',
+          running: 'taskStateRunning',
+          confirming: 'taskStateConfirming',
+          recovering: 'taskStateRecovering',
+          deferred: 'taskStateDeferred',
+          waiting_dependency: 'taskStateWaiting',
+          pending: 'taskStatePending',
+        }[stateName] || 'taskStatePending',
+      );
+      const rowState =
+        stateName === 'done'
+          ? 'done'
+          : ['running', 'confirming', 'recovering'].includes(stateName)
+            ? 'active'
+            : 'upcoming';
       const editable =
         !q.legacy &&
-        (state === 'upcoming' ||
-          (state === 'active' && (q.phase === 'blocked' || (q.phase === 'ready' && !q.enabled))));
+        (stateName === 'deferred' ||
+          ((stateName === 'pending' || stateName === 'waiting_dependency') && true) ||
+          (index === q.cursor &&
+            (q.phase === 'blocked' || q.phase === 'halted' || (q.phase === 'ready' && !q.enabled))));
       let session = null;
-      if (state === 'active') session = q.session;
-      if (history) session = history.session;
+      if (index === q.cursor) session = q.session || task.suspend?.session || null;
+      else if (history) session = history.session;
+      else if (task.suspend?.session) session = task.suspend.session;
+      const stage = task.plan?.stage;
+      const subParts = [task.id];
+      if (task.evidence) subParts.push(task.evidence);
+      if (task.dependsOn?.length) subParts.push(t('dependenciesLabel') + ': ' + task.dependsOn.join(','));
+      const metaParts = [];
+      if (stage) {
+        metaParts.push(
+          t('stageLabel') +
+            ': ' +
+            stage.label +
+            ' ' +
+            (stage.attemptsUsed || 0) +
+            '/' +
+            stage.attempts +
+            ' · ' +
+            (stage.modelSelection
+              ? stage.modelSelection.provider + ' / ' + stage.modelSelection.model
+              : t('defaultStage')),
+        );
+      }
+      if (task.actualModel)
+        metaParts.push(t('actualModelLabel') + ': ' + task.actualModel.provider + ' / ' + task.actualModel.model);
+      if (task.elapsedMs) metaParts.push(t('elapsedLabel') + ': ' + formatDuration(task.elapsedMs));
+      if (stateName === 'deferred' && task.suspend?.reason)
+        metaParts.push(t('suspendReasonLabel') + ': ' + task.suspend.reason);
+      if (stateName === 'running' && task.nextAction) metaParts.push(t('nextActionLabel') + ': ' + task.nextAction);
+      if (task.takeovers) metaParts.push(t('takeoversLabel') + ': ' + task.takeovers);
+      const canSelect = stateName === 'deferred' && Boolean(onSelectRetry);
       return h(
         'li',
-        { className: 'fq-task fq-task--' + state },
+        { className: 'fq-task fq-task--' + rowState },
         h(
           'div',
           { className: 'fq-taskRow' },
+          canSelect
+            ? h('input', {
+                type: 'checkbox',
+                'aria-label': t('selectForRetry') + ' ' + task.id,
+                checked: Boolean(selectedForRetry),
+                onChange: (e) => onSelectRetry(task.id, e.target.checked),
+              })
+            : null,
           h(
             'button',
             {
@@ -1452,13 +2429,18 @@ window.__ModuleLoader__.load({
             h(
               'span',
               { className: 'fq-taskIndex', 'aria-hidden': true },
-              state === 'done' ? h(Icon, { name: 'check', size: 14 }) : String(index + 1).padStart(2, '0'),
+              stateName === 'done' ? h(Icon, { name: 'check', size: 14 }) : String(index + 1).padStart(2, '0'),
             ),
             h(
               'span',
               { className: 'fq-taskText' },
               h('span', { className: 'fq-taskTitle' }, task.title || task.id),
-              h('span', { className: 'fq-taskSub' }, task.id + (task.evidence ? ' · ' + task.evidence : '')),
+              h('span', { className: 'fq-taskSub' }, subParts.join(' · ')),
+              metaParts.length ? h('span', { className: 'fq-taskSub' }, metaParts.join(' · ')) : null,
+              task.suspend?.question
+                ? h('span', { className: 'fq-taskSub' }, t('suspendQuestionLabel') + ': ' + task.suspend.question)
+                : null,
+              task.conflict ? h('span', { className: 'fq-taskSub fq-errorText' }, t('taskConflictLabel')) : null,
             ),
             h('span', { className: 'fq-taskState' }, label),
             h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
@@ -1478,6 +2460,7 @@ window.__ModuleLoader__.load({
               workspaceId,
               index,
               task,
+              q,
               t,
               history,
               session,
@@ -1486,6 +2469,8 @@ window.__ModuleLoader__.load({
               modelChoices,
               permissionOptions,
               onChanged,
+              onRetry,
+              retryPending,
             })
           : null,
       );
@@ -1505,6 +2490,7 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = useState(null);
       const [pending, setPending] = useState(null);
       const [confirm, setConfirm] = useState(null);
+      const [selectedRetry, setSelectedRetry] = useState([]);
       const [entryTab, setEntryTab] = useState('add');
       const [taskFilter, setTaskFilter] = useState('all');
       const [planText, setPlanText] = useState('');
@@ -1591,13 +2577,21 @@ window.__ModuleLoader__.load({
         setInsertId(null);
         setPlanText('');
         setTaskFilter('all');
+        setSelectedRetry([]);
       }, [selected && selected.id]);
 
       useEffect(() => {
-        if (['retry', 'replace'].includes(confirm) && !(q && ['blocked', 'retry_wait'].includes(q.phase)))
-          setConfirm(null);
+        const currentTask = q && q.cursor < q.total ? q.tasks[q.cursor] : null;
+        const retryable = Boolean(
+          q &&
+            !q.legacy &&
+            ((['blocked', 'retry_wait', 'halted'].includes(q.phase) && !(q.pause && q.pause.kind === 'safety')) ||
+              currentTask?.state === 'deferred'),
+        );
+        if (['retry', 'replace'].includes(confirm) && !retryable) setConfirm(null);
+        if (confirm === 'replace' && q && !(q.session && ['blocked', 'retry_wait'].includes(q.phase))) setConfirm(null);
         if (confirm === 'reset' && !canReset) setConfirm(null);
-      }, [confirm, q && q.phase, q && q.enabled, canReset]);
+      }, [confirm, q && q.phase, q && q.enabled, canReset, q]);
 
       async function run(key, input, successText, extra) {
         if (!selected || pending) return;
@@ -1617,6 +2611,32 @@ window.__ModuleLoader__.load({
           return true;
         } catch (error) {
           setNotice({ kind: 'error', text: String(error && error.message ? error.message : error) });
+        } finally {
+          setPending(null);
+          setRefreshTick((value) => value + 1);
+        }
+      }
+
+      async function retrySelected(ids, modelSelection) {
+        if (!selected || pending) return false;
+        setPending('retry-batch');
+        setNotice(null);
+        try {
+          const payload = { workspaceId: selected.id, ids };
+          if (modelSelection) payload.modelSelection = modelSelection;
+          const body = await requestJson(apiPath('retry'), {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          setNotice({ kind: 'success', text: t('batchRetrySuccess'), detail: body.text });
+          setSelectedRetry([]);
+          setConfirm(null);
+          return true;
+        } catch (error) {
+          const text = String(error && error.message ? error.message : error);
+          setNotice({ kind: 'error', text });
+          throw error;
         } finally {
           setPending(null);
           setRefreshTick((value) => value + 1);
@@ -1855,7 +2875,10 @@ window.__ModuleLoader__.load({
               pending === 'pause' ? t('needing') : t('pause'),
             ),
           );
-        } else if (['ready', 'running', 'retry_wait'].includes(q.phase)) {
+        } else if (
+          ['ready', 'running', 'retry_wait', 'halted'].includes(q.phase) ||
+          (q.phase === 'blocked' && q.pause?.kind === 'system')
+        ) {
           actions.push(
             h(
               Button,
@@ -1864,14 +2887,49 @@ window.__ModuleLoader__.load({
                 variant: 'primary',
                 icon: 'play',
                 disabled: Boolean(pending),
-                onClick: () => run('start', 'start', q.completed === 0 ? t('startSuccess') : t('resumeSuccess')),
+                onClick: () =>
+                  run(
+                    'start',
+                    'start',
+                    q.completed === 0 && q.phase !== 'halted' ? t('startSuccess') : t('resumeSuccess'),
+                  ),
               },
-              pending === 'start' ? t('needing') : q.completed === 0 ? t('start') : t('resume'),
+              pending === 'start'
+                ? t('needing')
+                : q.completed === 0 &&
+                    q.phase !== 'halted' &&
+                    q.phase !== 'retry_wait' &&
+                    !(
+                      q.phase === 'ready' &&
+                      q.enabled === false &&
+                      q.tasks.some((task) => task.state !== 'pending' && task.state !== 'done')
+                    )
+                  ? t('start')
+                  : t('resume'),
             ),
           );
         }
-        if (['blocked', 'retry_wait'].includes(q.phase) && current && !q.legacy) {
-          if (q.session)
+        if (q.phase === 'blocked' && q.pause?.kind === 'safety') {
+          actions.push(
+            h(
+              Button,
+              {
+                key: 'ack',
+                variant: 'primary',
+                icon: 'check',
+                disabled: Boolean(pending),
+                onClick: () => run('ack', 'ack', t('ackSuccess')),
+              },
+              pending === 'ack' ? t('needing') : t('ackResidue'),
+            ),
+          );
+        }
+        const currentDeferred = current?.state === 'deferred';
+        const retryablePhase =
+          (['blocked', 'retry_wait', 'halted'].includes(q.phase) || currentDeferred) &&
+          !(q.pause && q.pause.kind === 'safety');
+        if (retryablePhase && current && !q.legacy) {
+          if (q.session && ['blocked', 'retry_wait'].includes(q.phase))
             actions.push(
               h(
                 Button,
@@ -1884,7 +2942,7 @@ window.__ModuleLoader__.load({
               Button,
               {
                 key: 'retry',
-                variant: 'primary',
+                variant: q.pause?.kind === 'safety' ? undefined : 'primary',
                 icon: 'retry',
                 disabled: Boolean(pending),
                 onClick: () => setConfirm('retry'),
@@ -1913,13 +2971,22 @@ window.__ModuleLoader__.load({
         const sub =
           q.phase === 'done'
             ? t('doneHint')
-            : q.phase === 'ready' && q.enabled && selected.waiting
-              ? t('waitingHint')
-              : '';
+            : q.phase === 'halted'
+              ? t('haltedHint')
+              : q.phase === 'blocked' && q.pause?.kind === 'system'
+                ? t('systemPauseHint')
+                : q.phase === 'blocked' && q.pause?.kind === 'safety'
+                  ? t('blockedHelpSafety')
+                  : q.phase === 'ready' && q.enabled && selected.waiting
+                    ? t('waitingHint')
+                    : '';
         const history = new Map(q.history.map((item) => [item.id, item]));
         const taskRows = q.tasks
           .map((task, index) => ({ task, index }))
-          .filter(({ task }) => taskFilter === 'all' || history.has(task.id) === (taskFilter === 'done'))
+          .filter(({ task }) => {
+            const isDone = (task.state || (history.has(task.id) ? 'done' : 'pending')) === 'done';
+            return taskFilter === 'all' || isDone === (taskFilter === 'done');
+          })
           .map(({ task, index }) =>
             h(TaskRow, {
               key: selected.id + ':' + task.id,
@@ -1930,7 +2997,9 @@ window.__ModuleLoader__.load({
                   : null,
               task,
               index,
-              state: history.has(task.id) ? 'done' : index === q.cursor && q.phase !== 'done' ? 'active' : 'upcoming',
+              state:
+                task.state ||
+                (history.has(task.id) ? 'done' : index === q.cursor && q.phase !== 'done' ? 'active' : 'upcoming'),
               history: history.get(task.id),
               q,
               workspaceId: selected.id,
@@ -1940,6 +3009,11 @@ window.__ModuleLoader__.load({
               onOpenSession: tryOpenSession,
               modelChoices,
               permissionOptions,
+              selectedForRetry: selectedRetry.includes(task.id),
+              onSelectRetry: (id, checked) =>
+                setSelectedRetry((old) => (checked ? [...new Set([...old, id])] : old.filter((item) => item !== id))),
+              onRetry: (id, selection) => retrySelected([id], selection),
+              retryPending: pending === 'retry-batch',
               onChanged: (message) => {
                 setRefreshTick((value) => value + 1);
                 if (message) setNotice({ kind: 'success', text: message });
@@ -1949,9 +3023,14 @@ window.__ModuleLoader__.load({
         const statusTone = phaseTone(selected);
         const resetConfirm = confirm === 'reset' && canReset;
         const retryConfirm =
-          ['retry', 'replace'].includes(confirm) && ['blocked', 'retry_wait'].includes(q.phase) && current;
+          ['retry', 'replace'].includes(confirm) &&
+          (['blocked', 'retry_wait', 'halted'].includes(q.phase) || current?.state === 'deferred') &&
+          current &&
+          !(q.pause && q.pause.kind === 'safety');
         const confirmTitle = confirm === 'replace' ? t('replaceSession') : t('confirmRetryTitle');
         const showAppend = canAdd;
+        const summary = q.summary || null;
+        const activeSession = q.session || current?.suspend?.session || null;
 
         mainContent = [
           h(
@@ -1991,13 +3070,13 @@ window.__ModuleLoader__.load({
               h('span', null, q.completed + ' / ' + q.total + ' ' + t('completedSuffix')),
               h('span', null, pct + '%'),
             ),
-            q.migratedFrom
+            q.migratedFrom || q.upgradedFrom
               ? h(
                   'div',
                   { className: 'fq-migrated', role: 'status' },
                   t('migratedNotice')
-                    .replace('{completed}', String(q.migratedFrom.completed ?? q.completed))
-                    .replace('{total}', String(q.migratedFrom.total ?? q.total)),
+                    .replace('{completed}', String((q.migratedFrom || q.upgradedFrom).completed ?? q.completed))
+                    .replace('{total}', String((q.migratedFrom || q.upgradedFrom).total ?? q.total)),
                 )
               : null,
             !q.legacy &&
@@ -2037,14 +3116,14 @@ window.__ModuleLoader__.load({
                 h(
                   'dd',
                   null,
-                  q.session
+                  activeSession
                     ? h(
                         'span',
                         { className: 'fq-sessionRow' },
-                        h('span', { className: 'fq-mono' }, q.session),
+                        h('span', { className: 'fq-mono' }, activeSession),
                         h(
                           'button',
-                          { type: 'button', className: 'fq-link', onClick: () => tryOpenSession(q.session) },
+                          { type: 'button', className: 'fq-link', onClick: () => tryOpenSession(activeSession) },
                           t('openSession'),
                         ),
                       )
@@ -2086,10 +3165,102 @@ window.__ModuleLoader__.load({
                   h(
                     'div',
                     { className: 'fq-blockedBody' },
-                    h('strong', null, q.legacy ? t('legacyTitle') : t('blockedTitle')),
+                    h(
+                      'strong',
+                      null,
+                      q.legacy
+                        ? t('legacyTitle')
+                        : q.pause?.kind === 'safety'
+                          ? t('blockedTitleSafety')
+                          : q.pause?.kind === 'system'
+                            ? t('systemPauseTitle')
+                            : t('blockedTitle'),
+                    ),
                     q.legacy ? h('p', null, t('legacyHelp')) : null,
-                    h('pre', { className: 'fq-errorText' }, q.error || '—'),
-                    !q.legacy ? h('p', null, t('blockedHelp')) : null,
+                    h('pre', { className: 'fq-errorText' }, q.error || q.pause?.message || '—'),
+                    q.pause?.kind === 'safety'
+                      ? h('p', null, t('blockedHelpSafety'))
+                      : q.pause?.kind === 'system'
+                        ? h(
+                            'p',
+                            null,
+                            t('systemPauseHint') +
+                              (q.pause.nextProbeAt
+                                ? ' · ' + t('systemPauseNext') + ' ' + formatClock(q.pause.nextProbeAt)
+                                : ''),
+                          )
+                        : !q.legacy
+                          ? h('p', null, t('blockedHelp'))
+                          : null,
+                    q.pause?.files?.length ? h('p', null, t('residueFiles') + '：' + q.pause.files.join(', ')) : null,
+                    q.pause?.kind === 'safety'
+                      ? h(
+                          Button,
+                          {
+                            variant: 'primary',
+                            icon: 'check',
+                            disabled: Boolean(pending),
+                            onClick: () => run('ack', 'ack', t('ackSuccess')),
+                          },
+                          pending === 'ack' ? t('needing') : t('ackResidue'),
+                        )
+                      : null,
+                  ),
+                )
+              : q.phase === 'halted'
+                ? h(
+                    'div',
+                    { className: 'fq-migrated', role: 'status' },
+                    t('haltedHint') +
+                      (summary
+                        ? ' · ' +
+                          t('summaryDeferred') +
+                          ' ' +
+                          summary.deferred +
+                          ' · ' +
+                          t('summaryWaitingDependency') +
+                          ' ' +
+                          summary.waitingDependency
+                        : ''),
+                  )
+                : null,
+            q.waiting
+              ? h(
+                  'div',
+                  { className: 'fq-notice fq-notice--info' },
+                  h(
+                    'div',
+                    { className: 'fq-noticeBody' },
+                    h('strong', { className: 'fq-noticeText' }, t('waitingTitle')),
+                    q.waiting.question
+                      ? h('span', { className: 'fq-noticeDetail' }, t('waitingQuestion') + '：' + q.waiting.question)
+                      : null,
+                  ),
+                )
+              : null,
+            q.confirm
+              ? h(
+                  'div',
+                  { className: 'fq-notice fq-notice--info' },
+                  h(
+                    'div',
+                    { className: 'fq-noticeBody' },
+                    h(
+                      'span',
+                      { className: 'fq-noticeText' },
+                      t('phaseConfirming') +
+                        ' · ' +
+                        t('confirmUsedLabel') +
+                        ' ' +
+                        (q.confirm.used || 0) +
+                        '/' +
+                        (q.confirm.maxAttempts || 1) +
+                        ' · ' +
+                        (q.confirm.toolsMode === 'enforced' ? t('confirmToolsEnforced') : t('confirmToolsPromptOnly')),
+                    ),
+                    q.confirm.toolsMode === 'prompt-only'
+                      ? h('span', { className: 'fq-fieldHint' }, t('confirmationPromptOnly'))
+                      : null,
                   ),
                 )
               : null,
@@ -2141,7 +3312,104 @@ window.__ModuleLoader__.load({
               : null,
           ),
           !q.legacy
-            ? h(QueueSettings, { q, t, run, pending, key: selected.id + JSON.stringify([q.retry, q.rules]) })
+            ? h(QueueSettings, {
+                q,
+                t,
+                run,
+                pending,
+                modelChoices,
+                capabilities: snapshot?.capabilities,
+                key: selected.id + JSON.stringify([q.retry, q.confirmation, q.unattended, q.rules]),
+              })
+            : null,
+          summary
+            ? h(
+                'section',
+                { key: 'summary-card', className: 'fq-card' },
+                h('h3', { className: 'fq-h3' }, t('nightSummaryTitle')),
+                h(
+                  'dl',
+                  { className: 'fq-facts fq-summaryGrid' },
+                  h(
+                    'div',
+                    { className: 'fq-fact' },
+                    h('dt', null, t('summaryTotal')),
+                    h('dd', null, String(summary.total)),
+                  ),
+                  h(
+                    'div',
+                    { className: 'fq-fact' },
+                    h('dt', null, t('summaryDone')),
+                    h(
+                      'dd',
+                      null,
+                      String(summary.done) +
+                        ' · ' +
+                        t('summaryLocal') +
+                        ' ' +
+                        summary.doneLocal +
+                        ' / ' +
+                        t('summaryRemote') +
+                        ' ' +
+                        summary.doneRemote,
+                    ),
+                  ),
+                  h(
+                    'div',
+                    { className: 'fq-fact' },
+                    h('dt', null, t('summaryRunning')),
+                    h('dd', null, String(summary.running)),
+                  ),
+                  h(
+                    'div',
+                    { className: 'fq-fact' },
+                    h('dt', null, t('summaryDeferred')),
+                    h('dd', null, String(summary.deferred)),
+                  ),
+                  h(
+                    'div',
+                    { className: 'fq-fact' },
+                    h('dt', null, t('summaryWaitingDependency')),
+                    h('dd', null, String(summary.waitingDependency)),
+                  ),
+                  h(
+                    'div',
+                    { className: 'fq-fact' },
+                    h('dt', null, t('summaryPending')),
+                    h('dd', null, String(summary.pending)),
+                  ),
+                  h(
+                    'div',
+                    { className: 'fq-fact' },
+                    h('dt', null, t('summaryElapsed')),
+                    h('dd', null, formatDuration(summary.elapsedMs)),
+                  ),
+                  h(
+                    'div',
+                    { className: 'fq-fact' },
+                    h('dt', null, t('summaryTakeovers')),
+                    h('dd', null, String(summary.takeovers)),
+                  ),
+                  h(
+                    'div',
+                    { className: 'fq-fact' },
+                    h('dt', null, t('queueDefaultModel')),
+                    h('dd', null, q.modelSelection ? q.modelSelection.provider + ' / ' + q.modelSelection.model : '—'),
+                  ),
+                  selected.budget
+                    ? h(
+                        'div',
+                        { className: 'fq-fact' },
+                        h('dt', null, t('dailyCloudLimit')),
+                        h(
+                          'dd',
+                          null,
+                          selected.budget.used + ' / ' + selected.budget.limit + ' · ' + selected.budget.day,
+                        ),
+                      )
+                    : null,
+                ),
+              )
             : null,
           h(
             'section',
@@ -2150,7 +3418,31 @@ window.__ModuleLoader__.load({
               'div',
               { className: 'fq-cardHeader' },
               h('h3', { className: 'fq-h3' }, t('tasksTitle')),
-              h('span', { className: 'fq-count' }, q.completed + '/' + q.total),
+              h(
+                'div',
+                { className: 'fq-formRow' },
+                selectedRetry.length
+                  ? h(
+                      'span',
+                      { className: 'fq-count' },
+                      t('selectedCount').replace('{n}', String(selectedRetry.length)),
+                    )
+                  : null,
+                selectedRetry.length && !q.legacy
+                  ? h(
+                      Button,
+                      {
+                        icon: 'retry',
+                        disabled: Boolean(pending),
+                        onClick: () => {
+                          retrySelected(selectedRetry).catch(() => {});
+                        },
+                      },
+                      pending === 'retry-batch' ? t('needing') : t('retrySelected'),
+                    )
+                  : null,
+                h('span', { className: 'fq-count' }, q.completed + '/' + q.total),
+              ),
             ),
             h(
               'div',

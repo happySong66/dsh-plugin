@@ -1,6 +1,6 @@
 # DeepSeek Harness 插件
 
-- [任务队列](dsh-flow-queue/README.md)按顺序运行同一工作区的任务。每项使用独立会话，失败后可以重试或换会话继续。操作示例见[使用手册](dsh-flow-queue/docs/使用手册.md)。
+- [任务队列](dsh-flow-queue/README.md)按顺序或依赖运行同一工作区的任务。每项使用独立会话，支持漏标补询、无人值守多模型接管、等待输入超时、现场保护、云端每日预算与健康检查。操作示例见[使用手册](dsh-flow-queue/docs/使用手册.md)，交付与宿主能力说明见[交付说明](dsh-flow-queue/docs/交付说明-无人值守与完成确认.md)。
 - [AgentBridge](agent-bridge/README.md)在 Codex、DSH 和 WorkBuddy 之间传递文字对话。Codex 无法发消息时，也可以从桌面应用选中聊天，切到 DSH 或 WorkBuddy。
 
 两个插件可以单独安装。下面的 npm 包和发现页索引只提供任务队列。AgentBridge 需要本机命令行程序，安装步骤见 [macOS](agent-bridge/README.md#macos-安装) 和 [Windows](agent-bridge/README.md#windows-安装)。
@@ -19,7 +19,7 @@
 https://raw.githubusercontent.com/happySong66/dsh-plugin/main/index.json
 ```
 
-[插件索引](index.json) 目前只收录任务队列。索引安装使用指定的 Git 提交，npm 安装跟随 npm 的发布版本。升级前先暂停队列并等当前任务结束；从 0.2.x 升级时旧队列会自动转换为通用队列，并保留一份 `.legacy.bak` 备份。切换来源时，先移除原插件，再从新来源安装。队列数据保存在本机 `~/.dsh/flow-queue/`。
+[插件索引](index.json) 目前只收录任务队列。索引安装使用指定的 Git 提交，npm 安装跟随 npm 的发布版本。升级前先暂停队列并等当前任务结束；从 0.2.x 升级时旧队列会自动转换为通用队列并保留 `.legacy.bak` 备份，从 0.3.3 升级时会升级为 v2 状态协议并保留 `.upgrade.bak` 备份，旧队列不会自动开启补询、无人值守或云端授权。切换来源时，先移除原插件，再从新来源安装。队列数据保存在本机 `~/.dsh/flow-queue/`。
 
 ## 开发与验证
 

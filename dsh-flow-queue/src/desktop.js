@@ -67,6 +67,71 @@ export async function readSession(ctx, sessionId, from = 0, signal) {
   return { events: events.filter((e) => e.seq >= from), seq: (events.at(-1)?.seq ?? -1) + 1, active: false };
 }
 
+// Host state exposes pendingInput ('approval' | 'question' | 'other') without starting a turn.
+export async function readState(ctx, sessionId, signal) {
+  const controller = ctx.sessionController;
+  if (typeof controller?.state !== 'function') return null;
+  const state = await controller.state({ sessionId }, signal);
+  if (!state || typeof state !== 'object') return null;
+  return {
+    active: Boolean(state.active),
+    running: Boolean(state.running),
+    queue: Array.isArray(state.queue) ? state.queue : [],
+    pendingInput: Array.isArray(state.pendingInput) ? state.pendingInput : [],
+    cursor: state.cursor,
+  };
+}
+
+// Request the host to cancel the active turn. Local request timeouts never imply the model stopped:
+// callers must keep observing until the host reports the turn idle.
+export async function cancel(ctx, sessionId, signal) {
+  const controller = ctx.sessionController;
+  if (typeof controller?.cancel !== 'function')
+    throw Object.assign(Error('宿主不支持停止当前会话'), { code: 'cancel/unavailable' });
+  const reply = await controller.cancel({ sessionId }, signal);
+  if (reply && reply.accepted === false) throw Error('宿主未接受停止请求');
+  return true;
+}
+
+export function currentModel(ctx, sessionId) {
+  const agent = ctx.agents.get(sessionId);
+  const current = agent?.model?.current?.();
+  if (!current || !current.provider || !current.model) return null;
+  return {
+    provider: current.provider,
+    model: current.model,
+    ...(current.reasoningEffort ? { reasoningEffort: current.reasoningEffort } : {}),
+  };
+}
+
+// Per-turn tool removal via the agent-scoped tool registry. Returns { mode, release }.
+// When the host cannot restrict tools (cold agent, missing tools service or rejected filter),
+// callers fall back to prompt-only wording and surface that degradation.
+export function restrictTools(ctx, sessionId) {
+  const agent = ctx.agents.get(sessionId);
+  const tools = agent?.ctx?.tools;
+  if (!agent || !tools || typeof tools.restrict !== 'function') return { mode: 'prompt-only', release() {} };
+  let names = [];
+  try {
+    if (typeof tools.names === 'function') {
+      const info = tools.names(agent);
+      names = [...(info?.restrictable ?? [])];
+    } else if (typeof tools.getAll === 'function') {
+      names = (tools.getAll(agent) || []).map((tool) => tool.name);
+    }
+  } catch {
+    return { mode: 'prompt-only', release() {} };
+  }
+  names = [...new Set(names.filter((name) => typeof name === 'string' && name && name !== 'run_code'))];
+  if (!names.length) return { mode: 'enforced', release() {} };
+  try {
+    const release = tools.restrict({ deny: names });
+    return { mode: 'enforced', release };
+  } catch {
+    return { mode: 'prompt-only', release() {} };
+  }
+}
+
 export async function bounded(parent, operation, ms = 60000) {
   const local = new AbortController();
   const signal = AbortSignal.any([parent, local.signal]);

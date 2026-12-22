@@ -10,6 +10,7 @@
     {
       "id": "CHECK",
       "title": "独立复核",
+      "dependsOn": ["MAP"],
       "prompt": "先读 docs/flow-map.md，独立验证入口与测试方案。将通过情况和未验证项写到 docs/flow-check.md。",
       "evidence": "docs/flow-check.md"
     }

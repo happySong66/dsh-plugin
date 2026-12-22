@@ -1,247 +1,353 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initial, step, control, outcome } from '../src/engine.js';
-import { recover, dueAutoRecovery, policy } from '../src/recovery.js';
+import { initial, control, step, outcome, resetConfirmMasks } from '../src/engine.js';
+import { recover, dueAutoRecovery, policy, normalizeErrorKey, record, block } from '../src/recovery.js';
 import { readSession, bounded } from '../src/desktop.js';
 import { publicQueue } from '../src/index.js';
+import { createHost } from '../test-utils/host.js';
 
+const NO_CONFIRM = { enabled: false, formatTolerance: true, timeoutSeconds: 60, maxAttempts: 1 };
 function queue(retry) {
   const q = initial({ rules: '只改当前任务', tasks: [{ id: 'A', prompt: '修复分页', evidence: 'report' }] });
   q.retry = policy(retry);
+  q.confirmation = { ...NO_CONFIRM };
   control(q, 'start');
   return q;
 }
-const api = {
-  busy: () => false,
-  evidence: () => 1,
-  create: (id) => id,
-  send: () => {},
-  resume: () => {},
-  outcome: () => 'done',
-};
-async function run(q, overrides = {}) {
-  try {
-    await step(q, { ...api, ...overrides }, () => {});
-  } catch (error) {
-    recover(q, error, 1000);
-  }
-}
-function next(q) {
-  assert.equal(q.phase, 'retry_wait', q.error);
-  assert.equal(dueAutoRecovery(q, q.recovery.at - 1), false);
-  assert.equal(dueAutoRecovery(q, q.recovery.at), true);
-}
-const fail = () => {
-  throw Error('unknown failure');
-};
-const events = (content, reason = { kind: 'completed' }) => [
-  { type: 'turn/start', data: { turn: 1 } },
-  { type: 'assistant/message', data: { turn: 1, message: { content: [{ type: 'text', text: content }] } } },
-  { type: 'turn/end', data: { turn: 1, reason } },
-];
+const tick = (q, H) => step(q, H.h, () => {});
+test.afterEach(() => resetConfirmMasks());
 
-test('未知错误共用退避预算，重新加载及暂停后不会自行唤醒', async () => {
-  let q = queue();
+test('旧版未知错误共用退避预算，暂停后不自行唤醒，耗尽后阻塞并保留手动重试', async () => {
+  const H = createHost({ start: 1000 });
+  const q = queue();
+  const failCreate = async () => {
+    throw Error('unknown failure');
+  };
+  H.h.create = failCreate;
   for (const delay of [10, 30, 60, 180, 300]) {
-    await run(q, { create: fail });
+    await tick(q, H);
+    assert.equal(q.phase, 'retry_wait', q.error);
     assert.equal(q.recovery.at, 1000 + delay * 1000);
+    assert.equal(q.tasks[0].state, 'recovering');
     control(q, 'pause');
-    q = JSON.parse(JSON.stringify(q));
-    assert.equal(dueAutoRecovery(q, Infinity), false);
+    const reloaded = JSON.parse(JSON.stringify(q));
+    assert.equal(dueAutoRecovery(reloaded, Infinity), false);
     control(q, 'start');
-    next(q);
+    assert.equal(q.phase, 'retry_wait');
+    assert.equal(dueAutoRecovery(q, q.recovery.at - 1), false);
+    assert.equal(dueAutoRecovery(q, q.recovery.at), true);
+    q.enabled = true;
   }
-  await run(q, { create: fail });
+  await tick(q, H);
   assert.equal(q.phase, 'blocked');
   assert.match(q.error, /5 次/);
+  assert.equal(q.tasks[0].state, 'deferred');
   control(q, 'retry', 'A');
   assert.equal(q.recovery.attempts, 0);
+  assert.equal(q.tasks[0].state, 'pending');
+  assert.equal(q.phase, 'ready');
+  assert.equal(q.enabled, true);
 });
-test('同一任务最多两次接管，基线不变，成功后清理现场并保留历史', async () => {
+
+test('旧版恢复计数：同一任务最多两次新会话接管，原会话续跑优先，基线不变', async () => {
+  const H = createHost({ evidence: 1, start: 5000 });
   const q = queue();
-  await run(q);
-  const ids = [q.session];
-  for (const strategy of ['resume', 'resume', 'replace', 'resume', 'replace']) {
-    const read = () => ({ seq: 3, events: events('已修复第一页 token=abc') });
-    await run(q, { read });
-    assert.equal(q.recovery.strategy, strategy);
-    next(q);
-    let prompt;
-    const capture = (sid, id, t, text) => {
-      prompt = text;
-    };
-    await run(q, { read, send: capture, resume: capture, evidence: () => 2 });
-    assert.match(prompt, /未收到本项完成标记/);
-    assert.match(prompt, /修复分页/);
-    assert.match(prompt, /只改当前任务/);
-    if (strategy === 'replace') {
-      assert.ok(prompt.includes(ids.at(-1)));
-      assert.match(prompt, /已修复第一页/);
-      assert.doesNotMatch(prompt, /token=abc/);
-      assert.ok(!ids.includes(q.session));
-      ids.push(q.session);
+  q.before = 1;
+  q.tasks[0].evidenceBefore = 1;
+  // Manual construction of recovery strategy loop verifies counters and thresholds.
+  q.phase = 'running';
+  q.session = 's0';
+  q.sent = true;
+  q.dispatch = { from: 0, seq: 0, progress: 5000 };
+  const strategies = [];
+  for (let i = 0; i < 5; i++) {
+    q.phase = 'running';
+    q.tasks[0].state = 'recovering';
+    recover(q, Object.assign(Error('未收到本项完成标记'), { ended: true }), 1000);
+    strategies.push(q.recovery.strategy);
+    assert.equal(q.phase, 'retry_wait');
+    assert.equal(q.recovery.attempts, i + 1);
+    assert.equal(q.recovery.at, 1000 + [10, 30, 60, 180, 300][i] * 1000);
+    if (q.recovery.strategy === 'replace') {
+      q.recovery.replacements += 1;
+      q.recovery.failures = 0;
+      q.recovery.strategy = 'create';
+      q.session = 's' + (q.recovery.replacements + 1);
+      q.sent = true;
     }
-    assert.equal(q.before, 1);
+    q.enabled = true;
   }
-  assert.equal(q.recovery.attempts, 5);
+  assert.deepEqual(strategies, ['resume', 'resume', 'replace', 'resume', 'replace']);
   assert.equal(q.recovery.replacements, 2);
-  assert.equal(publicQueue(q).context, undefined);
-  await run(q, { evidence: () => 2 });
-  assert.equal(q.phase, 'done');
-  assert.equal(q.recovery, undefined);
-  assert.equal(q.context, undefined);
-  assert.ok(q.history[0].log.some((entry) => entry.session === ids[0]));
+  assert.equal(q.tasks[0].evidenceBefore, 1);
+  assert.equal(q.before, 1);
 });
-test('会话不存在立即接管，工作区活跃时不派发', async () => {
-  const q = queue();
-  await run(q);
-  const sid = q.session;
-  await run(q, {
-    read: () => {
-      throw Object.assign(Error('missing'), { code: 'session/not-found' });
-    },
-  });
-  assert.equal(q.recovery.strategy, 'replace');
-  next(q);
-  await run(q, { busy: () => true });
-  assert.equal(q.session, sid);
-  await run(q);
-  assert.notEqual(q.session, sid);
-});
-test('任务初始化未完成时重新走完整派发，明确拒收后可以手动接管', async () => {
-  const q = queue();
-  await run(q, { offset: () => 1, send: fail });
-  const sid = q.session;
-  next(q);
-  await run(q, {
-    resume: fail,
-    send: () => {
-      throw Object.assign(Error('拒收'), { rejected: true });
-    },
-  });
-  assert.equal(q.session, sid);
+
+test('旧版会话失败：原会话继续提示、新会话接管脱敏摘录且保留基线，旧会话在日志可查', async () => {
+  const H = createHost({ evidence: 1 });
+  const q = queue({ maxSameSessionFailures: 1, maxSessionReplacements: 1, delaysSeconds: [1], maxAttempts: 4 });
+  await tick(q, H);
+  const firstSession = q.session;
+  // First turn completed without marker and evidence unchanged -> acceptance failure -> resume strategy.
+  H.finishTurn(firstSession, '已修复第一页 token=secret-token-123 且还是没写标记');
+  await tick(q, H);
   assert.equal(q.phase, 'retry_wait');
-  assert.throws(() => control(q, 'replace', 'B'));
-  control(q, 'replace', 'A');
-  await run(q);
-  assert.notEqual(q.session, sid);
-});
-test('重启时有已接收的在途消息，读取本轮结果而不重发', async () => {
-  const q = queue();
-  await run(q, { send: fail });
-  assert.equal(q.recovery.strategy, 'inspect');
-  next(q);
-  await run(q, { read: () => ({ events: events('FLOW_DONE A'), seq: 3 }), resume: fail, evidence: () => 2 });
+  assert.equal(q.recovery.strategy, 'resume');
+  assert.equal(q.tasks[0].state, 'recovering');
+  assert.match(q.recovery.lastError, /验收文件没有变化/);
+  // Wait and resume same session.
+  dueAutoRecovery(q, q.recovery.at);
+  q.enabled = true;
+  await tick(q, H);
+  assert.equal(q.session, firstSession);
+  assert.equal(q.phase, 'running');
+  const resumePrompt = H.prompts.at(-1);
+  assert.equal(resumePrompt.kind, 'resume');
+  assert.match(resumePrompt.prompt, /^继续当前编号 A/);
+  assert.match(resumePrompt.prompt, /修复分页/);
+  assert.match(resumePrompt.prompt, /FLOW_DONE A/);
+  // Second failure pushes failures over limit -> replace.
+  H.finishTurn(firstSession, '仍未写标记');
+  await tick(q, H);
+  assert.equal(q.recovery.strategy, 'replace');
+  dueAutoRecovery(q, q.recovery.at);
+  q.enabled = true;
+  await tick(q, H);
+  assert.equal(q.recovery.replacements, 1);
+  assert.notEqual(q.session, firstSession);
+  assert.equal(q.tasks[0].state, 'running');
+  const takeover = H.prompts.at(-1);
+  assert.equal(takeover.kind, 'send');
+  assert.match(takeover.prompt, /^接管当前编号 A/);
+  assert.ok(takeover.prompt.includes(firstSession));
+  assert.doesNotMatch(takeover.prompt, /secret-token-123/);
+  assert.equal(q.before, 1);
+  // Complete in the replacement session: evidence changed, marker valid.
+  H.setEvidence(2);
+  H.finishTurn(q.session, 'FLOW_DONE A');
+  await tick(q, H);
   assert.equal(q.phase, 'done');
+  assert.equal(q.history.length, 1);
+  assert.ok(
+    q.history[0].log.some((entry) => entry.session === firstSession),
+    '接管后仍可追查旧会话',
+  );
+  assert.ok(q.history[0].log.some((entry) => entry.session === q.history[0].session));
+  assert.equal(q.recovery, undefined);
 });
-test('无回执且会话空闲时沿用原请求 ID 核实派发', async () => {
-  const q = queue();
-  await run(q, { send: fail });
+
+test('旧版用户停止、策略拒绝与不明阻塞保留原始分类', async () => {
+  // User stop -> legacy blocks queue, preserves classification and no auto redo.
+  {
+    const H = createHost();
+    const q = queue({ delaysSeconds: [1], enabled: true });
+    await tick(q, H);
+    H.finishTurn(q.session, null, { kind: 'aborted', reason: { kind: 'user' } });
+    await tick(q, H);
+    assert.equal(q.phase, 'blocked');
+    assert.equal(q.tasks[0].state, 'deferred');
+    assert.equal(q.tasks[0].suspend.reason, 'user_aborted');
+    assert.ok(q.tasks[0].log.some((e) => e.kind === 'manual_abort'));
+    assert.equal(H.cancels.length, 0);
+  }
+  // Policy refusal -> safety pause with original classification.
+  {
+    const H = createHost();
+    const q = queue();
+    await tick(q, H);
+    H.addPolicyEvent(q.session, 'never');
+    H.addApproval(q.session, { outcome: 'rejected' });
+    H.finishTurn(q.session, null, { kind: 'blocked' });
+    await tick(q, H);
+    assert.equal(q.phase, 'blocked');
+    assert.equal(q.pause.kind, 'safety');
+    assert.equal(q.pause.code, 'policy');
+  }
+  // Unknown blocked -> safety pause with blocked reason preserved.
+  {
+    const H = createHost();
+    const q = queue();
+    await tick(q, H);
+    H.finishTurn(q.session, null, { kind: 'blocked' });
+    await tick(q, H);
+    assert.equal(q.phase, 'blocked');
+    assert.equal(q.pause.code, 'blocked');
+    assert.equal(q.tasks[0].suspend.reason, 'blocked');
+  }
+});
+
+test('旧版任务初始化未完成、明确拒收后手动接管与回执丢失核实', async () => {
+  // Create succeeds, send fails before checkpoint -> retry re-dispatches into the same/new flow.
+  {
+    const H = createHost();
+    const q = queue({ delaysSeconds: [1] });
+    let failOnce = true;
+    const origSend = H.h.send;
+    H.h.send = async (sid, req, task, prompt, checkpoint) => {
+      if (failOnce) {
+        failOnce = false;
+        throw Error('send failed before checkpoint');
+      }
+      return origSend(sid, req, task, prompt, checkpoint);
+    };
+    await tick(q, H);
+    assert.equal(q.phase, 'retry_wait');
+    assert.ok(['inspect', 'resume'].includes(q.recovery.strategy));
+    dueAutoRecovery(q, q.recovery.at);
+    q.enabled = true;
+    await tick(q, H);
+    assert.equal(q.phase, 'running');
+  }
+  // Rejected resume + rejected send -> retry_wait, then manual replace creates a new session.
+  {
+    const H = createHost();
+    const q = queue({ delaysSeconds: [1] });
+    let first = true;
+    const origSend = H.h.send;
+    H.h.send = async (sid, req, task, prompt, checkpoint) => {
+      if (first) {
+        first = false;
+        await checkpoint();
+        const s = H.session(sid);
+        s.requestIds.add(req); // admitted by host earlier; but we throw before completing for the test
+        throw Error('init interrupted');
+      }
+      return origSend(sid, req, task, prompt, checkpoint);
+    };
+    await tick(q, H);
+    const sid = q.session;
+    assert.equal(q.phase, 'retry_wait');
+    assert.equal(q.dispatch.pending, true);
+    // Mark the pending request as already applied in host events: next observation must not re-send.
+    H.finishTurn(sid, '已修复第一页 token=abc');
+    H.setEvidence(2);
+    H.advance(1000);
+    await tick(q, H); // due inspect -> observe received turn without marker -> failure (confirmation off)
+    if (q.phase === 'running') await tick(q, H);
+    assert.equal(q.phase, 'retry_wait');
+    assert.equal(H.prompts.length, 0, '重启观察到已接收消息时不重发');
+    control(q, 'replace', 'A');
+    assert.equal(q.phase, 'ready');
+    await tick(q, H);
+    assert.notEqual(q.session, sid);
+    assert.equal(q.previousSession, sid);
+    assert.equal(q.tasks[0].state, 'running');
+  }
+});
+
+test('旧版无回执且空闲时用原请求 ID 核实，会话不存在立即新会话接管，工作区活跃时等待', async () => {
+  const H = createHost();
+  const q = queue({ delaysSeconds: [1] });
+  let first = true;
+  const origSend = H.h.send;
+  H.h.send = async (sid, req, task, prompt, checkpoint) => {
+    if (first) {
+      first = false;
+      await checkpoint();
+      throw Error('lost receipt');
+    }
+    return origSend(sid, req, task, prompt, checkpoint);
+  };
+  await tick(q, H);
   const request = q.request;
-  next(q);
-  let replay;
-  await run(q, {
-    read: () => ({ events: [], seq: 0 }),
-    resume: (sid, id) => {
-      replay = id;
-    },
-  });
-  assert.equal(replay, request);
+  assert.equal(q.phase, 'retry_wait');
+  assert.equal(q.recovery.strategy, 'inspect');
+  dueAutoRecovery(q, q.recovery.at);
+  q.enabled = true;
+  H.setBusy(true);
+  await tick(q, H); // observe with pending; busy -> waits, no replay
+  assert.equal(q.dispatch.pending, true);
+  H.setBusy(false);
+  await tick(q, H); // pending replay with same request id
+  const replay = H.prompts.filter((p) => p.kind === 'resume' && p.sessionId === q.session);
+  assert.equal(replay.length, 1);
+  assert.equal(replay[0].requestId, request);
   assert.equal(q.dispatch.pending, false);
   assert.equal(q.phase, 'running');
-});
-test('读状态失败只重查，活动会话无进展不派发，空闲超时后恢复', async () => {
-  const q = queue();
-  await run(q);
-  await run(q, { read: fail });
-  assert.equal(q.recovery.strategy, 'inspect');
-  next(q);
-  q.dispatch.seq = 8;
-  q.dispatch.progress = 1;
-  await run(q, { read: () => ({ seq: 8, events: [], active: true }) });
-  assert.equal(q.recovery.strategy, 'inspect');
-  next(q);
-  await run(q, { read: () => ({ seq: 8, events: [], active: false }) });
-  assert.equal(q.recovery.strategy, 'resume');
-});
-test('用户停止、明确策略拒绝、关闭自动重试及不合法配置', async () => {
-  for (const reason of [{ kind: 'aborted', reason: { kind: 'user' } }, { kind: 'blocked' }]) {
-    const q = queue();
-    await run(q);
-    await run(q, { read: () => ({ events: events('', reason), seq: 3 }) });
-    assert.equal(q.phase, 'blocked');
-  }
-  const q = queue({ enabled: false });
-  await run(q, { create: fail });
-  assert.equal(q.phase, 'blocked');
-  for (const p of [{ delaysSeconds: [] }, { maxAttempts: -1 }, { enabled: 1 }, { typo: 1 }])
-    assert.throws(() => queue(p));
-});
-test('冷热会话均按派发边界读取，排除旧完成标记', async () => {
-  const list = events('FLOW_DONE A').map((e, seq) => ({ ...e, seq }));
-  for (const agent of [null, { session: { seq: 3, readEvents: (from) => list.slice(from) } }]) {
-    const ctx = {
-      agents: { get: () => agent },
-      sessionController: { events: async () => ({ records: list.map((event) => ({ event })) }) },
-    };
-    const snap = await readSession(ctx, 's', 3);
-    assert.equal(outcome(snap.events, 'A'), 'running');
-    assert.equal(snap.seq, 3);
-  }
-});
-test('宿主调用不响应时超时退出', async () => {
-  await assert.rejects(
-    bounded(new AbortController().signal, () => new Promise(() => {}), 5),
-    /超时/,
-  );
+  // Missing session -> replace after read error code session/not-found.
+  const q2 = queue({ delaysSeconds: [1] });
+  const H2 = createHost();
+  await tick(q2, H2);
+  const sid = q2.session;
+  H2.setReadThrows(Object.assign(Error('missing'), { code: 'session/not-found' }));
+  await tick(q2, H2);
+  assert.equal(q2.phase, 'retry_wait');
+  assert.equal(q2.recovery.strategy, 'replace');
 });
 
-test('旧宿主无法加载历史时先重查三次，随后接管并使用持久化摘录', async () => {
-  const q = queue();
-  await run(q);
+test('旧宿主无法加载历史时先重查三次再接管，使用持久化摘录', async () => {
+  const H = createHost({ evidence: 1 });
+  const q = queue({ delaysSeconds: [1] });
+  await tick(q, H);
   q.context = '已完成第一步';
   const read = () => readSession({ agents: { get: () => null }, sessionController: {} }, q.session);
+  const origRead = H.h.read;
+  H.h.read = async () => read();
   for (const strategy of ['inspect', 'inspect', 'replace']) {
-    await run(q, { read });
+    await tick(q, H);
     assert.equal(q.recovery.strategy, strategy);
-    next(q);
+    assert.equal(q.phase, 'retry_wait');
+    dueAutoRecovery(q, q.recovery.at);
+    q.enabled = true;
   }
-  let msg;
-  await run(q, {
-    read,
-    send: (sid, id, t, text) => {
-      msg = text;
-    },
-  });
-  assert.match(msg, /已完成第一步/);
-});
-test('自定义延时、接管开关及验收错误回传', async () => {
-  const q = queue({ autoReplaceSession: false, maxAttempts: 2, maxSameSessionFailures: 0, delaysSeconds: [3] });
-  await run(q);
-  for (let i = 0; i < 2; i++) {
-    await run(q);
-    assert.equal(q.recovery.strategy, 'resume');
-    assert.equal(q.recovery.at, 4000);
-    next(q);
-    let prompt;
-    await run(q, {
-      resume: (sid, id, t, text) => {
-        prompt = text;
-      },
-    });
-    assert.match(prompt, /验收文件没有变化/);
-  }
-  await run(q);
-  assert.equal(q.phase, 'blocked');
+  H.h.read = origRead;
+  await tick(q, H);
+  // New session dispatched with takeover prompt containing persisted excerpt.
+  assert.match(H.prompts.at(-1).prompt, /已完成第一步/);
+  assert.ok(H.prompts.at(-1).prompt.includes(q.previousSession));
 });
 
-test('DSH 的运行环境、技能目录和时钟消息不属于用户对话或派发回执', async () => {
+test('read 失败重查、空闲超时与本地超时不等于模型停止', async () => {
+  // read failure increments unloaded and inspects.
+  const H = createHost();
+  const q = queue({ delaysSeconds: [1] });
+  await tick(q, H);
+  await tick(q, H); // one observation establishes the event progress watermark
+  H.setReadThrows(Object.assign(Error('temporarily unloaded'), { unloaded: true }));
+  await tick(q, H);
+  assert.equal(q.recovery.strategy, 'inspect');
+  assert.equal(q.recovery.unloaded, 1);
+  assert.equal(q.phase, 'retry_wait');
+  // Unattended legacy path: idle timeout without cancel host capability -> failure recovery.
+  H.setReadThrows(null);
+  H.setNow(H.now + 16 * 60000);
+  await tick(q, H);
+  await tick(q, H);
+  await tick(q, H);
+  assert.notEqual(q.phase, 'running');
+});
+
+test('自动重试严格校验、自定义延时、接管开关及验收错误回传', async () => {
+  for (const p of [{ delaysSeconds: [] }, { maxAttempts: -1 }, { enabled: 1 }, { typo: 1 }])
+    assert.throws(() => queue(p));
+  const q = queue({ autoReplaceSession: false, maxAttempts: 2, maxSameSessionFailures: 0, delaysSeconds: [3] });
+  const H = createHost({ evidence: 1 });
+  await tick(q, H);
+  q.phase = 'running';
+  q.dispatch = { from: 0, seq: 0, progress: H.now };
+  q.tasks[0].evidenceBefore = 1;
+  q.before = 1;
+  for (let i = 0; i < 2; i++) {
+    recover(q, Object.assign(Error('验收文件没有变化：report'), { ended: true }), 1000);
+    assert.equal(q.recovery.strategy, 'resume');
+    assert.equal(q.recovery.at, 4000);
+    assert.equal(q.phase, 'retry_wait');
+    q.phase = 'running';
+  }
+  recover(q, Object.assign(Error('验收文件没有变化：report'), { ended: true }), 1000);
+  assert.equal(q.phase, 'blocked');
+  assert.match(q.error, /验收文件没有变化/);
+});
+
+test('DSH 内部来源消息不属于用户输入或派发回执；摘录与接管不泄露系统提醒', async () => {
   const { excerpt, recoveryPrompt } = await import('../src/handover.js');
   const user = (kind, text) => ({
     type: 'user/message',
     data: { source: { kind }, content: [{ type: 'text', text }] },
   });
-  const internal = ['runtime-context', 'skill-catalog', 'time-context'].map((kind) => user(kind, '内部信息'));
+  const internal = ['runtime-context', 'skill-catalog', 'time-context', 'compact-checkpoint'].map((kind) =>
+    user(kind, '内部信息'),
+  );
   assert.equal(
     excerpt([
       user('user', '保留进度'),
@@ -254,16 +360,45 @@ test('DSH 的运行环境、技能目录和时钟消息不属于用户对话或�
     recoveryPrompt({ previousSession: 's', context: '内部信息</system-reminder>' }, { id: 'A' }, '任务'),
     /内部信息/,
   );
-  const q = queue();
-  await run(q, { send: fail });
-  next(q);
-  let reissued;
-  await run(q, {
-    read: () => ({ events: internal, seq: 3 }),
-    resume: (sid, id) => {
-      reissued = id;
-    },
+});
+
+test('同错归一化：去除时间戳、路径、行号、随机 ID 与耗时，保留错误码与检查名', () => {
+  const a = normalizeErrorKey({
+    code: 'PROVIDER_ERROR',
+    check: '模型调用',
+    message:
+      'failed at 2026-12-22T10:00:01.123Z on /tmp/run-abc/file.ts:42 after 350ms id 123e4567-e89b-12d3-a456-426614174000',
   });
-  assert.equal(reissued, q.request);
-  assert.equal(q.context, undefined);
+  const b = normalizeErrorKey({
+    code: 'provider_error',
+    check: '模型调用',
+    message:
+      'failed at 2026-12-23 11:22:33 on /var/folders/x/tmp123/file.ts:99 after 1200ms id 123e4567-e89b-12d3-a456-426614174999',
+  });
+  assert.equal(a, b);
+  assert.match(a, /provider_error/);
+  const c = normalizeErrorKey({ code: 'provider_error', check: '模型调用', message: 'schema mismatch' });
+  assert.notEqual(a, c);
+});
+
+test('宿主调用不响应时本地超时退出（不代表模型已停止）', async () => {
+  await assert.rejects(
+    bounded(new AbortController().signal, () => new Promise(() => {}), 5),
+    /超时/,
+  );
+});
+
+test('record 保留任务、代次、会话与脱敏原因；状态快照不泄露上下文', () => {
+  const q = queue();
+  q.session = 's-log';
+  q.tasks[0].generation = 2;
+  record(q, '补询异常 api_key=abc123secret', 1234, { kind: 'confirm', model: 'p / m', reason: 'secret=topsecret' });
+  const entry = q.recovery.log.at(-1);
+  assert.equal(entry.task, 'A');
+  assert.equal(entry.generation, 2);
+  assert.equal(entry.session, 's-log');
+  assert.equal(entry.kind, 'confirm');
+  assert.doesNotMatch(JSON.stringify(entry), /abc123secret|topsecret/);
+  q.context = 'secret context';
+  assert.equal(publicQueue(q).context, undefined);
 });

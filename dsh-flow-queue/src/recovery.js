@@ -39,10 +39,31 @@ export function sanitize(text) {
     .replace(/sk-[\w-]{12,}/g, '***');
 }
 
-export function record(q, action, now = Date.now()) {
+function clip(text, max = 350) {
+  const value = sanitize(text);
+  return value.length <= max ? value : value.slice(0, Math.max(0, max - 1)) + '…';
+}
+
+export function record(q, action, now = Date.now(), extra = {}) {
+  const task = q.tasks?.[q.cursor];
+  const entry = { time: now, session: q.session ?? extra.session ?? null };
+  if (task) {
+    entry.task = task.id;
+    entry.generation = task.generation ?? 0;
+  }
+  entry.action = clip(action);
+  for (const [key, value] of Object.entries(extra)) {
+    if (value === undefined || value === null) continue;
+    entry[key] = typeof value === 'string' ? clip(value, 350) : value;
+  }
   const r = (q.recovery ??= { attempts: 0, failures: 0, replacements: 0, log: [] });
-  r.log.push({ time: now, session: q.session, action });
+  r.log.push(entry);
   r.log = r.log.slice(-50);
+  if (task) {
+    task.log ??= [];
+    task.log.push(entry);
+    task.log = task.log.slice(-80);
+  }
   return r;
 }
 
@@ -107,17 +128,42 @@ export function dueAutoRecovery(q, now = Date.now()) {
 export function control(q, verb, arg = '') {
   if (verb === 'pause') {
     q.enabled = false;
+    q.pausedBy = 'user';
     return;
   }
   if (q.workflow || q.submit) throw Error('旧版队列格式不完整，无法自动迁移，仅可归档');
   if (verb === 'start') {
-    if (!['ready', 'running', 'retry_wait'].includes(q.phase)) throw Error('请先核对当前状态');
-  } else if (['retry', 'replace'].includes(verb)) {
-    if (!['blocked', 'retry_wait'].includes(q.phase) || arg !== q.tasks[q.cursor]?.id)
-      throw Error('仅可重试等待恢复或被阻塞的当前编号');
+    if (q.pause?.kind === 'safety') throw Error('队列因安全原因暂停，请先确认已处理现场并继续。');
+    if (!['ready', 'running', 'retry_wait', 'halted', 'blocked'].includes(q.phase)) throw Error('请先核对当前状态');
+    if (q.phase === 'blocked' && !q.pause) throw Error('队列已阻塞，请先处理当前任务或手动重试');
+    if (q.pause?.kind === 'system') {
+      delete q.pause;
+      q.phase = 'ready';
+    }
+    if (q.phase === 'halted') q.phase = 'ready';
+    delete q.pausedBy;
+  } else if (['retry', 'replace', 'ack'].includes(verb)) {
+    const task = q.tasks.find((item) => item.id === arg);
+    const target = arg === undefined || arg === '' ? q.tasks[q.cursor] : task;
+    const deferred = target?.state === 'deferred';
+    if (verb === 'ack') {
+      if (q.pause?.kind !== 'safety' && !q.residue) throw Error('当前没有需要确认处理的现场');
+      delete q.pause;
+      delete q.residue;
+      q.error = undefined;
+      q.phase = q.tasks.some((t) => t.state !== 'done') ? 'ready' : 'done';
+      q.enabled = q.phase !== 'done';
+      delete q.pausedBy;
+      return;
+    }
+    const allowedPhase = ['blocked', 'retry_wait', 'halted'].includes(q.phase);
+    if ((!allowedPhase && !deferred) || !target || arg !== target.id)
+      throw Error('仅可重试等待恢复、被阻塞或已挂起的任务');
     if (verb === 'replace' && !q.session) throw Error('没有可接管的会话');
+    if (verb === 'replace' && !['blocked', 'retry_wait'].includes(q.phase))
+      throw Error('仅可对待恢复或已阻塞的当前任务执行新会话接管');
     const waiting = q.phase === 'retry_wait';
-    const r = record(q, verb === 'replace' ? '手动接管' : '手动重试');
+    const r = record(q, verb === 'replace' ? '手动接管' : verb === 'ack' ? '确认现场' : '手动重试');
     if (!waiting) {
       r.attempts = 0;
       r.failures = 0;
@@ -125,11 +171,66 @@ export function control(q, verb, arg = '') {
     }
     r.lastError = q.error || r.lastError;
     delete r.at;
-    if (verb === 'replace') r.strategy = 'replace';
-    else if (!waiting) r.strategy = q.dispatch?.pending ? 'inspect' : q.session ? 'resume' : 'create';
     delete r.waitSince;
-    q.phase = r.strategy === 'inspect' ? 'running' : 'ready';
+    if (deferred) {
+      target.suspend = undefined;
+      target.state = 'pending';
+      if (verb !== 'replace') {
+        target.plan = undefined;
+        target.stageIndex = 0;
+        target.stageState = undefined;
+        target.confirmUsed = 0;
+        target.waitUntil = undefined;
+      }
+      if (verb === 'replace') {
+        r.strategy = 'replace';
+        q.phase = 'ready';
+      } else {
+        r.strategy = q.phase === 'running' && q.dispatch?.pending ? 'inspect' : q.session ? 'resume' : 'create';
+        q.phase = r.strategy === 'inspect' ? 'running' : 'ready';
+        // A manual retry starts a new generation and a fresh legacy session when a stale session is reused.
+      }
+    } else {
+      if (verb === 'replace') r.strategy = 'replace';
+      else if (!waiting) r.strategy = q.dispatch?.pending ? 'inspect' : q.session ? 'resume' : 'create';
+      q.phase = r.strategy === 'inspect' ? 'running' : 'ready';
+    }
+    if (q.pause?.kind !== 'safety') {
+      delete q.pause;
+      delete q.residue;
+    }
     delete q.error;
+    delete q.pausedBy;
+    q.cursor = q.tasks.indexOf(target);
   } else throw Error('未知控制命令');
   q.enabled = true;
+}
+
+// Normalize an error code, failed check name and key message for consecutive same-error counting.
+// Timestamps, random paths, ids, line numbers and durations are removed so timestamp-only changes match.
+export function normalizeErrorKey(info = {}) {
+  const raw = typeof info === 'string' ? { message: info } : info || {};
+  let message = String(raw.message ?? raw.error ?? '');
+  message = message
+    .toLowerCase()
+    .replace(/\b\d{4}-\d{2}-\d{2}[t ]\d{2}:\d{2}(?::\d{2})?(?:[.,]\d+)?(?:z|[+-]\d{2}:?\d{2})?\b/g, '<ts>')
+    .replace(/\b\d{1,2}:\d{2}:\d{2}(?:[.,]\d+)?\b/g, '<time>')
+    .replace(/[a-z]:\\(?:[^\\\s'"]+\\)*[^\\\s'"]*/g, '<path>')
+    .replace(/(?:~|\.{1,2})?(?:\/[\w.@+~-]+){2,}(?:\/)?/g, '<path>')
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, '<id>')
+    .replace(/\b[0-9a-f]{16,}\b/g, '<id>')
+    .replace(/(?:line|ln|行)\s*[:#]?\s*\d+/g, 'line <n>')
+    .replace(/(?<![\w<]):\d+(?::\d+)?\b/g, ':<n>')
+    .replace(/\b\d{10,}\b/g, '<n>')
+    .replace(/\b\d+(?:\.\d+)?\s*(?:ms|s|sec|secs|seconds?|minutes?|hours?|分钟|秒|小时)\b/g, '<dur>')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const code = String(raw.code ?? '')
+    .trim()
+    .toLowerCase();
+  const check = String(raw.check ?? '')
+    .trim()
+    .toLowerCase();
+  const key = [code, check, message].filter(Boolean).join('|');
+  return key.slice(0, 300) || 'unknown-error';
 }

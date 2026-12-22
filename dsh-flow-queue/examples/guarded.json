@@ -1,0 +1,19 @@
+{
+  "rules": "只处理当前编号的任务。不要提交或推送，不要访问网络。",
+  "tasks": [
+    {
+      "id": "LOCALONLY",
+      "title": "禁止云端的本地任务",
+      "prompt": "仅在本工作区读取 README.md 并总结三行，结果写入 docs/summary.md。",
+      "evidence": "docs/summary.md",
+      "allowCloud": false,
+      "taskMinutes": 30
+    },
+    {
+      "id": "IRREVERSIBLE",
+      "title": "有不可重复副作用的任务",
+      "prompt": "在已登记的测试环境执行一次发布演练并记录输出；若无法确认环境，输出 FLOW_NEEDS_INPUT IRREVERSIBLE。",
+      "noAutoRetry": true
+    }
+  ]
+}
