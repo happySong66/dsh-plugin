@@ -5,7 +5,7 @@ export const defaults = {
   maxSameSessionFailures: 2,
   maxSessionReplacements: 2,
   autoReplaceSession: true,
-  idleTimeoutMinutes: 15,
+  idleTimeoutMinutes: 0,
 };
 
 export function policy(input = {}) {
@@ -18,7 +18,7 @@ export function policy(input = {}) {
     ['maxAttempts', 0, 50],
     ['maxSameSessionFailures', 0, 50],
     ['maxSessionReplacements', 0, 50],
-    ['idleTimeoutMinutes', 1, 1440],
+    ['idleTimeoutMinutes', 0, 1440],
   ])
     if (!Number.isInteger(p[key]) || p[key] < min || p[key] > max)
       throw Error('retry.' + key + ' 范围为 ' + min + '–' + max);

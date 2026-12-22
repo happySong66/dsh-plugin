@@ -107,8 +107,8 @@ export function validate(input) {
       out.allowCloud = allowCloud;
     }
     if (taskMinutes !== undefined) {
-      if (!Number.isInteger(taskMinutes) || taskMinutes < 1 || taskMinutes > 10080)
-        throw Error('taskMinutes 范围为 1–10080 的整数');
+      if (!Number.isInteger(taskMinutes) || taskMinutes < 0 || taskMinutes > 10080)
+        throw Error('taskMinutes 范围为 0–10080 的整数（0 表示不限制）');
       out.taskMinutes = taskMinutes;
     }
     if (noAutoRetry !== undefined) {
@@ -1181,8 +1181,11 @@ async function handleFailure(q, task, api, save, failure, now) {
     return;
   }
 
+  // 超时是用户配置触发的计划内停止；不要把它当成“未知副作用残留”而安全暂停锁死。
+  // 仍走正常的无人值守策略：还有尝试次数就自动重试，耗尽后按失败策略挂起并继续下一个独立任务。
+  const timeoutCategories = ['session_timeout', 'stage_timeout', 'task_timeout', 'idle_timeout', 'confirm_timeout'];
   // Any remaining failure with workspace changes pauses before more writes (no automatic retry/takeover).
-  if (changes.length) {
+  if (changes.length && !timeoutCategories.includes(category)) {
     const files = changes.map((c) => c.path);
     task.state = 'deferred';
     freezeElapsed(task, now);
@@ -1769,27 +1772,30 @@ function effectiveDeadlines(q, task, api, plan, s, now, evalRes) {
   };
   const idle = s.retry.idleTimeoutMinutes * 60000;
   const progress = q.dispatch?.progress ?? q.dispatch?.sentAt ?? now;
-  add('idle_timeout', progress + idle, {
-    message: '会话空闲且长时间无进展（' + s.retry.idleTimeoutMinutes + ' 分钟）',
-  });
-  if (q.waiting) {
-    add('input_timeout', q.waiting.since + (plan.inputMinutes ?? s.unattended.inputMinutes) * 60000, {
-      message: '等待用户输入超时（' + (plan.inputMinutes ?? s.unattended.inputMinutes) + ' 分钟）',
-      question: q.waiting.question || '等待用户输入超时',
-      suspendReason: q.waiting.kind === 'approval' ? 'approval_timeout' : 'waiting_input_timeout',
-      classification: q.waiting.kind === 'approval' ? 'approval' : 'waiting_input',
+  if (idle > 0)
+    add('idle_timeout', progress + idle, {
+      message: '会话空闲且长时间无进展（' + s.retry.idleTimeoutMinutes + ' 分钟）',
     });
+  if (q.waiting) {
+    const inputMinutes = plan.inputMinutes ?? s.unattended.inputMinutes;
+    if (inputMinutes > 0)
+      add('input_timeout', q.waiting.since + inputMinutes * 60000, {
+        message: '等待用户输入超时（' + inputMinutes + ' 分钟）',
+        question: q.waiting.question || '等待用户输入超时',
+        suspendReason: q.waiting.kind === 'approval' ? 'approval_timeout' : 'waiting_input_timeout',
+        classification: q.waiting.kind === 'approval' ? 'approval' : 'waiting_input',
+      });
   }
   if (plan.mode === 'unattended') {
-    if (task.firstStartedAt !== undefined)
+    if (task.firstStartedAt !== undefined && plan.taskMinutes > 0)
       add('task_timeout', task.firstStartedAt + plan.taskMinutes * 60000, {
         message: '任务总时限已到期（' + plan.taskMinutes + ' 分钟）',
       });
-    if (stage && Number.isFinite(st.startedAt))
+    if (stage && Number.isFinite(st.startedAt) && stage.minutes > 0)
       add('stage_timeout', st.startedAt + stage.minutes * 60000, {
         message: '阶段执行超时（' + stage.label + ' · ' + stage.minutes + ' 分钟）',
       });
-    if (Number.isFinite(st.sessionStartedAt))
+    if (Number.isFinite(st.sessionStartedAt) && plan.sessionMinutes > 0)
       add('session_timeout', st.sessionStartedAt + plan.sessionMinutes * 60000, {
         message: '单会话执行超时（' + plan.sessionMinutes + ' 分钟）',
       });
@@ -1918,7 +1924,7 @@ async function handleStoppedCheck(q, task, api, save, snapshot, host, evalRes, n
   const stopped = stoppedState(snapshot, host);
   const idleLimit = s.retry.idleTimeoutMinutes * 60000;
   if (stopped === null) {
-    if (stop.cancelError || now - stop.at >= idleLimit) {
+    if (stop.cancelError || (idleLimit > 0 && now - stop.at >= idleLimit)) {
       await handleFailure(
         q,
         task,
@@ -1957,7 +1963,7 @@ async function handleStoppedCheck(q, task, api, save, snapshot, host, evalRes, n
     );
     return true;
   }
-  if (now - stop.at >= idleLimit) {
+  if (idleLimit > 0 && now - stop.at >= idleLimit) {
     await handleFailure(
       q,
       task,
@@ -1997,7 +2003,11 @@ async function maybeSendConfirmation(q, task, api, save, snapshot, host, now, s,
   const st = task.stageState || {};
   const { stage } = stageInfo(task);
   if (plan.mode === 'unattended') {
-    if (task.firstStartedAt !== undefined && now >= task.firstStartedAt + plan.taskMinutes * 60000) {
+    if (
+      task.firstStartedAt !== undefined &&
+      plan.taskMinutes > 0 &&
+      now >= task.firstStartedAt + plan.taskMinutes * 60000
+    ) {
       delete q.confirm;
       await handleFailure(
         q,
@@ -2009,7 +2019,7 @@ async function maybeSendConfirmation(q, task, api, save, snapshot, host, now, s,
       );
       return true;
     }
-    if (stage && Number.isFinite(st.startedAt) && now >= st.startedAt + stage.minutes * 60000) {
+    if (stage && Number.isFinite(st.startedAt) && stage.minutes > 0 && now >= st.startedAt + stage.minutes * 60000) {
       delete q.confirm;
       await handleFailure(
         q,
@@ -2021,7 +2031,11 @@ async function maybeSendConfirmation(q, task, api, save, snapshot, host, now, s,
       );
       return true;
     }
-    if (Number.isFinite(st.sessionStartedAt) && now >= st.sessionStartedAt + plan.sessionMinutes * 60000) {
+    if (
+      Number.isFinite(st.sessionStartedAt) &&
+      plan.sessionMinutes > 0 &&
+      now >= st.sessionStartedAt + plan.sessionMinutes * 60000
+    ) {
       delete q.confirm;
       await handleFailure(
         q,
@@ -2054,7 +2068,8 @@ async function maybeSendConfirmation(q, task, api, save, snapshot, host, now, s,
   q.confirm.maxAttempts = conf.maxAttempts;
   q.confirm.toolsMode = mode;
   q.confirm.startedAt = now;
-  q.confirm.deadline = now + conf.timeoutSeconds * 1000;
+  if (conf.timeoutSeconds > 0) q.confirm.deadline = now + conf.timeoutSeconds * 1000;
+  else delete q.confirm.deadline;
   q.confirm.status = 'sending';
   q.confirm.request = randomUUID();
   q.confirm.prompt = confirmationPrompt(task.id);
@@ -2183,7 +2198,7 @@ async function handleConfirmResult(q, task, api, save, evalRes, snapshot, host, 
   if (evalRes.state === 'running') {
     if (!q.enabled && q.pausedBy === 'user') return true;
     const deadlines = [];
-    if (confirm.startedAt !== undefined)
+    if (confirm.startedAt !== undefined && conf.timeoutSeconds > 0)
       deadlines.push({
         kind: 'confirm_timeout',
         at: confirm.startedAt + conf.timeoutSeconds * 1000,
@@ -2319,7 +2334,7 @@ async function handlePendingDispatch(q, task, api, save, snapshot, host, now, s,
   const idleLimit = s.retry.idleTimeoutMinutes * 60000;
   if (!q.enabled) return false; // paused: stay observing, do not replay or timeout while paused
   if (await api.busy()) {
-    if (now - (d.progress || d.sentAt || now) >= idleLimit) {
+    if (idleLimit > 0 && now - (d.progress || d.sentAt || now) >= idleLimit) {
       await handleFailure(
         q,
         task,
@@ -2502,7 +2517,11 @@ export async function observe(q, api, task, save) {
     // Fallback for simple hosts that only expose outcome(session, id).
     const result = api.outcome ? await api.outcome(q.session, task.id) : 'running';
     if (result === 'running') {
-      if (q.dispatch?.progress && now - q.dispatch.progress >= s.retry.idleTimeoutMinutes * 60000) {
+      if (
+        s.retry.idleTimeoutMinutes > 0 &&
+        q.dispatch?.progress &&
+        now - q.dispatch.progress >= s.retry.idleTimeoutMinutes * 60000
+      ) {
         const ok = await requestStop(
           q,
           task,
@@ -3041,7 +3060,11 @@ async function dispatchUnattended(q, task, api, save, now, s, plan) {
   }
   task.stageIndex ??= index;
   const st = stageState(task);
-  if (task.firstStartedAt !== undefined && now >= task.firstStartedAt + plan.taskMinutes * 60000) {
+  if (
+    task.firstStartedAt !== undefined &&
+    plan.taskMinutes > 0 &&
+    now >= task.firstStartedAt + plan.taskMinutes * 60000
+  ) {
     await finalizeFailure(
       q,
       task,
@@ -3066,7 +3089,7 @@ async function dispatchUnattended(q, task, api, save, now, s, plan) {
     });
     return;
   }
-  if (Number.isFinite(st.startedAt) && now >= st.startedAt + stage.minutes * 60000) {
+  if (Number.isFinite(st.startedAt) && stage.minutes > 0 && now >= st.startedAt + stage.minutes * 60000) {
     await advanceStage(
       q,
       task,
@@ -3522,7 +3545,7 @@ export async function step(q, api, save) {
     q.busySince ??= now;
     if (q.recovery && (q.recovery.waitSince ?? 0) === 0) q.recovery.waitSince = q.busySince;
     save();
-    if (now - q.busySince >= s.retry.idleTimeoutMinutes * 60000) {
+    if (s.retry.idleTimeoutMinutes > 0 && now - q.busySince >= s.retry.idleTimeoutMinutes * 60000) {
       delete q.busySince;
       await handleFailure(
         q,

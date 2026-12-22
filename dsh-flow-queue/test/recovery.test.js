@@ -300,7 +300,7 @@ test('旧宿主无法加载历史时先重查三次再接管，使用持久化�
 test('read 失败重查、空闲超时与本地超时不等于模型停止', async () => {
   // read failure increments unloaded and inspects.
   const H = createHost();
-  const q = queue({ delaysSeconds: [1] });
+  const q = queue({ delaysSeconds: [1], idleTimeoutMinutes: 15 });
   await tick(q, H);
   await tick(q, H); // one observation establishes the event progress watermark
   H.setReadThrows(Object.assign(Error('temporarily unloaded'), { unloaded: true }));

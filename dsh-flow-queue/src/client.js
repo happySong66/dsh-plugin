@@ -40,9 +40,9 @@ window.__ModuleLoader__.load({
       autoReplaceLabel: '原会话不可用时，允许新会话接管',
       maxSessionReplacements: '每项最多换会话次数',
       delaySeconds: '第 # 次等待（秒）',
-      idleTimeoutMinutes: '无进展超时（分钟）',
+      idleTimeoutMinutes: '无进展超时（分钟，0 表示不限制）',
       settingsHint:
-        '公共规则从下次派发起生效。关闭重试会取消等待中的重试。超时后先检查会话，不会强制终止正在运行的工具。',
+        '公共规则从下次派发起生效。关闭重试会取消等待中的重试。时间上限填 0 表示不限制（默认）。超时后先检查会话，不会强制终止正在运行的工具。',
       saveSettings: '保存设置',
       resetRetry: '恢复默认重试设置',
       undoSettings: '撤销修改',
@@ -214,7 +214,7 @@ window.__ModuleLoader__.load({
       confirmationTitle: '末尾状态与补询',
       confirmationEnabled: '漏标时发送一次短确认（补询）',
       formatToleranceLabel: '容错解析末尾状态（成对加粗、✅、单行代码块）',
-      confirmationTimeout: '补询等待时间（秒）',
+      confirmationTimeout: '补询等待时间（秒，0 表示不限制）',
       confirmationMaxAttempts: '每次开发尝试最多补询（次）',
       confirmationMaxHint: '最多一次；0 表示不补询。补询独立于普通重试，不扣开发尝试或接管次数，但耗时计入阶段与任务。',
       confirmationPromptOnly: '当前宿主无法按轮强制禁用工具，补询将以“仅提示约束”发送；可在此关闭补询。',
@@ -228,13 +228,13 @@ window.__ModuleLoader__.load({
       onFailureStop: '停止队列（沿用阻塞语义）',
       onFailureDefer: '挂起当前任务并继续独立任务',
       onFailureFallback: '备用模型依次接管，仍失败则挂起',
-      sessionMinutes: '单会话硬超时（分钟）',
-      taskMinutes: '任务总时限（分钟）',
-      inputMinutes: '等待用户输入超时（分钟）',
+      sessionMinutes: '单会话硬超时（分钟，0 表示不限制）',
+      taskMinutes: '任务总时限（分钟，0 表示不限制）',
+      inputMinutes: '等待用户输入超时（分钟，0 表示不限制）',
       sameErrorLimit: '连续相同错误上限（次）',
       primaryTitle: '主阶段（含首次正式开发）',
       primaryAttempts: '主阶段尝试次数（含首次）',
-      primaryMinutes: '主阶段时长（分钟）',
+      primaryMinutes: '主阶段时长（分钟，0 表示不限制）',
       fallbacksTitle: '备用模型接管链',
       addFallback: '添加备用模型',
       removeFallback: '移除',
@@ -243,7 +243,7 @@ window.__ModuleLoader__.load({
       fallbackModel: '备用模型',
       fallbackRemote: '远程（云端，消耗日预算）',
       fallbackAttempts: '尝试次数',
-      fallbackMinutes: '时长（分钟）',
+      fallbackMinutes: '时长（分钟，0 表示不限制）',
       allowCloudLabel: '允许自动云端授权（远程备用阶段）',
       allowCloudHint:
         '关闭后不会向远程模型发送任何请求或摘录。开启后，远程备用阶段会发送：原始任务要求、公共规则、验收条件、失败摘要、工作区修改路径、已执行检查与脱敏摘录（不含密钥）；需显式开启并设置每日次数上限，未接入计费接口时只显示次数。',
@@ -263,7 +263,7 @@ window.__ModuleLoader__.load({
       dependsHint: '逗号分隔，例如 T27,T28。必须指向队列中已有编号，允许前向引用，不能自依赖或成环。',
       allowCloudTask: '禁止本任务使用云端',
       allowCloudTaskHint: '勾选后本任务不会进入远程备用阶段；若同时显式指定远程模型，派发前会提示冲突。',
-      taskMinutesOverride: '本任务总时限（分钟，留空用队列默认）',
+      taskMinutesOverride: '本任务总时限（分钟，0 表示不限制，留空用队列默认）',
       noAutoRetryLabel: '禁止自动重做（有不可重复副作用）',
       noAutoRetryHint: '失败后不自动重试或接管，由人工核实后处理。',
       nightSummaryTitle: '夜间摘要',
@@ -348,9 +348,9 @@ window.__ModuleLoader__.load({
       autoReplaceLabel: 'Allow a new session to take over',
       maxSessionReplacements: 'Session replacements per task',
       delaySeconds: 'Delay # (seconds)',
-      idleTimeoutMinutes: 'Idle timeout (minutes)',
+      idleTimeoutMinutes: 'Idle timeout (minutes, 0 = no limit)',
       settingsHint:
-        'Rules apply on the next dispatch. Turning off retries cancels a scheduled retry. Timeouts check activity without stopping running tools.',
+        'Rules apply on the next dispatch. Turning off retries cancels a scheduled retry. A time limit of 0 means no limit (default). Timeouts check activity without stopping running tools.',
       saveSettings: 'Save settings',
       resetRetry: 'Restore retry defaults',
       undoSettings: 'Undo changes',
@@ -530,7 +530,7 @@ window.__ModuleLoader__.load({
       confirmationTitle: 'Final state and confirmation',
       confirmationEnabled: 'Send one short confirmation when the marker is missing',
       formatToleranceLabel: 'Tolerate marker formatting (paired bold, ✅, single-line fenced block)',
-      confirmationTimeout: 'Confirmation timeout (seconds)',
+      confirmationTimeout: 'Confirmation timeout (seconds, 0 = no limit)',
       confirmationMaxAttempts: 'Confirmations per development attempt',
       confirmationMaxHint:
         'At most one; 0 disables confirmation. Confirmation is independent of ordinary retries and does not consume attempts or takeovers, but its time counts toward stage and task limits.',
@@ -548,13 +548,13 @@ window.__ModuleLoader__.load({
       onFailureStop: 'Stop the queue (legacy blocked behaviour)',
       onFailureDefer: 'Suspend this task and continue independent tasks',
       onFailureFallback: 'Take over with fallback models in order, then suspend',
-      sessionMinutes: 'Hard per-session timeout (minutes)',
-      taskMinutes: 'Total task limit (minutes)',
-      inputMinutes: 'Waiting-for-input timeout (minutes)',
+      sessionMinutes: 'Hard per-session timeout (minutes, 0 = no limit)',
+      taskMinutes: 'Total task limit (minutes, 0 = no limit)',
+      inputMinutes: 'Waiting-for-input timeout (minutes, 0 = no limit)',
       sameErrorLimit: 'Consecutive same-error limit',
       primaryTitle: 'Primary stage (includes first formal dispatch)',
       primaryAttempts: 'Primary attempts (including first)',
-      primaryMinutes: 'Primary stage duration (minutes)',
+      primaryMinutes: 'Primary stage duration (minutes, 0 = no limit)',
       fallbacksTitle: 'Fallback takeover chain',
       addFallback: 'Add fallback model',
       removeFallback: 'Remove',
@@ -563,7 +563,7 @@ window.__ModuleLoader__.load({
       fallbackModel: 'Fallback model',
       fallbackRemote: 'Remote (cloud, consumes daily budget)',
       fallbackAttempts: 'Attempts',
-      fallbackMinutes: 'Duration (minutes)',
+      fallbackMinutes: 'Duration (minutes, 0 = no limit)',
       allowCloudLabel: 'Allow automatic cloud authorization (remote fallback stages)',
       allowCloudHint:
         'When off, no request or excerpt is sent to a remote model. When enabled, remote fallback stages send the original task requirements, shared rules, acceptance conditions, failure summary, changed file paths, executed checks and sanitized excerpts (no secrets). Enable explicitly and set a daily count limit; without a billing API only counts are shown.',
@@ -587,7 +587,7 @@ window.__ModuleLoader__.load({
       allowCloudTask: 'Forbid cloud for this task',
       allowCloudTaskHint:
         'When checked this task never enters remote fallback stages. Explicitly selecting a remote/unknown-source model prompts a conflict before dispatch.',
-      taskMinutesOverride: 'Task total limit (minutes, blank uses queue default)',
+      taskMinutesOverride: 'Task total limit (minutes, 0 = no limit, blank uses queue default)',
       noAutoRetryLabel: 'Disable automatic redo (non-repeatable side effects)',
       noAutoRetryHint:
         'After failure the task is not retried or taken over automatically; verify and handle it manually.',
@@ -1357,7 +1357,7 @@ window.__ModuleLoader__.load({
               h('input', {
                 className: 'fq-input',
                 type: 'number',
-                min: 1,
+                min: 0,
                 max: 10080,
                 step: 1,
                 value: draft.taskMinutes ?? '',
@@ -1761,7 +1761,7 @@ window.__ModuleLoader__.load({
         const first = Array.isArray(modelChoices) && modelChoices[0] ? modelChoices[0].selection : null;
         setUn((oldState) => ({
           ...oldState,
-          fallbacks: [...oldState.fallbacks, { modelSelection: first, remote: true, attempts: 1, minutes: 20 }],
+          fallbacks: [...oldState.fallbacks, { modelSelection: first, remote: true, attempts: 1, minutes: 0 }],
         }));
       }
       function removeFallback(index) {
@@ -1900,7 +1900,7 @@ window.__ModuleLoader__.load({
               ),
             ),
             number(t('fallbackAttempts'), fb.attempts, 1, 50, (value) => updateFallback(index, { attempts: value })),
-            number(t('fallbackMinutes'), fb.minutes, 1, 10080, (value) => updateFallback(index, { minutes: value })),
+            number(t('fallbackMinutes'), fb.minutes, 0, 10080, (value) => updateFallback(index, { minutes: value })),
           ),
           h(
             'div',
@@ -2006,7 +2006,7 @@ window.__ModuleLoader__.load({
                 draft.autoReplaceSession ? field('maxSessionReplacements') : null,
               )
             : null,
-          field('idleTimeoutMinutes', 1, 1440),
+          field('idleTimeoutMinutes', 0, 1440),
           h('span', { className: 'fq-fieldHint' }, t('settingsHint')),
 
           h('hr', { className: 'fq-sep' }),
@@ -2034,7 +2034,7 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'fq-fields' },
-            number(t('confirmationTimeout'), conf.timeoutSeconds, 1, 3600, (v) => updateConf('timeoutSeconds', v)),
+            number(t('confirmationTimeout'), conf.timeoutSeconds, 0, 3600, (v) => updateConf('timeoutSeconds', v)),
             number(t('confirmationMaxAttempts'), conf.maxAttempts, 0, 1, (v) => updateConf('maxAttempts', v)),
           ),
           h('span', { className: 'fq-fieldHint' }, t('confirmationMaxHint')),
@@ -2112,9 +2112,9 @@ window.__ModuleLoader__.load({
                 h(
                   'div',
                   { className: 'fq-fields' },
-                  number(t('sessionMinutes'), un.sessionMinutes, 1, 10080, (v) => updateUn('sessionMinutes', v)),
-                  number(t('taskMinutes'), un.taskMinutes, 1, 10080, (v) => updateUn('taskMinutes', v)),
-                  number(t('inputMinutes'), un.inputMinutes, 1, 10080, (v) => updateUn('inputMinutes', v)),
+                  number(t('sessionMinutes'), un.sessionMinutes, 0, 10080, (v) => updateUn('sessionMinutes', v)),
+                  number(t('taskMinutes'), un.taskMinutes, 0, 10080, (v) => updateUn('taskMinutes', v)),
+                  number(t('inputMinutes'), un.inputMinutes, 0, 10080, (v) => updateUn('inputMinutes', v)),
                   number(t('sameErrorLimit'), un.sameErrorLimit, 1, 50, (v) => updateUn('sameErrorLimit', v)),
                   number(t('consecutiveFailures'), un.consecutiveFailures, 1, 100, (v) =>
                     updateUn('consecutiveFailures', v),
@@ -2127,7 +2127,7 @@ window.__ModuleLoader__.load({
                   number(t('primaryAttempts'), un.primary.attempts, 1, 50, (v) =>
                     updateUn('primary', { ...un.primary, attempts: v }),
                   ),
-                  number(t('primaryMinutes'), un.primary.minutes, 1, 10080, (v) =>
+                  number(t('primaryMinutes'), un.primary.minutes, 0, 10080, (v) =>
                     updateUn('primary', { ...un.primary, minutes: v }),
                   ),
                 ),
@@ -2304,7 +2304,7 @@ window.__ModuleLoader__.load({
             h('input', {
               className: 'fq-input',
               type: 'number',
-              min: 1,
+              min: 0,
               max: 10080,
               step: 1,
               value: draft.taskMinutes ?? '',

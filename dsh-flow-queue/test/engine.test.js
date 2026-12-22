@@ -83,7 +83,8 @@ test('任务校验：依赖、前向引用、环、自依赖、重复引用、�
     /循环/,
   );
   assert.throws(() => validate({ tasks: [{ id: 'A', prompt: 'a', allowCloud: 'no' }] }), /布尔/);
-  assert.throws(() => validate({ tasks: [{ id: 'A', prompt: 'a', taskMinutes: 0 }] }), /taskMinutes/);
+  assert.equal(validate({ tasks: [{ id: 'A', prompt: 'a', taskMinutes: 0 }] }).tasks[0].taskMinutes, 0);
+  assert.throws(() => validate({ tasks: [{ id: 'A', prompt: 'a', taskMinutes: -1 }] }), /taskMinutes/);
   assert.throws(() => validate({ tasks: [{ id: 'A', prompt: 'a' }], unattended: { enabled: true } }), /队列设置/);
   assert.throws(() => validate({ tasks: [{ id: 'A', prompt: 'a' }], confirmation: { enabled: true } }), /队列设置/);
   assert.throws(() => validate({ tasks: [{ id: 'A', prompt: 'a' }], allowCloud: true }), /云端/);
@@ -97,11 +98,20 @@ test('任务校验：依赖、前向引用、环、自依赖、重复引用、�
 });
 
 test('配置校验：枚举、布尔、正整数、补询最多一次、重复模型', () => {
-  assert.deepEqual(confirmationPolicy(), { enabled: true, formatTolerance: true, timeoutSeconds: 60, maxAttempts: 1 });
+  assert.deepEqual(confirmationPolicy(), { enabled: true, formatTolerance: true, timeoutSeconds: 0, maxAttempts: 1 });
   assert.throws(() => confirmationPolicy({ maxAttempts: 2 }), /0 或 1/);
   assert.throws(() => confirmationPolicy({ maxAttempts: true }), /0 或 1/);
   assert.throws(() => confirmationPolicy({ enabled: 1 }), /布尔/);
-  assert.throws(() => confirmationPolicy({ timeoutSeconds: 0 }), /范围/);
+  assert.equal(confirmationPolicy({ timeoutSeconds: 0 }).timeoutSeconds, 0);
+  assert.throws(() => confirmationPolicy({ timeoutSeconds: -1 }), /范围/);
+  const unattendedDefaults = unattendedPolicy();
+  assert.equal(unattendedDefaults.sessionMinutes, 0);
+  assert.equal(unattendedDefaults.taskMinutes, 0);
+  assert.equal(unattendedDefaults.inputMinutes, 0);
+  assert.deepEqual(unattendedDefaults.primary, { attempts: 2, minutes: 0 });
+  const freshQueue = initial({ tasks: [{ id: 'A', prompt: 'a' }] });
+  assert.equal(freshQueue.retry.idleTimeoutMinutes, 0);
+  assert.equal(unattendedPolicy({ sessionMinutes: 0 }).sessionMinutes, 0);
   assert.throws(() => unattendedPolicy({ onFailure: 'retry' }), /onFailure/);
   assert.throws(() => unattendedPolicy({ allowCloud: 'yes' }), /布尔/);
   assert.throws(() => unattendedPolicy({ fallbacks: 'x' }), /数组/);
@@ -488,6 +498,26 @@ test('补询超时：请求停止并确认静止后按失败恢复；迟到成�
   assert.ok(q.tasks[0].log.some((entry) => /补询超时|补询失败/.test(entry.action + entry.reason)));
 });
 
+test('补询等待时间默认为 0（不限制）：没有显式设置超时就不会触发停止', async () => {
+  const H = createHost();
+  const q = initial({ tasks: [{ id: 'A', prompt: 'A' }] });
+  assert.equal(q.confirmation.timeoutSeconds, 0);
+  q.retry = { ...q.retry, enabled: false };
+  control(q, 'start');
+  await tick(q, H);
+  const sid = q.session;
+  H.finishTurn(sid, '已完成');
+  await tick(q, H);
+  assert.equal(q.confirm.status, 'sent');
+  H.advance(24 * 3600 * 1000);
+  await tick(q, H);
+  assert.equal(q.stopRequest, undefined);
+  assert.equal(q.confirm.status, 'sent');
+  H.finishTurn(sid, 'FLOW_DONE A');
+  await tick(q, H);
+  assert.equal(q.tasks[0].state, 'done');
+});
+
 test('超时与迟到成功：单会话硬超时、任务总时限跨阶段不刷新、重启先对账已完成', async () => {
   // Session timeout keeps retrying (progress events do not reset hard limit)
   {
@@ -553,6 +583,61 @@ test('超时与迟到成功：单会话硬超时、任务总时限跨阶段不�
     assert.equal(q2.tasks[0].state, 'done', '先对账已结束事件再处理到期');
     assert.equal(q2.history.length, 1);
   }
+});
+
+test('默认时间上限为 0（不限制）：不配置超时就不会触发停止', async () => {
+  const H = createHost();
+  const q = initial({ tasks: [{ id: 'A', prompt: 'A' }] });
+  q.unattended = { ...unattendedPolicy(), enabled: true };
+  control(q, 'start');
+  await tick(q, H);
+  assert.equal(H.prompts.length, 1);
+  H.advance(365 * 24 * 60 * 60000);
+  await tick(q, H);
+  assert.equal(q.stopRequest, undefined);
+  assert.equal(q.phase, 'running');
+  assert.equal(H.cancels.length, 0);
+});
+
+test('超时不算现场残留：工作区有改动也自动重试，耗尽后继续下一个独立任务', async () => {
+  const H = createHost({ snapshot: { 'src/a.js': '1:1' } });
+  const q = initial({
+    tasks: [
+      { id: 'A', prompt: 'A' },
+      { id: 'B', prompt: 'B' },
+    ],
+  });
+  q.unattended = UN({ sessionMinutes: 10, taskMinutes: 0, primary: { attempts: 2, minutes: 0 }, onFailure: 'defer' });
+  control(q, 'start');
+  await tick(q, H);
+  const first = q.session;
+  H.setSnapshot({ 'src/a.js': '2:2' }); // 任务留下未提交的修改
+  H.advance(10 * 60000 + 1);
+  await tick(q, H);
+  assert.equal(q.stopRequest?.type, 'session_timeout');
+  assert.ok(H.cancels.includes(first));
+  await tick(q, H);
+  assert.equal(q.tasks[0].state, 'recovering');
+  assert.equal(q.phase, 'ready');
+  assert.equal(q.pause, undefined, '超时不应触发 workspace_residue 安全暂停');
+  await tick(q, H);
+  assert.notEqual(q.session, first);
+  assert.equal(q.tasks[0].state, 'running');
+  assert.equal(q.tasks[0].stageState.attemptsUsed, 2);
+  assert.equal(H.prompts.length, 2);
+
+  H.setSnapshot({ 'src/a.js': '3:3' });
+  H.advance(10 * 60000 + 1);
+  await tick(q, H);
+  assert.equal(q.stopRequest?.type, 'session_timeout');
+  await tick(q, H);
+  await tick(q, H);
+  assert.equal(q.tasks[0].state, 'deferred');
+  assert.equal(q.pause, undefined);
+  assert.equal(q.cursor, 1);
+  await tick(q, H);
+  assert.equal(q.tasks[1].state, 'running');
+  assert.equal(H.prompts.length, 3);
 });
 
 test('等待用户输入：从首次等待计时，用户已答取消；到期请求停止并保留问题挂起', async () => {
@@ -1471,9 +1556,13 @@ test('工作区基线与差异：只记录文件元数据变化，不清理或�
     fs.writeFileSync(path.join(dir, '.git', 'HEAD'), 'x');
     fs.mkdirSync(path.join(dir, 'node_modules'));
     fs.writeFileSync(path.join(dir, 'node_modules', 'x.js'), 'x');
+    fs.mkdirSync(path.join(dir, 'target', 'debug'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'target', 'debug', 'artifact'), 'x');
     const snap = snapshotWorkspace(dir);
     assert.equal(
-      Object.keys(snap).some((name) => name.startsWith('.git/') || name.startsWith('node_modules/')),
+      Object.keys(snap).some(
+        (name) => name.startsWith('.git/') || name.startsWith('node_modules/') || name.startsWith('target/'),
+      ),
       false,
     );
   } finally {

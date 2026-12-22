@@ -22,7 +22,7 @@ export const ON_FAILURE = ['stop', 'defer', 'fallback_then_defer'];
 export const CONFIRMATION_DEFAULTS = Object.freeze({
   enabled: true,
   formatTolerance: true,
-  timeoutSeconds: 60,
+  timeoutSeconds: 0,
   maxAttempts: 1,
 });
 
@@ -30,18 +30,18 @@ export const CONFIRMATION_DEFAULTS = Object.freeze({
 export const LEGACY_CONFIRMATION = Object.freeze({
   enabled: false,
   formatTolerance: false,
-  timeoutSeconds: 60,
+  timeoutSeconds: 0,
   maxAttempts: 1,
 });
 
 export const UNATTENDED_DEFAULTS = Object.freeze({
   enabled: false,
   onFailure: 'fallback_then_defer',
-  sessionMinutes: 30,
-  taskMinutes: 90,
-  inputMinutes: 3,
+  sessionMinutes: 0,
+  taskMinutes: 0,
+  inputMinutes: 0,
   sameErrorLimit: 3,
-  primary: Object.freeze({ attempts: 2, minutes: 40 }),
+  primary: Object.freeze({ attempts: 2, minutes: 0 }),
   fallbacks: Object.freeze([]),
   allowCloud: false,
   dailyCloudLimit: 10,
@@ -59,6 +59,13 @@ function rejectUnknown(input, allowed, scope) {
 function positiveInt(value, label, min, max) {
   if (!Number.isInteger(value) || value < min || value > max)
     throw Error(label + ' 范围为 ' + min + '–' + max + ' 的整数');
+  return value;
+}
+
+// 0 表示不限制；超时只在用户显式设置正整数时生效。
+function nonNegativeInt(value, label, max) {
+  if (!Number.isInteger(value) || value < 0 || value > max)
+    throw Error(label + ' 范围为 0–' + max + ' 的整数（0 表示不限制）');
   return value;
 }
 
@@ -99,7 +106,7 @@ export function confirmationPolicy(input) {
   const out = { ...CONFIRMATION_DEFAULTS, ...input };
   boolean(out.enabled, 'confirmation.enabled');
   boolean(out.formatTolerance, 'confirmation.formatTolerance');
-  positiveInt(out.timeoutSeconds, 'confirmation.timeoutSeconds', 1, 3600);
+  nonNegativeInt(out.timeoutSeconds, 'confirmation.timeoutSeconds', 3600);
   // At most one confirmation per formal development attempt.
   if (!Number.isInteger(out.maxAttempts) || out.maxAttempts < 0 || out.maxAttempts > 1)
     throw Error('confirmation.maxAttempts 只能为 0 或 1（每次开发尝试最多补询一次）');
@@ -113,7 +120,7 @@ function validateFallback(entry, index, seen) {
   const selection = normalizeModelSelection(entry.modelSelection, label + '.modelSelection 模型选择无效');
   const remote = entry.remote === undefined ? true : boolean(entry.remote, label + '.remote');
   const attempts = positiveInt(entry.attempts, label + '.attempts', 1, 50);
-  const minutes = positiveInt(entry.minutes, label + '.minutes', 1, 10080);
+  const minutes = nonNegativeInt(entry.minutes, label + '.minutes', 10080);
   const route = selection.provider + '\u0000' + selection.model;
   if (seen.has(route))
     throw Error('unattended.fallbacks 存在重复的模型配置：' + selection.provider + ' / ' + selection.model);
@@ -128,9 +135,9 @@ export function unattendedPolicy(input) {
   const raw = { ...UNATTENDED_DEFAULTS, ...input };
   boolean(raw.enabled, 'unattended.enabled');
   if (!ON_FAILURE.includes(raw.onFailure)) throw Error('unattended.onFailure 只能是 ' + ON_FAILURE.join(' / '));
-  positiveInt(raw.sessionMinutes, 'unattended.sessionMinutes', 1, 10080);
-  positiveInt(raw.taskMinutes, 'unattended.taskMinutes', 1, 10080);
-  positiveInt(raw.inputMinutes, 'unattended.inputMinutes', 1, 10080);
+  nonNegativeInt(raw.sessionMinutes, 'unattended.sessionMinutes', 10080);
+  nonNegativeInt(raw.taskMinutes, 'unattended.taskMinutes', 10080);
+  nonNegativeInt(raw.inputMinutes, 'unattended.inputMinutes', 10080);
   positiveInt(raw.sameErrorLimit, 'unattended.sameErrorLimit', 1, 50);
   positiveInt(raw.dailyCloudLimit, 'unattended.dailyCloudLimit', 0, 100000);
   positiveInt(raw.consecutiveFailures, 'unattended.consecutiveFailures', 1, 100);
@@ -139,7 +146,7 @@ export function unattendedPolicy(input) {
   rejectUnknown(raw.primary, PRIMARY_KEYS, 'unattended.primary');
   const primary = {
     attempts: positiveInt(raw.primary.attempts, 'unattended.primary.attempts', 1, 50),
-    minutes: positiveInt(raw.primary.minutes, 'unattended.primary.minutes', 1, 10080),
+    minutes: nonNegativeInt(raw.primary.minutes, 'unattended.primary.minutes', 10080),
   };
   if (!Array.isArray(raw.fallbacks)) throw Error('unattended.fallbacks 必须是数组');
   if (raw.fallbacks.length > 10) throw Error('unattended.fallbacks 最多 10 项');

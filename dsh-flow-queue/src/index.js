@@ -835,7 +835,7 @@ export function manage(ws, raw) {
 
 // ------------------------------ workspace snapshots & health ------------------------------
 
-const SNAPSHOT_SKIP = new Set(['.git', 'node_modules', '.workbuddy', '.DS_Store']);
+const SNAPSHOT_SKIP = new Set(['.git', 'node_modules', '.workbuddy', '.DS_Store', 'target']);
 
 export function snapshotWorkspace(root, limit = 4000) {
   const files = {};
