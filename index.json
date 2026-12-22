@@ -16,8 +16,8 @@
         "zh": "任务队列"
       },
       "description": {
-        "en": "Hand a plan to fresh sessions one task at a time, with a sidebar page for progress and queue controls.",
-        "zh": "把一份计划按顺序交给多个全新会话，并用独立图形页面查看进度和操作队列。"
+        "en": "Run tasks in order or by dependency with short confirmation for missing markers, unattended model takeover, input-wait timeouts, workspace protection, a daily cloud budget and overnight summaries.",
+        "zh": "把任务按顺序或依赖交给多个全新会话，支持漏标短确认、无人值守多模型接管、等待输入超时、现场保护、云端每日预算与夜间摘要。"
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij4KICA8dGl0bGU+RmxvdyBxdWV1ZTwvdGl0bGU+CiAgPHJlY3QgeD0iNS41IiB5PSI0Ljc1IiB3aWR0aD0iMjUiIGhlaWdodD0iOCIgcng9IjQiIGZpbGw9IiM0ZjZmZDgiLz4KICA8cGF0aCBkPSJNMTEgOC43NWwyLjEgMi4xIDQtNC4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHJlY3QgeD0iNS41IiB5PSIxNCIgd2lkdGg9IjI1IiBoZWlnaHQ9IjgiIHJ4PSI0IiBmaWxsPSIjNGY2ZmQ4IiBmaWxsLW9wYWNpdHk9Ii4zOCIvPgogIDxyZWN0IHg9IjUuNSIgeT0iMjMuMjUiIHdpZHRoPSIyNSIgaGVpZ2h0PSI4IiByeD0iNCIgZmlsbD0iIzRmNmZkOCIgZmlsbC1vcGFjaXR5PSIuMTgiLz4KICA8Y2lyY2xlIGN4PSIyNi4yNSIgY3k9IjI3LjI1IiByPSI2LjI1IiBmaWxsPSIjZThhMzNkIi8+CiAgPHBhdGggZD0iTTI2LjI1IDIzLjh2Ni40TTIzLjg1IDI3LjhsMi40IDIuNCAyLjQtMi40IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==",
       "author": "happySong66",
@@ -27,6 +27,16 @@
         "directory": "dsh-flow-queue"
       },
       "versions": [
+        {
+          "version": "0.4.0",
+          "publishTimestamp": 1797927237,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/happySong66/dsh-plugin",
+            "commit": "de6c963b56a8d0f47b273995914d7bbb55947999",
+            "path": "dsh-flow-queue"
+          }
+        },
         {
           "version": "0.3.3",
           "publishTimestamp": 1797836061,
