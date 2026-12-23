@@ -601,25 +601,34 @@ test('任务行与安全暂停/夜间摘要界面：显示阶段、实际模型�
   const fullText = pageTree.map(text).join('\n');
   assert.match(fullText, /队列因安全原因暂停/);
   assert.match(fullText, /src\/a\.js/);
-  assert.match(fullText, /夜间摘要/);
+  assert.match(fullText, /队列概览/);
   assert.match(fullText, /等待依赖/);
   assert.match(fullText, /已选|待处理/);
-  // TaskRow rendering includes stage, actual model, elapsed, dependency, suspend question and takeover count.
+  // 紧凑任务行保留原始序号、编号、耗时、简称、状态与异常提示；完整模型/路径/依赖移入详情。
   const rowEl = pageTree.find((n) => n.type.name === 'TaskRow' && n.props.task.id === 'T27');
   assert.ok(rowEl);
   const rowTree = nodes(rowEl.type(rowEl.props));
   const rowText = rowTree.map(text).join(' ');
-  assert.match(rowText, /备用模型 1/);
-  assert.match(rowText, /cloud \/ B/);
-  assert.match(rowText, /actual|实际模型|local \/ L/i);
   assert.match(rowText, /2m 5s|125s/);
+  assert.match(rowText, /L/);
   assert.match(rowText, /选甲还是乙/);
-  // Dependent task row shows its dependency.
-  const rowEl28 = pageTree.find((n) => n.type.name === 'TaskRow' && n.props.task.id === 'T28');
-  assert.ok(rowEl28);
-  const rowText28 = nodes(rowEl28.type(rowEl28.props)).map(text).join(' ');
-  assert.match(rowText28, /依赖/);
-  assert.match(rowText28, /T27/);
+  assert.equal(rowText.includes('cloud / B'), false, '列表不重复展示完整模型路径');
+  const detailEl = nodes(rowEl.type({ ...rowEl.props, expanded: true })).find((n) => n.type.name === 'TaskDetail');
+  const detailText = nodes(detailEl.type(detailEl.props)).map(text).join(' ');
+  assert.match(detailText, /备用模型 1/);
+  assert.match(detailText, /cloud \/ B/);
+  assert.match(detailText, /local \/ L/);
+  const detailEl28 = nodes(
+    pageTree
+      .find((n) => n.type.name === 'TaskRow' && n.props.task.id === 'T28')
+      .type({
+        ...pageTree.find((n) => n.type.name === 'TaskRow' && n.props.task.id === 'T28').props,
+        expanded: true,
+      }),
+  ).find((n) => n.type.name === 'TaskDetail');
+  const detailText28 = nodes(detailEl28.type(detailEl28.props)).map(text).join(' ');
+  assert.match(detailText28, /依赖/);
+  assert.match(detailText28, /T27/);
   // Acknowledgement entry appears as a button/component.
   const ackEl = rowTree
     .concat(pageTree)
@@ -810,31 +819,31 @@ test('第一批：工作台布局顺序、工作区侧栏、进度摘要与当�
   assert.ok(rt.textOf(workspaceButtons[0]).includes(rt.dict.phaseRunning));
   assert.ok(rt.textOf(workspaceButtons[1]).includes(rt.dict.noQueue));
 
-  const mainEl = tree.find((n) => n.props?.className === 'fq-main');
-  assert.ok(mainEl, '右侧主内容');
-  const sections = mainEl.props.children
-    .flat()
-    .filter((n) => n && n.props && typeof n.props.className === 'string' && n.props.className.includes('fq-panel'));
-  assert.deepEqual(sections.map((n) => n.props.className).slice(0, 3), [
-    'fq-panel fq-headPanel',
-    'fq-panel fq-currentPanel',
-    'fq-panel fq-queuePanel',
-  ]);
-  assert.ok(sections.length >= 4 && sections[3].props.className.includes('fq-fold'), '添加任务折叠区');
-  const overviewText = rt.textOf(sections[0]);
+  const parts = pageParts(rt);
+  const sections = parts.sections;
+  assert.ok(parts.main, '右侧主内容');
+  assert.equal(parts.tabs.props.role, 'tablist', '两个 Tab 导航');
+  assert.equal(parts.head.props.className, 'fq-panel fq-headPanel');
+  assert.equal(parts.current.props.className, 'fq-panel fq-currentPanel');
+  assert.equal(parts.overview.props['data-fq-tab'], 'overview');
+  assert.equal(parts.plan.props['data-fq-tab'], 'plan');
+  assert.equal(parts.overview.props.style.display, undefined, '默认进入运行概览');
+  assert.equal(parts.plan.props.style.display, 'none', '任务计划面板默认隐藏');
+  assert.ok(parts.fold && parts.fold.props.className.includes('fq-fold'), '添加任务折叠区');
+  const overviewText = parts.overviewText;
   assert.match(overviewText, /personal-flow-rust/);
-  assert.ok(rt.textOf(sections[0]).includes(rt.dict.phaseRunning));
+  assert.ok(rt.textOf(parts.head).includes(rt.dict.phaseRunning));
   assert.ok(overviewText.includes('/ 85 已完成'));
   assert.ok(overviewText.includes('47%'));
   assert.ok(
     rt
-      .nodes(sections[0])
+      .nodes(parts.overview)
       .some(
         (n) => n.props?.role === 'progressbar' && n.props['aria-valuenow'] === 40 && n.props['aria-valuemax'] === 85,
       ),
   );
   for (const key of [
-    'nightSummaryTitle',
+    'queueOverviewTitle',
     'summaryTotal',
     'summaryDone',
     'summaryRunning',
@@ -850,12 +859,17 @@ test('第一批：工作台布局顺序、工作区侧栏、进度摘要与当�
   assert.ok(overviewText.includes('远程完成 3'));
   assert.ok(overviewText.includes('3 / 10'));
   assert.ok(
-    rt.nodes(sections[0]).some((n) => n.type?.name === 'Button' && rt.textOf(n) === rt.dict.pause),
+    rt.nodes(parts.head).some((n) => n.type?.name === 'Button' && rt.textOf(n) === rt.dict.pause),
     '调度操作',
   );
   assert.ok(
-    rt.nodes(sections[0]).some((n) => n.type?.name === 'Button' && rt.textOf(n) === rt.dict.settingsTitle),
+    rt.nodes(parts.head).some((n) => n.type?.name === 'Button' && rt.textOf(n) === rt.dict.settingsTitle),
     '队列设置入口',
+  );
+  assert.equal(
+    rt.nodes(parts.overview).some((n) => n.props?.className === 'fq-taskList'),
+    false,
+    '运行概览不展示完整任务列表',
   );
 
   const currentText = rt.textOf(sections[1]);
@@ -864,11 +878,13 @@ test('第一批：工作台布局顺序、工作区侧栏、进度摘要与当�
   assert.ok(currentText.includes('任务 41'));
   assert.ok(currentText.includes(rt.dict.currentSession));
   assert.ok(currentText.includes(rt.dict.stateUpdatedAt));
-  assert.ok(currentText.includes(rt.dict.defaultModelLabel));
-  assert.ok(currentText.includes(rt.dict.actualModelLabel));
+  assert.ok(currentText.includes(rt.dict.modelCombinedHint));
   assert.ok(currentText.includes(rt.dict.currentRecoveries));
   assert.ok(currentText.includes(rt.dict.openSession));
-  assert.ok(currentText.includes('local / L'));
+  assert.ok(
+    rt.nodes(sections[1]).some((n) => n.type === 'dd' && n.props.title?.includes('local / L')),
+    '完整模型名按需查看',
+  );
   const sessionCode = rt.nodes(sections[1]).find((n) => n.type === 'code' && n.props?.className === 'fq-sessionId');
   assert.ok(sessionCode, '缩略会话 ID');
   assert.equal(rt.textOf(sessionCode), 'session-…1234');
@@ -1257,7 +1273,8 @@ test('第一批补充：DSH 原生主题变量、黑白灰配色、焦点与窄�
   );
   assert.match(source, /\.fq-metrics\{[^}]*background:var\(--fq-subtle\)/);
 
-  assert.match(source, /\.fq-main\{[^}]*overflow-y:auto/);
+  assert.match(source, /\.fq-main\{[^}]*overflow:hidden/);
+  assert.match(source, /\.fq-tabPanel--overview\{[^}]*overflow-y:auto/);
   assert.match(source, /\.fq-taskList\{[^}]*overflow-y:auto/);
   assert.match(source, /\.fq-page button:focus-visible/);
   assert.match(source, /@media \(max-width:860px\)/);
@@ -1269,12 +1286,25 @@ function pageParts(rt) {
   const root = rt.renderPage();
   const tree = rt.nodes(root);
   const main = tree.find((n) => n.props?.className === 'fq-main');
-  const sections = main
-    ? main.props.children
-        .flat()
-        .filter((n) => n && n.props && typeof n.props.className === 'string' && n.props.className.includes('fq-panel'))
-    : [];
-  return { root, tree, main, sections };
+  const children = main ? main.props.children.flat().filter(Boolean) : [];
+  const hasClass = (n, cls) =>
+    Boolean(n && n.props && typeof n.props.className === 'string' && n.props.className.includes(cls));
+  const head = children.find((n) => hasClass(n, 'fq-headPanel'));
+  const tabs = children.find((n) => n.props?.className === 'fq-tabs');
+  const status = children.find((n) => hasClass(n, 'fq-statusBand'));
+  const overview = children.find((n) => n.props?.['data-fq-tab'] === 'overview');
+  const plan = children.find((n) => n.props?.['data-fq-tab'] === 'plan');
+  const overviewKids = overview ? overview.props.children.flat().filter(Boolean) : [];
+  const planKids = plan ? plan.props.children.flat().filter(Boolean) : [];
+  const current = overviewKids.find((n) => hasClass(n, 'fq-currentPanel'));
+  const queue = planKids.find((n) => hasClass(n, 'fq-queuePanel'));
+  const fold = planKids.find((n) => hasClass(n, 'fq-fold'));
+  const sections = [head, current, plan, fold].filter(Boolean);
+  const overviewText = [head, status, overview]
+    .filter(Boolean)
+    .map((n) => rt.textOf(n))
+    .join('\n');
+  return { root, tree, main, head, tabs, status, overview, plan, current, queue, fold, sections, overviewText };
 }
 
 function batchTwoQueue() {
@@ -1359,15 +1389,15 @@ test('第二批：摘要首屏、指标计数、当前任务模型/恢复/会话
     null,
     false,
   ]);
-  const { sections } = pageParts(rt);
+  const { sections, overview } = pageParts(rt);
   assert.equal(sections[0].props.className, 'fq-panel fq-headPanel');
-  const overviewKids = sections[0].props.children.flat().filter((n) => n && n.props && n.props.className);
+  const overviewKids = overview.props.children.flat().filter((n) => n && n.props && n.props.className);
   const classes = overviewKids.map((n) => n.props.className);
   assert.ok(classes.indexOf('fq-progressBlock') >= 0);
   assert.ok(classes.indexOf('fq-progressBlock') < classes.indexOf('fq-summaryBlock'), '摘要在首屏进度之后');
   const summaryText = rt.textOf(overviewKids.find((n) => n.props.className === 'fq-summaryBlock'));
   for (const expected of [
-    rt.dict.nightSummaryTitle,
+    rt.dict.queueOverviewTitle,
     rt.dict.summaryTotal,
     '85',
     rt.dict.summaryDone,
@@ -1400,15 +1430,20 @@ test('第二批：摘要首屏、指标计数、当前任务模型/恢复/会话
     rt.dict.currentTask,
     'T41',
     '任务 41',
-    rt.dict.actualModelLabel,
-    rt.dict.defaultModelLabel,
-    'local / L · ' + rt.dict.modelSourceStage,
+    rt.dict.modelLabel,
+    'L · ' + rt.dict.modelSourceStage + ' · ' + rt.dict.modelCombinedHint,
     rt.dict.currentRecoveries,
     '1 / 5',
     rt.dict.stateUpdatedAt,
     rt.dict.currentSession,
   ])
     assert.ok(currentText.includes(expected), `当前任务应包含 ${expected}`);
+  assert.ok(
+    rt
+      .nodes(currentSection)
+      .some((n) => n.type === 'dd' && n.props.title?.includes('local / L · ' + rt.dict.modelSourceStage)),
+    '完整模型名称按需查看',
+  );
   const updatedDt = rt.nodes(currentSection).find((n) => n.type === 'dt' && rt.textOf(n) === rt.dict.stateUpdatedAt);
   assert.equal(updatedDt.props.title, rt.dict.queueFileHint, '状态变化时间不冒充模型心跳');
 
@@ -1421,7 +1456,7 @@ test('第二批：摘要首屏、指标计数、当前任务模型/恢复/会话
   assert.ok(copyBtn, '复制会话按钮');
   assert.equal(copyBtn.props.title, rt.dict.copySession);
 
-  // 长名称：默认两行截断，可展开查看全文，再次点击收起。
+  // 长名称：直接完整展示，不截断、不只显示编号。
   const longTitle = '这是一个特别长的任务名称用于验证当前任务在标题超长时可以展开查看完整名称而不会被截断';
   const longQueue = singleTaskQueue(longTitle, { session: 'sess-long-1234567890' });
   const lrt = mountRuntime([
@@ -1431,21 +1466,12 @@ test('第二批：摘要首屏、指标计数、当前任务模型/恢复/会话
     null,
     false,
   ]);
-  let lsections = pageParts(lrt).sections;
-  const toggle = lrt.nodes(lsections[1]).find((n) => n.type === 'button' && lrt.textOf(n) === lrt.dict.viewFullTitle);
-  assert.ok(toggle, '超长名称有查看全文入口');
-  const nameEl = lrt.nodes(lsections[1]).find((n) => n.props?.className?.startsWith('fq-currentName '));
-  assert.match(nameEl.props.className, /fq-currentName--clamped/);
+  const lsections = pageParts(lrt).sections;
+  const nameEl = lrt.nodes(lsections[1]).find((n) => n.props?.className === 'fq-currentName');
+  assert.ok(nameEl, '当前任务名称直接显示');
+  assert.equal(nameEl.props.className, 'fq-currentName');
   assert.equal(nameEl.props.title, longTitle);
-  toggle.props.onClick();
-  lsections = pageParts(lrt).sections;
-  assert.ok(
-    lrt.nodes(lsections[1]).some((n) => n.type === 'button' && lrt.textOf(n) === lrt.dict.collapseTitle),
-    '展开后可收起',
-  );
-  const expandedName = lrt.nodes(lsections[1]).find((n) => n.props?.className === 'fq-currentName');
-  assert.equal(expandedName.props.className, 'fq-currentName');
-  assert.equal(lrt.textOf(expandedName), longTitle);
+  assert.equal(lrt.textOf(nameEl), longTitle, '完整任务名称可见，不截断');
 
   // 没有实际模型数据时只标注默认模型。
   const noActual = singleTaskQueue('仅有默认模型的任务', { model: { provider: 'q', model: 'M' } });
@@ -1459,7 +1485,11 @@ test('第二批：摘要首屏、指标计数、当前任务模型/恢复/会话
   const ntext = nrt.textOf(pageParts(nrt).sections[1]);
   assert.equal(ntext.includes(nrt.dict.actualModelLabel), false, '无实际模型时不显示实际模型字段');
   assert.ok(ntext.includes(nrt.dict.defaultModelLabel));
-  assert.ok(ntext.includes('q / M · ' + nrt.dict.modelSourceQueue));
+  assert.ok(ntext.includes('M · ' + nrt.dict.modelSourceQueue));
+  assert.ok(
+    nrt.nodes(pageParts(nrt).sections[1]).some((n) => n.type === 'dd' && n.props.title?.includes('q / M')),
+    '完整默认模型名按需查看',
+  );
 });
 
 test('第二批：工作区侧栏搜索、状态类、完成进度与路径提示', () => {
@@ -1719,7 +1749,7 @@ test('第二批：暂停/阻塞/安全暂停/重试等待/运行结束的介入�
   assert.ok(needText.includes(safety.dict.intSafety));
   assert.ok(needText.includes(safety.dict.intDeferred.replace('{n}', '1')));
   assert.ok(parts.tree.some((n) => n.type?.name === 'Button' && safety.textOf(n) === safety.dict.ackResidue));
-  assert.ok(safety.textOf(parts.sections[0]).includes('失败并留下修改'));
+  assert.ok(parts.overviewText.includes('失败并留下修改'));
   const issue = safety.nodes(parts.sections[1]).find((n) => n.props?.className === 'fq-currentIssue');
   assert.ok(issue, '当前任务异常原因');
   const issueText = safety.textOf(issue);
@@ -1773,7 +1803,7 @@ test('第二批：暂停/阻塞/安全暂停/重试等待/运行结束的介入�
   const haltedNeed = halted.textOf(needHuman);
   assert.ok(haltedNeed.includes(halted.dict.intHalted));
   assert.ok(haltedNeed.includes(halted.dict.intDeferred.replace('{n}', '1')));
-  assert.ok(halted.textOf(parts.sections[0]).includes(halted.dict.haltedHint));
+  assert.ok(parts.overviewText.includes(halted.dict.haltedHint));
 
   // 等待自动恢复：自动重试不算人工介入；显示恢复次数、策略与下次尝试；提供立即重试/新会话接管。
   const retry = sceneRuntime((raw) => {
@@ -2156,7 +2186,7 @@ test('第三批：效率指标口径、可靠样本、时钟异常与估算样�
     null,
     false,
   ]);
-  let overview = pageParts(rt).sections[0];
+  let overview = pageParts(rt).overview;
   let overviewText = rt.textOf(overview);
   assert.ok(overviewText.includes(rt.dict.efficiencyTitle));
   let eff = effMapOf(rt, overview);
@@ -2184,7 +2214,7 @@ test('第三批：效率指标口径、可靠样本、时钟异常与估算样�
     null,
     false,
   ]);
-  overview = pageParts(rt).sections[0];
+  overview = pageParts(rt).overview;
   eff = effMapOf(rt, overview);
   assert.equal(eff[rt.dict.effFirstPass], undefined, '分母不可靠时隐藏首次通过率');
   assert.equal(eff[rt.dict.effRetryRate], undefined);
@@ -2202,7 +2232,7 @@ test('第三批：效率指标口径、可靠样本、时钟异常与估算样�
     null,
     false,
   ]);
-  overview = pageParts(rt).sections[0];
+  overview = pageParts(rt).overview;
   overviewText = rt.textOf(overview);
   eff = effMapOf(rt, overview);
   assert.equal(eff[rt.dict.effRecentHour], undefined);
@@ -2241,7 +2271,7 @@ test('第三批：效率指标口径、可靠样本、时钟异常与估算样�
     null,
     false,
   ]);
-  overview = pageParts(rt).sections[0];
+  overview = pageParts(rt).overview;
   eff = effMapOf(rt, overview);
   assert.ok(eff[rt.dict.effAvg].startsWith('3m'));
   assert.ok(eff[rt.dict.effAvg].includes(rt.dict.effAvgSample.replace('{n}', '2')));
@@ -2257,7 +2287,7 @@ test('第三批：效率指标口径、可靠样本、时钟异常与估算样�
     null,
     false,
   ]);
-  overview = pageParts(rt).sections[0];
+  overview = pageParts(rt).overview;
   eff = effMapOf(rt, overview);
   assert.equal(Object.keys(eff).length, 0);
   assert.equal(rt.textOf(overview).includes(rt.dict.efficiencyTitle), false);
@@ -2289,7 +2319,7 @@ test('第三批：效率指标口径、可靠样本、时钟异常与估算样�
     null,
     false,
   ]);
-  overview = pageParts(rt).sections[0];
+  overview = pageParts(rt).overview;
   overviewText = rt.textOf(overview);
   eff = effMapOf(rt, overview);
   assert.equal(Object.keys(eff).length, 0);
@@ -2436,13 +2466,14 @@ test('第三批：极端计数、超长耗时与搜索键盘操作', () => {
     null,
     false,
   ]);
-  let sections = pageParts(rt).sections;
-  const overviewText = rt.textOf(sections[0]);
+  let parts = pageParts(rt);
+  let sections = parts.sections;
+  const overviewText = parts.overviewText;
   assert.ok(overviewText.includes('480'));
   assert.ok(overviewText.includes('/ 500 已完成'));
   assert.ok(overviewText.includes('96%'));
   const eff = {};
-  for (const item of rt.nodes(sections[0]).filter((n) => n.props?.className === 'fq-eff')) {
+  for (const item of rt.nodes(parts.overview).filter((n) => n.props?.className === 'fq-eff')) {
     eff[rt.textOf(rt.nodes(item).find((n) => n.type === 'dt'))] = rt.textOf(
       rt.nodes(item).find((n) => n.type === 'dd'),
     );
@@ -2483,7 +2514,7 @@ test('第三批：极端计数、超长耗时与搜索键盘操作', () => {
   const ltext = lrt.textOf(pageParts(lrt).sections[1]);
   assert.ok(ltext.includes(lrt.dict.currentElapsed));
   assert.ok(ltext.includes('1d 3h 5m'));
-  assert.ok(lrt.textOf(pageParts(lrt).sections[0]).includes('1d 3h 5m'));
+  assert.ok(pageParts(lrt).overviewText.includes('1d 3h 5m'));
 
   // 搜索框按 Esc 清空过滤。
   const srt = mountRuntime([
@@ -2521,10 +2552,12 @@ test('第三批：极端计数、超长耗时与搜索键盘操作', () => {
   search().props.onKeyDown({ key: 'Escape', stopPropagation: () => {} });
 });
 
-test('任务计划高度放大至 2.5 倍，默认筛选优先待处理、否则未完成', () => {
+test('任务计划使用剩余可用高度，默认筛选优先待处理、否则未完成', () => {
   const { source } = loadClient();
-  assert.match(source, /\.fq-queuePanel\{[^}]*min-height:700px/);
-  assert.match(source, /\.fq-taskList\{[^}]*min-height:400px/);
+  assert.match(source, /\.fq-tabPanel--plan\{[^}]*overflow:hidden/);
+  assert.match(source, /\.fq-queuePanel\{[^}]*min-height:0/);
+  assert.match(source, /\.fq-taskList\{[^}]*min-height:0/);
+  assert.equal(/\.fq-queuePanel\{[^}]*min-height:700px/.test(source), false, '不设置不合理的固定高度');
   const raw = initial({ tasks: ['T1', 'T2', 'T3'].map((id) => ({ id, prompt: '任务 ' + id })) });
   raw.tasks[1].state = 'deferred';
   const deferredQueue = publicQueue(raw);
@@ -2656,4 +2689,440 @@ test('手动改状态：任务行快捷标记完成、详情状态选项与请�
   const doneDetail = rtDone.nodes(doneRow.type(doneRow.props)).find((n) => n.type?.name === 'TaskDetail');
   const doneTree = rtDone.renderComponent(doneDetail.type, doneDetail.props, []).tree;
   assert.ok(doneTree.some((n) => rtDone.textOf(n) === rtDone.dict.stateImmutableHint));
+});
+
+// V1.2：Tab 拆分、公共区域、状态持久化与调度生命周期隔离
+function mountV12(initialPageState, storage = {}) {
+  const source = fs.readFileSync(new URL('../src/client.js', import.meta.url), 'utf8');
+  const store = { ...storage };
+  const fakeStorage = {
+    getItem(key) {
+      return Object.prototype.hasOwnProperty.call(store, key) ? store[key] : null;
+    },
+    setItem(key, value) {
+      store[key] = String(value);
+    },
+    removeItem(key) {
+      delete store[key];
+    },
+  };
+  let definition;
+  vm.runInNewContext(source, {
+    window: {
+      __ModuleLoader__: {
+        load(value) {
+          definition = value;
+        },
+      },
+      localStorage: fakeStorage,
+    },
+  });
+  let main;
+  let dict;
+  let states = initialPageState;
+  let index = 0;
+  const react = {
+    createElement: (type, props, ...children) => ({ type, props: { ...props, children: children.flat() } }),
+    useEffect() {},
+    useState(init) {
+      const i = index++;
+      if (!(i in states)) states[i] = typeof init === 'function' ? init() : init;
+      return [
+        states[i],
+        (next) => {
+          states[i] = typeof next === 'function' ? next(states[i]) : next;
+        },
+      ];
+    },
+  };
+  definition
+    .factory(() => react)
+    .apply({
+      effect: (fn) => fn(),
+      locale: {
+        register: (_, data) => {
+          dict = data.zh;
+        },
+        bind: () => (key) => dict[key],
+      },
+      slots: {
+        inject: (_, fn) => fn(),
+        register: (opts, fn) => {
+          if (opts.name === 'main') main = fn;
+        },
+      },
+    });
+  const page = main({ t: (key) => dict[key] });
+  const renderPage = () => {
+    index = 0;
+    return page.type(page.props);
+  };
+  const nodes = (node) => {
+    if (!node || typeof node !== 'object' || !node.props) return [];
+    return [node, ...(node.props.children || []).flatMap(nodes)];
+  };
+  const textOf = (node) => {
+    if (typeof node === 'string' || typeof node === 'number') return String(node);
+    if (!node || typeof node !== 'object') return '';
+    const children = node.props?.children;
+    return Array.isArray(children) ? children.map(textOf).join('') : '';
+  };
+  const parts = () => {
+    const root = renderPage();
+    const tree = nodes(root);
+    const mainEl = tree.find((n) => n.props?.className === 'fq-main');
+    const children = mainEl ? mainEl.props.children.flat().filter(Boolean) : [];
+    const hasClass = (n, cls) =>
+      Boolean(n && n.props && typeof n.props.className === 'string' && n.props.className.includes(cls));
+    return {
+      root,
+      tree,
+      main: mainEl,
+      head: children.find((n) => hasClass(n, 'fq-headPanel')),
+      tabs: children.find((n) => n.props?.className === 'fq-tabs'),
+      status: children.find((n) => hasClass(n, 'fq-statusBand')),
+      overview: children.find((n) => n.props?.['data-fq-tab'] === 'overview'),
+      plan: children.find((n) => n.props?.['data-fq-tab'] === 'plan'),
+      side: tree.find((n) => n.props?.className === 'fq-side'),
+      grid: tree.find((n) => n.props?.className?.startsWith('fq-grid')),
+      topbar: tree.find((n) => n.props?.className === 'fq-topbar'),
+    };
+  };
+  return { dict, source, states, store, parts, nodes, textOf };
+}
+
+test('V1.2：仅两个原生风格 Tab、默认运行概览、恢复上次选择与切换工作区保持 Tab', () => {
+  const q1 = batchOneQueue();
+  const q2 = singleTaskQueue('另一个工作区', { state: 'pending', phase: 'ready', enabled: false });
+  const baseState = [
+    'w1',
+    0,
+    {
+      now: 1000,
+      workspaces: [
+        { id: 'w1', title: 'one', path: '/work/one', queue: q1 },
+        { id: 'w2', title: 'two', path: '/work/two', queue: q2 },
+      ],
+    },
+    null,
+    false,
+  ];
+  const rt = mountV12(baseState);
+  let p = rt.parts();
+  const tabButtons = rt.nodes(p.tabs).filter((n) => n.type === 'button' && n.props.role === 'tab');
+  assert.equal(tabButtons.length, 2, '仅设置运行概览与任务计划两个 Tab');
+  assert.equal(rt.textOf(tabButtons[0]), rt.dict.tabOverview);
+  assert.ok(rt.textOf(tabButtons[1]).includes(rt.dict.tabPlan));
+  assert.ok(rt.textOf(tabButtons[1]).includes('40/85'), '任务计划显示完成数量');
+  assert.equal(tabButtons[0].props['aria-selected'], 'true', '默认进入运行概览');
+  assert.equal(p.overview.props.style.display, undefined);
+  assert.equal(p.plan.props.style.display, 'none');
+  assert.equal(
+    rt.nodes(p.overview).some((n) => n.props?.className === 'fq-taskList'),
+    false,
+    '运行概览不展示任务列表',
+  );
+  assert.ok(rt.nodes(p.overview).some((n) => n.props?.className === 'fq-progressBlock'));
+  assert.ok(rt.nodes(p.overview).some((n) => n.props?.className === 'fq-summaryBlock'));
+
+  // 切换 Tab 只改变 UI 状态，不重建快照轮询或调度器。
+  const snapshotRef = rt.states[2];
+  tabButtons[1].props.onClick();
+  p = rt.parts();
+  assert.equal(rt.states[2], snapshotRef, 'Tab 切换不改变队列状态快照');
+  assert.equal(rt.states[1], 0, 'Tab 切换不触发额外刷新');
+  assert.equal(p.plan.props.style.display, undefined);
+  assert.equal(p.overview.props.style.display, 'none');
+  assert.ok(rt.nodes(p.plan).some((n) => n.props?.className === 'fq-taskList'));
+  assert.equal(JSON.parse(rt.store['dsh-flow-queue.ui-state']).activeTab, 'plan');
+
+  // 切换工作区保持当前 Tab 类型。
+  const wsButtons = rt.nodes(p.side).filter((n) => n.type === 'button' && n.props?.className?.startsWith('fq-ws '));
+  wsButtons[1].props.onClick();
+  p = rt.parts();
+  assert.equal(rt.states[0], 'w2');
+  assert.equal(p.plan.props.style.display, undefined, '切换工作区后保持任务计划 Tab');
+  assert.equal(rt.states[2], snapshotRef, '切换工作区仅更新选中项，不重建快照');
+
+  // 重新进入插件恢复上次 Tab。
+  const restored = mountV12([...baseState], rt.store);
+  const restoredTabs = rt.nodes(restored.parts().tabs).filter((n) => n.type === 'button' && n.props.role === 'tab');
+  assert.equal(restoredTabs[1].props['aria-selected'], 'true', '恢复上次选择的 Tab');
+
+  // 单一数据源与轮询入口，客户端不接触调度器。
+  assert.equal((rt.source.match(/useFlowSnapshot\(/g) || []).length, 2, '仅定义并调用一次快照轮询');
+  assert.equal(rt.source.includes('engine.js'), false, '客户端不引用调度器');
+});
+
+test('V1.2：侧边栏折叠/展开与公共工作区操作栏、路径辅助信息', () => {
+  const raw = initial({ tasks: [{ id: 'A', prompt: '任务 A' }] });
+  raw.phase = 'blocked';
+  raw.enabled = false;
+  raw.error = '自动检查失败';
+  const q = publicQueue(raw);
+  const rt = mountV12([
+    'w1',
+    0,
+    { now: 1000, workspaces: [{ id: 'w1', title: 'demo', path: '/work/demo', queue: q }] },
+    null,
+    false,
+  ]);
+  let p = rt.parts();
+  const toggle = () =>
+    rt.nodes(p.topbar).find((n) => n.type === 'button' && n.props?.['aria-label'] === rt.dict.collapseSidebar) ||
+    rt.nodes(p.topbar).find((n) => n.type === 'button' && n.props?.['aria-label'] === rt.dict.expandSidebar);
+  assert.ok(toggle(), '顶栏提供折叠入口');
+  assert.ok(p.side, '默认展开侧边栏');
+  assert.ok(rt.nodes(p.head).some((n) => n.type?.name === 'Button' && rt.textOf(n) === rt.dict.settingsTitle));
+  assert.ok(rt.nodes(p.head).some((n) => n.type?.name === 'Button' && rt.textOf(n) === rt.dict.retryTask));
+  const title = rt.nodes(p.head).find((n) => n.props?.className === 'fq-wsHeading');
+  assert.equal(title.props.title, '/work/demo', '完整路径按需查看');
+  const pathLine = rt.nodes(p.head).find((n) => n.props?.className === 'fq-wsPathLine');
+  assert.ok(pathLine, '路径为辅助行内信息');
+  assert.equal(p.tabs.props.role, 'tablist');
+  assert.ok(
+    rt.nodes(p.tabs).some((n) => n.props?.className === 'fq-tabDot'),
+    '异常时 Tab 轻量提示',
+  );
+
+  toggle().props.onClick();
+  p = rt.parts();
+  assert.equal(p.side, undefined, '侧边栏已折叠');
+  assert.match(p.grid.props.className, /fq-grid--collapsed/);
+  assert.equal(JSON.parse(rt.store['dsh-flow-queue.ui-state']).sideCollapsed, true);
+  const collapsedStore = { ...rt.store };
+  const expand = rt.nodes(p.topbar).find((n) => n.props?.['aria-label'] === rt.dict.expandSidebar);
+  assert.ok(expand, '折叠后仍可恢复');
+  expand.props.onClick();
+  p = rt.parts();
+  assert.ok(p.side, '侧边栏恢复正常');
+  const restored = mountV12(
+    ['w1', 0, { now: 1000, workspaces: [{ id: 'w1', title: 'demo', path: '/work/demo', queue: q }] }, null, false],
+    collapsedStore,
+  );
+  assert.equal(restored.parts().side, undefined, '折叠状态持久化');
+});
+
+test('V1.2：任务计划工具栏、搜索、原始序号、定位与滚动状态保持', () => {
+  const raw = initial({
+    tasks: Array.from({ length: 60 }, (_, i) => ({ id: 'T' + (i + 1), prompt: '任务 ' + (i + 1) })),
+  });
+  raw.phase = 'running';
+  raw.enabled = true;
+  raw.cursor = 20;
+  raw.session = 'session-current-1234';
+  for (let i = 0; i < 20; i += 1) {
+    raw.tasks[i].state = 'done';
+    raw.history.push({ id: raw.tasks[i].id, session: 's' + i, finished: i + 1, remote: false, durationMs: 1000 });
+  }
+  raw.tasks[20].state = 'running';
+  raw.tasks[30].state = 'deferred';
+  raw.tasks[30].suspend = { reason: 'failed', message: '失败待处理', at: 1 };
+  const q = publicQueue(raw);
+  const rt = mountV12([
+    'w1',
+    0,
+    { now: 1000, workspaces: [{ id: 'w1', title: 'plan', path: '/work/plan', queue: q }] },
+    null,
+    false,
+  ]);
+  const planTab = () =>
+    rt
+      .nodes(rt.parts().tabs)
+      .find((n) => n.type === 'button' && n.props.role === 'tab' && rt.textOf(n).includes(rt.dict.tabPlan));
+  planTab().props.onClick();
+  let p = rt.parts();
+  const toolbar = rt.nodes(p.plan).find((n) => n.props?.className === 'fq-taskToolbar');
+  assert.ok(toolbar, '顶部任务工具栏');
+  const toolbarText = rt.textOf(toolbar);
+  assert.ok(toolbarText.includes(rt.dict.tasksTitle));
+  assert.ok(toolbarText.includes('20/60'));
+  assert.ok(
+    toolbarText.includes(
+      rt.dict.currentBrief
+        .replace('{name}', '任务 21')
+        .replace('{id}', 'T21')
+        .replace('{state}', rt.dict.taskStateRunning),
+    ),
+  );
+  const addBtn = rt.nodes(toolbar).find((n) => n.type?.name === 'Button' && rt.textOf(n) === rt.dict.addTaskTop);
+  assert.ok(addBtn, '顶部添加任务入口');
+  addBtn.props.onClick();
+  assert.ok(rt.nodes(rt.parts().plan).some((n) => n.props?.className === 'fq-taskAddForm'));
+
+  // 默认待处理筛选：当前运行任务不在视图中，给出明确提示。
+  let planTree = rt.nodes(rt.parts().plan);
+  assert.ok(planTree.some((n) => n.props?.className === 'fq-taskHint' && rt.textOf(n) === rt.dict.currentFilteredOut));
+  let filters = planTree.filter((n) => n.props?.className === 'fq-filter');
+  assert.equal(filters[3].props['aria-pressed'], 'true');
+  let rows = planTree.filter((n) => n.type?.name === 'TaskRow');
+  assert.deepEqual(
+    rows.map((n) => n.props.task.id),
+    ['T31'],
+  );
+
+  // 搜索与筛选均保留原始队列序号。
+  filters[0].props.onClick();
+  planTree = rt.nodes(rt.parts().plan);
+  const search = planTree.find((n) => n.type === 'input' && n.props?.className === 'fq-taskSearch');
+  search.props.onChange({ target: { value: 'T2' } });
+  planTree = rt.nodes(rt.parts().plan);
+  rows = planTree.filter((n) => n.type?.name === 'TaskRow');
+  assert.deepEqual(
+    rows.map((n) => n.props.index),
+    [1, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
+  );
+  assert.equal(rows[0].props.index, 1, '搜索不重排原始队列序号');
+  const row21 = rows.find((n) => n.props.task.id === 'T21');
+  assert.equal(row21.props.index, 20);
+  const renderedRow21 = rt.nodes(row21.type(row21.props));
+  const indexSpan = renderedRow21.find((n) => n.props?.className === 'fq-taskIndex');
+  assert.equal(rt.textOf(indexSpan), '21', '显示原始队列序号 21');
+
+  // 定位当前任务：筛选排除时提示并切换筛选。
+  filters = planTree.filter((n) => n.props?.className === 'fq-filter');
+  filters[2].props.onClick(); // 已完成
+  planTree = rt.nodes(rt.parts().plan);
+  const locate = () =>
+    rt.nodes(rt.parts().plan).find((n) => n.type?.name === 'Button' && rt.textOf(n) === rt.dict.locateCurrent);
+  locate().props.onClick();
+  planTree = rt.nodes(rt.parts().plan);
+  filters = planTree.filter((n) => n.props?.className === 'fq-filter');
+  assert.equal(filters[0].props['aria-pressed'], 'true', '定位时切换到可展示当前任务的筛选');
+  assert.equal(planTree.find((n) => n.props?.className === 'fq-taskSearch').props.value, '');
+  assert.equal(rt.states[10], 'all', '筛选条件保存在 UI 状态');
+  assert.ok(
+    rt
+      .nodes(rt.parts().main)
+      .some((n) => n.type?.name === 'Notice' && n.props?.text?.includes(rt.dict.currentFilteredOut)),
+  );
+
+  // 自动刷新不重置筛选/搜索，列表滚动位置写入 UI 状态。
+  search.props.onChange({ target: { value: 'T25' } });
+  planTree = rt.nodes(rt.parts().plan);
+  const list = planTree.find((n) => n.props?.className === 'fq-taskList');
+  list.props.onScroll({ target: { scrollTop: 240 } });
+  rt.states[2] = { ...rt.states[2], now: 2000 };
+  planTree = rt.nodes(rt.parts().plan);
+  assert.equal(planTree.find((n) => n.props?.className === 'fq-taskSearch').props.value, 'T25');
+  assert.equal(rt.states[10], 'all');
+  assert.equal(rt.states[25], 'T25');
+  const prefs = JSON.parse(rt.store['dsh-flow-queue.ui-state']);
+  assert.equal(prefs.workspaces.w1.scrollTop, 240);
+  assert.equal(prefs.workspaces.w1.search, 'T25');
+  assert.equal(prefs.workspaces.w1.filter, 'all');
+});
+
+test('V1.2：迁移提示可一次性关闭、恢复空态与事件时间线近期/完整切换', () => {
+  const raw = initial({
+    tasks: [
+      { id: 'A', prompt: 'A' },
+      { id: 'B', prompt: 'B' },
+    ],
+  });
+  raw.phase = 'running';
+  raw.enabled = true;
+  raw.cursor = 0;
+  raw.tasks[0].state = 'running';
+  raw.tasks[1].state = 'done';
+  raw.history.push({
+    id: 'B',
+    session: 'sB',
+    finished: 1000,
+    durationMs: 60000,
+    generation: 1,
+    takeovers: 0,
+    remote: false,
+    log: [],
+  });
+  raw.migratedFrom = { completed: 1, total: 2 };
+  raw.recovery = { attempts: 0, maxAttempts: 5, strategy: 'create', log: [] };
+  raw.tasks[0].log = Array.from({ length: 20 }, (_, i) => ({
+    time: 1000 + i * 1000,
+    task: 'A',
+    action: '事件 ' + (i + 1),
+    kind: i % 4 === 0 ? 'retry' : 'dispatch',
+    session: 's' + i,
+  }));
+  const q = publicQueue(raw, false, 30000);
+  const rt = mountV12([
+    'w1',
+    0,
+    { now: 30000, workspaces: [{ id: 'w1', title: 'mig', path: '/work/mig', queue: q }] },
+    null,
+    false,
+  ]);
+  let overview = rt.parts().overview;
+  let overviewText = rt.textOf(overview);
+  assert.ok(overviewText.includes('已从旧版队列自动升级'));
+  assert.ok(overviewText.includes('暂无恢复记录'));
+  const timelineItems = () => rt.nodes(rt.parts().overview).filter((n) => n.props?.className === 'fq-timelineItem');
+  assert.equal(timelineItems().length, 12, '默认展示近期事件');
+  const fullBtn = rt
+    .nodes(rt.parts().overview)
+    .find((n) => n.type === 'button' && rt.textOf(n) === rt.dict.viewRecentEvents);
+  assert.ok(fullBtn, '支持查看完整记录');
+  fullBtn.props.onClick();
+  assert.equal(timelineItems().length, 20, '展开后展示完整记录');
+  const dismiss = rt.nodes(rt.parts().overview).find((n) => n.props?.['aria-label'] === rt.dict.dismissMigration);
+  assert.ok(dismiss, '迁移提示可关闭');
+  dismiss.props.onClick();
+  assert.equal(rt.textOf(rt.parts().overview).includes('已从旧版队列自动升级'), false, '关闭后不长期占据内容区');
+  assert.equal(q.migratedFrom.completed, 1, '不删除迁移记录');
+  const persisted = JSON.parse(rt.store['dsh-flow-queue.ui-state']);
+  assert.equal(Object.values(persisted.dismissals)[0], true, '一次性关闭状态持久化');
+  const reopened = mountV12(
+    ['w1', 0, { now: 30000, workspaces: [{ id: 'w1', title: 'mig', path: '/work/mig', queue: q }] }, null, false],
+    rt.store,
+  );
+  assert.equal(rt.textOf(reopened.parts().overview).includes('已从旧版队列自动升级'), false, '重新进入不重复提示');
+  assert.ok(rt.textOf(overview).includes(rt.dict.efficiencyDetails), '效率统计口径可展开查看');
+});
+
+test('V1.2：任务列表与当前任务展示完整任务名称，不只显示编号', () => {
+  const longTitle = '梳理现有模块边界与依赖关系并更新 docs/flow-map.md 的完整验收说明 #41';
+  const raw = initial({
+    tasks: [
+      { id: 'T1', prompt: longTitle },
+      { id: 'T2', prompt: '短任务' },
+      { id: 'T3', title: 'T3', prompt: '标题与编号相同的任务' },
+    ],
+  });
+  raw.phase = 'running';
+  raw.enabled = true;
+  raw.cursor = 0;
+  raw.tasks[0].state = 'running';
+  const q = publicQueue(raw);
+  const rt = mountV12([
+    'w1',
+    0,
+    { now: 1000, workspaces: [{ id: 'w1', title: 'names', path: '/work/names', queue: q }] },
+    null,
+    false,
+  ]);
+  const planTab = () =>
+    rt
+      .nodes(rt.parts().tabs)
+      .find((n) => n.type === 'button' && n.props.role === 'tab' && rt.textOf(n).includes(rt.dict.tabPlan));
+  planTab().props.onClick();
+  const planTree = rt.nodes(rt.parts().plan);
+  const rows = planTree.filter((n) => n.type?.name === 'TaskRow');
+  assert.equal(rows.length, 3);
+  const rendered = rows.map((row) => rt.nodes(row.type(row.props)));
+  const titleOf = (tree) => tree.find((n) => n.props?.className === 'fq-taskTitle');
+  assert.equal(rt.textOf(titleOf(rendered[0])), longTitle, '长任务名称在列表中完整展示');
+  assert.equal(titleOf(rendered[0]).props.title, longTitle);
+  assert.equal(rt.textOf(titleOf(rendered[1])), '短任务');
+  assert.equal(rt.textOf(titleOf(rendered[2])), 'T3', '缺少独立标题时回退编号但不重复显示');
+  assert.equal(rendered[2].filter((n) => n.props?.className === 'fq-taskId').length, 0, '标题与编号相同时不重复编号');
+  assert.match(rt.source, /\.fq-taskTitle\{[^}]*white-space:normal/, '任务名称不单行省略');
+  assert.equal(/\.fq-taskTitle\{[^}]*text-overflow:ellipsis/.test(rt.source), false);
+
+  const overview = rt.nodes(rt.parts().overview);
+  const nameEl = overview.find((n) => n.props?.className === 'fq-currentName');
+  assert.equal(rt.textOf(nameEl), longTitle, '运行概览当前任务展示完整任务名称');
+  assert.equal(
+    rt.nodes(rt.parts().overview).some((n) => n.props?.className === 'fq-currentName--clamped'),
+    false,
+  );
 });

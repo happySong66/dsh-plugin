@@ -6,6 +6,7 @@ window.__ModuleLoader__.load({
     const { useEffect, useState } = React;
     const NS = 'dsh-flow-queue';
     const STORAGE_KEY = 'dsh-flow-queue.selected-workspace';
+    const UI_STORAGE_KEY = 'dsh-flow-queue.ui-state';
     const API_ROOT = 'dsh-flow-queue/api/';
     const SAMPLE_PLAN = JSON.stringify(
       {
@@ -448,6 +449,32 @@ window.__ModuleLoader__.load({
       effEstimateSoon: '不足 1 分钟',
       effEstimateSample: '估算 · 样本 {n} 项',
       effEstimateHint: '剩余 {remaining} 项 × 平均耗时，并扣除当前任务已耗时；样本少于 3 项或任务已全部完成时隐藏。',
+
+      // V1.2：Tab 拆分与最终 UI 精修
+      tabOverview: '运行概览',
+      tabPlan: '任务计划',
+      queueOverviewTitle: '队列概览',
+      tabAttention: '需人工介入',
+      collapseSidebar: '折叠工作区侧栏',
+      expandSidebar: '展开工作区侧栏',
+      workspacePath: '工作区路径',
+      taskSearch: '搜索任务',
+      clearTaskSearch: '清空任务搜索',
+      noTaskMatch: '没有匹配的任务',
+      locateCurrent: '定位当前任务',
+      currentFilteredOut: '当前任务已被筛选排除，点击定位将切换筛选',
+      noCurrentToLocate: '暂无当前任务',
+      addTaskTop: '添加任务',
+      hideAddForm: '收起添加表单',
+      currentBrief: '当前 {name}（{id}）· {state}',
+      viewRecentEvents: '查看完整记录',
+      showRecentEvents: '仅显示近期事件',
+      noRecovery: '暂无恢复记录',
+      efficiencyDetails: '统计口径说明',
+      dismissMigration: '关闭迁移提示',
+      modelCombinedHint: '实际与默认一致',
+      pathAux: '路径',
+      taskIndexLabel: '队列序号',
     };
 
     const en = {
@@ -892,6 +919,32 @@ window.__ModuleLoader__.load({
       effEstimateSample: 'Estimate · sample {n} tasks',
       effEstimateHint:
         'Remaining {remaining} tasks × average duration, minus elapsed time of the current task; hidden with fewer than 3 samples or when everything is complete.',
+
+      // V1.2: tab split and final UI polish
+      tabOverview: 'Overview',
+      tabPlan: 'Task plan',
+      queueOverviewTitle: 'Queue overview',
+      tabAttention: 'Needs attention',
+      collapseSidebar: 'Collapse workspace sidebar',
+      expandSidebar: 'Expand workspace sidebar',
+      workspacePath: 'Workspace path',
+      taskSearch: 'Search tasks',
+      clearTaskSearch: 'Clear task search',
+      noTaskMatch: 'No matching tasks',
+      locateCurrent: 'Locate current task',
+      currentFilteredOut: 'Current task is hidden by the filter; locating will change the filter',
+      noCurrentToLocate: 'No current task',
+      addTaskTop: 'Add task',
+      hideAddForm: 'Hide add form',
+      currentBrief: 'Current {name} ({id}) · {state}',
+      viewRecentEvents: 'Show full history',
+      showRecentEvents: 'Show recent only',
+      noRecovery: 'No recovery records yet',
+      efficiencyDetails: 'Calculation details',
+      dismissMigration: 'Dismiss migration notice',
+      modelCombinedHint: 'Same as default',
+      pathAux: 'Path',
+      taskIndexLabel: 'Queue index',
     };
 
     const CSS = `
@@ -939,8 +992,8 @@ window.__ModuleLoader__.load({
 .fq-page button,.fq-page input,.fq-page select,.fq-page textarea{font-family:inherit}
 .fq-page button:focus-visible,.fq-page input:focus-visible,.fq-page select:focus-visible,.fq-page textarea:focus-visible,.fq-page summary:focus-visible,.fq-page [tabindex]:focus-visible{outline:var(--fq-focus-width) solid var(--fq-focus);outline-offset:2px}
 .fq-page .fq-input:focus-visible,.fq-page .fq-textarea:focus-visible,.fq-page .fq-select:focus-visible{outline:none;border-color:var(--fq-running)}
-.fq-topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;padding:12px 24px;padding-top:calc(12px + var(--dsh-frame-top-clearance,0px));background:var(--fq-bg);border-bottom:var(--fq-hairline) solid var(--fq-border)}
-.fq-topbarLeft{display:flex;align-items:center;gap:12px;min-width:0}
+.fq-topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;padding:10px 24px;padding-top:calc(10px + var(--dsh-frame-top-clearance,0px));background:var(--fq-bg);border-bottom:var(--fq-hairline) solid var(--fq-border)}
+.fq-topbarLeft{display:flex;align-items:center;gap:8px;min-width:0}
 .fq-titleGroup{min-width:0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .fq-title{margin:0;font-size:20px;line-height:28px;font-weight:500;letter-spacing:0;white-space:nowrap;color:var(--fq-text)}
 .fq-lead{margin:0;max-width:64ch;font-size:12px;line-height:20px;color:var(--fq-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -949,8 +1002,9 @@ window.__ModuleLoader__.load({
 .fq-statusText--warn{color:var(--fq-retry)}
 .fq-shell{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:0 24px 24px}
 .fq-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:232px minmax(0,1fr);gap:0;align-items:stretch}
-.fq-side{min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:16px 12px 16px 0;border-right:var(--fq-hairline) solid var(--fq-border);scrollbar-gutter:stable}
-.fq-sideHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 8px}
+.fq-grid--collapsed{grid-template-columns:minmax(0,1fr)}
+.fq-side{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:14px 12px 12px 0;border-right:var(--fq-hairline) solid var(--fq-border)}
+.fq-sideHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 8px;flex:none}
 .fq-sideTitle{font-size:12px;line-height:18px;font-weight:600;color:var(--fq-text-3)}
 .fq-sideCount{font-size:12px;line-height:18px;color:var(--fq-text-4);font-variant-numeric:tabular-nums}
 .fq-searchWrap{position:relative;display:flex;align-items:center;margin:0 8px 8px;min-width:0}
@@ -961,7 +1015,7 @@ window.__ModuleLoader__.load({
 .fq-searchClear{position:absolute;right:4px;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:0;border-radius:var(--fq-radius-xs);background:transparent;color:var(--fq-text-3);cursor:pointer}
 .fq-searchClear:hover{background:var(--fq-hover);color:var(--fq-text)}
 .fq-sideEmpty{margin:4px 8px;font-size:12px;color:var(--fq-text-3)}
-.fq-workspaceList{display:flex;flex-direction:column;gap:2px}
+.fq-workspaceList{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:2px}
 .fq-ws{display:flex;align-items:flex-start;gap:8px;width:100%;min-width:0;padding:6px 8px;border:0;border-radius:var(--fq-radius-sm);background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background .12s ease}
 .fq-ws:hover:not(:disabled){background:var(--fq-hover)}
 .fq-ws[aria-current="page"]{background:var(--fq-selected)}
@@ -991,20 +1045,34 @@ window.__ModuleLoader__.load({
 .fq-wsBarFill[data-tone="success"]{background:var(--fq-done)}
 .fq-wsBarFill[data-tone="warn"]{background:var(--fq-retry)}
 .fq-wsBarFill[data-tone="error"]{background:var(--fq-fail)}
-.fq-sideNote{margin:12px 8px 0;font-size:11px;line-height:1.55;color:var(--fq-text-3)}
-.fq-footer{margin:auto 8px 0;padding-top:10px;border-top:var(--fq-hairline) solid var(--fq-border-soft);color:var(--fq-text-3);font-size:11px;line-height:1.5}
-.fq-main{min-width:0;min-height:0;display:flex;flex-direction:column;gap:0;overflow-y:auto;padding:0 2px 0 20px;scrollbar-gutter:stable}
+.fq-sideNote{margin:8px 8px 0;font-size:11px;line-height:1.55;color:var(--fq-text-3);flex:none}
+.fq-footer{margin:8px 8px 0;padding-top:8px;border-top:var(--fq-hairline) solid var(--fq-border-soft);color:var(--fq-text-3);font-size:11px;line-height:1.5;flex:none}
+.fq-main{min-width:0;min-height:0;display:flex;flex-direction:column;gap:0;overflow:hidden;padding:0 2px 0 20px}
 .fq-main>.fq-panel:not(.fq-queuePanel),.fq-main>.fq-card{flex:0 0 auto}
 .fq-main>.fq-queuePanel{flex:1 1 auto}
-.fq-panel{background:transparent;border:0;border-radius:0;padding:16px 0;min-width:0}
+.fq-panel{background:transparent;border:0;border-radius:0;padding:14px 0;min-width:0}
 .fq-main>.fq-panel+.fq-panel{border-top:var(--fq-hairline) solid var(--fq-border)}
 .fq-card{background:var(--fq-panel);border:var(--fq-hairline) solid var(--fq-border);border-radius:var(--fq-radius-card);padding:16px 18px;min-width:0}
-.fq-headPanel{display:flex;flex-direction:column;gap:10px}
-.fq-headRow{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.fq-headPanel{flex:none;display:flex;flex-direction:column;gap:6px;padding:12px 0 10px;border-bottom:var(--fq-hairline) solid var(--fq-border)}
+.fq-headRow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .fq-headMain{min-width:0;flex:1 1 320px;display:flex;flex-direction:column;gap:2px}
-.fq-titleLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-.fq-wsHeading{margin:0;font-size:16px;line-height:24px;font-weight:600;overflow-wrap:anywhere}
-.fq-wsPathLine{font-size:12px;line-height:18px;color:var(--fq-text-3);overflow-wrap:anywhere}
+.fq-titleLine{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+.fq-wsHeading{margin:0;font-size:16px;line-height:24px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.fq-wsPathLine{font-size:11px;line-height:18px;color:var(--fq-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}
+.fq-tabs{flex:none;display:flex;align-items:center;gap:2px;padding:0 20px;border-bottom:var(--fq-hairline) solid var(--fq-border);min-width:0;overflow-x:auto;scrollbar-width:none}
+.fq-tabs::-webkit-scrollbar{display:none}
+.fq-mainTab{appearance:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--fq-text-3);font:inherit;font-size:13px;line-height:20px;font-weight:500;padding:9px 12px 8px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;margin-bottom:-1px}
+.fq-mainTab:hover{color:var(--fq-text)}
+.fq-mainTab[aria-selected="true"]{color:var(--fq-text);border-bottom-color:var(--fq-running);font-weight:600}
+.fq-tabDot{width:6px;height:6px;border-radius:50%;background:var(--fq-retry);flex:none}
+.fq-tabCount{font-size:12px;color:var(--fq-text-3);font-variant-numeric:tabular-nums;font-weight:400}
+.fq-mainTab[aria-selected="true"] .fq-tabCount{color:var(--fq-text-2)}
+.fq-statusBand{flex:none;display:flex;flex-direction:column;gap:8px;padding-top:10px;min-width:0}
+.fq-tabPanel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 20px 0 0;min-width:0}
+.fq-tabPanel--overview{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.fq-tabPanel--plan{overflow:hidden}
+.fq-tabPanel--overview>.fq-panel{padding:12px 0}
+.fq-tabPanel--overview>.fq-panel+.fq-panel{border-top:var(--fq-hairline) solid var(--fq-border)}
 .fq-headline{margin:4px 0 0;font-size:14px;line-height:22px;font-weight:500;color:var(--fq-text)}
 .fq-sub{margin:0;max-width:76ch;font-size:12px;line-height:18px;color:var(--fq-text-2)}
 .fq-needHuman{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:18px;font-weight:500;color:var(--fq-retry);overflow-wrap:anywhere}
@@ -1042,13 +1110,14 @@ window.__ModuleLoader__.load({
 .fq-noticeText{font-size:13px;overflow-wrap:anywhere}
 .fq-noticeDetail{font-size:12px;color:var(--fq-text-2)}
 .fq-noticeDetail summary{cursor:pointer}
-.fq-migrated{padding:8px 12px;border:0;border-radius:10px;background:var(--fq-subtle);color:var(--fq-text-2);font-size:12px;line-height:1.5}
-.fq-progressBlock{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:var(--fq-hairline) solid var(--fq-border-soft)}
-.fq-progressTop{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fq-migrated{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 12px;border:0;border-radius:10px;background:var(--fq-subtle);color:var(--fq-text-2);font-size:12px;line-height:1.5}
+.fq-migratedText{min-width:0;overflow-wrap:anywhere}
+.fq-progressBlock{display:flex;flex-direction:column;gap:8px;padding:0 0 4px}
+.fq-progressTop{display:flex;align-items:baseline;justify-content:flex-start;gap:10px;flex-wrap:wrap}
 .fq-progressNums{display:flex;align-items:baseline;gap:6px;min-width:0}
 .fq-bigNum{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--fq-text)}
 .fq-bigDenom{font-size:13px;color:var(--fq-text-2);font-variant-numeric:tabular-nums}
-.fq-bigPct{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.01em;color:var(--fq-text);font-variant-numeric:tabular-nums}
+.fq-bigPct{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.01em;color:var(--fq-running);font-variant-numeric:tabular-nums;margin-left:2px}
 .fq-progress{height:6px;background:var(--fq-subtle);border-radius:999px;overflow:hidden}
 .fq-progressFill{height:100%;border-radius:999px;background:var(--fq-running);transition:width .25s ease}
 .fq-progressFill--brand{background:var(--fq-running)}
@@ -1058,19 +1127,18 @@ window.__ModuleLoader__.load({
 .fq-progressFill--idle{background:var(--fq-text-3)}
 .fq-summaryBlock{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:var(--fq-hairline) solid var(--fq-border-soft)}
 .fq-h3{margin:0;font-size:14px;line-height:22px;font-weight:600;color:var(--fq-text)}
-.fq-metrics{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0;padding:10px 14px;border-radius:10px;background:var(--fq-subtle)}
+.fq-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:12px 20px;margin:0;padding:12px 16px;border-radius:10px;background:var(--fq-subtle)}
 .fq-metric{min-width:0}
 .fq-metric dt{font-size:11px;line-height:16px;font-weight:600;color:var(--fq-text-2)}
-.fq-metric dd{margin:1px 0 0;font-size:13px;line-height:19px;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--fq-text)}
+.fq-metric dd{margin:1px 0 0;font-size:18px;line-height:24px;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--fq-text)}
+.fq-metric--primary dd{font-size:22px;line-height:28px}
 .fq-metricSub{display:block;font-size:11px;line-height:16px;font-weight:400;color:var(--fq-text-3)}
 .fq-currentPanel{display:flex;flex-direction:column;gap:8px}
 .fq-panelHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .fq-currentTitleBlock{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fq-currentIdLine{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .fq-currentId{font-family:var(--fq-mono);font-size:11px;line-height:18px;padding:0 6px;border-radius:var(--fq-radius-xs);background:var(--fq-subtle);color:var(--fq-text-2)}
-.fq-currentToggle{margin-left:auto;font-size:12px}
 .fq-currentName{font-size:18px;line-height:26px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
-.fq-currentName--clamped{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fq-currentEmpty{font-weight:400;font-size:14px;color:var(--fq-text-3)}
 .fq-currentMetaBlock{display:flex;flex-direction:column;gap:6px;min-width:0}
 .fq-currentMetaGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin:2px 0 0}
@@ -1105,14 +1173,17 @@ window.__ModuleLoader__.load({
 .fq-rawLog{margin-top:2px}
 .fq-rawLog summary{cursor:pointer;font-size:12px;color:var(--fq-text-3);border-radius:var(--fq-radius-xs)}
 .fq-rawLogLine{font-size:12px;line-height:18px;color:var(--fq-text-3);overflow-wrap:anywhere;margin-top:2px}
-.fq-efficiency{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:var(--fq-hairline) solid var(--fq-border-soft)}
-.fq-effTitle{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--fq-text-2)}
+.fq-efficiency{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:var(--fq-hairline) solid var(--fq-border)}
+.fq-effTitle{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--fq-text)}
 .fq-effTitle .fq-fieldHint{font-weight:400}
-.fq-effList{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0}
+.fq-effList{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:8px 20px;margin:0}
 .fq-eff{min-width:0}
 .fq-eff dt{font-size:11px;line-height:16px;color:var(--fq-text-3)}
-.fq-eff dd{margin:0;font-size:13px;line-height:19px;font-weight:600;color:var(--fq-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fq-eff dd{margin:0;font-size:16px;line-height:22px;font-weight:600;color:var(--fq-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .fq-effSub{display:block;font-size:11px;line-height:16px;font-weight:400;color:var(--fq-text-3)}
+.fq-effDetails{font-size:11px;color:var(--fq-text-3)}
+.fq-effDetails summary{cursor:pointer}
+.fq-effDetails p{margin:4px 0 0;line-height:1.55}
 .fq-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 0;padding-top:14px;border-top:var(--fq-hairline) solid var(--fq-border-soft)}
 .fq-fact{min-width:0}
 .fq-fact dt{font-size:11px;color:var(--fq-text-3);margin-bottom:2px}
@@ -1135,32 +1206,43 @@ window.__ModuleLoader__.load({
 .fq-recoveryBlock{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:var(--fq-hairline) solid var(--fq-border-soft);font-size:12px}
 .fq-recoveryHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600}
 .fq-cardHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.fq-queuePanel{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:700px}
+.fq-queuePanel{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.fq-taskToolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0 4px;min-width:0}
+.fq-taskToolbarLeft{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+.fq-taskToolbarRight{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.fq-taskSearchWrap{position:relative;display:flex;align-items:center;min-width:0}
+.fq-taskSearch{width:170px;height:30px;padding:0 26px 0 28px;border:var(--fq-hairline) solid var(--fq-border-control);border-radius:var(--fq-radius-sm);background:var(--fq-panel-input);color:var(--fq-text);font:inherit;font-size:12px;line-height:18px}
+.fq-taskSearch::placeholder{color:var(--fq-text-3);opacity:1}
+.fq-taskSearch::-webkit-search-cancel-button{display:none}
+.fq-taskHint{font-size:11px;line-height:16px;color:var(--fq-retry)}
+.fq-taskAddForm{flex:none;padding:8px 10px;border:var(--fq-hairline) solid var(--fq-border);border-radius:var(--fq-radius-sm);background:var(--fq-panel);margin:4px 0}
 .fq-count{font-size:12px;color:var(--fq-text-3);font-variant-numeric:tabular-nums}
-.fq-filterRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;align-self:flex-start;padding:0;border:0;background:transparent}
+.fq-filterRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;align-self:flex-start;padding:0;border:0;background:transparent;flex:none}
 .fq-filter{appearance:none;border:0;border-radius:var(--fq-radius-sm);background:transparent;color:var(--fq-text-3);font:inherit;font-size:13px;line-height:20px;height:28px;padding:0 10px;cursor:pointer}
 .fq-filter:hover{background:var(--fq-hover);color:var(--fq-text)}
 .fq-filter[aria-pressed="true"]{background:var(--fq-hover);color:var(--fq-text);font-weight:500}
 .fq-filterCount{font-variant-numeric:tabular-nums;font-weight:400;color:var(--fq-text-3)}
-.fq-taskList{list-style:none;margin:0;padding:2px 0 0;display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:400px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l1,var(--fq-border-strong));--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l1,var(--fq-text-3))}
+.fq-taskList{list-style:none;margin:0;padding:2px 0 0;display:flex;flex-direction:column;gap:1px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l1,var(--fq-border-strong));--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l1,var(--fq-text-3))}
 .fq-task{border:0;border-radius:var(--fq-radius-sm);padding:0;background:transparent;transition:background .12s ease}
 .fq-task:hover,.fq-task:has(.fq-taskDetail),.fq-task--active,.fq-task--current{background:var(--fq-subtle)}
+.fq-task--current{box-shadow:inset 2px 0 0 var(--fq-running)}
+.fq-task--located{background:color-mix(in srgb,var(--fq-running) 12%,transparent)}
 .fq-taskRow{display:flex;align-items:center;gap:2px;min-width:0;padding:0 2px 0 0}
-.fq-taskToggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;border-radius:var(--fq-radius-sm);background:transparent;color:inherit;font:inherit;text-align:left;padding:7px 8px;cursor:pointer}
-.fq-taskIndex{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:0;background:transparent;color:var(--fq-text-3);font-size:11px;font-variant-numeric:tabular-nums}
-.fq-task--done .fq-taskIndex{color:var(--fq-done)}
+.fq-taskToggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;border-radius:var(--fq-radius-sm);background:transparent;color:inherit;font:inherit;text-align:left;padding:3px 8px;cursor:pointer}
+.fq-taskIndex{flex:none;width:24px;height:18px;display:inline-flex;align-items:center;justify-content:flex-end;border:0;border-radius:0;background:transparent;color:var(--fq-text-3);font-size:11px;line-height:18px;font-variant-numeric:tabular-nums}
+.fq-task--done .fq-taskIndex{color:var(--fq-text-4)}
 .fq-task--active .fq-taskIndex{color:var(--fq-running);font-weight:600}
-.fq-taskText{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.fq-taskTitleLine{display:flex;align-items:baseline;gap:6px;min-width:0}
+.fq-taskText{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
+.fq-taskTitleLine{display:flex;align-items:baseline;gap:6px;min-width:0;line-height:18px}
 .fq-taskId{flex:none;font-family:var(--fq-mono);font-size:11px;line-height:18px;color:var(--fq-text-3);font-weight:400}
-.fq-taskCurrentTag{flex:none;font-size:11px;line-height:16px;padding:0 5px;border-radius:var(--fq-radius-xs);background:var(--fq-panel);color:var(--fq-text-2);border:var(--fq-hairline) solid var(--fq-border)}
-.fq-taskTitle{display:block;min-width:0;flex:0 1 auto;font-size:13px;line-height:20px;font-weight:500;color:var(--fq-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fq-taskCurrentTag{flex:none;font-size:11px;line-height:15px;padding:0 5px;border-radius:var(--fq-radius-xs);background:var(--fq-panel);color:var(--fq-text-2);border:var(--fq-hairline) solid var(--fq-border)}
+.fq-taskTitle{display:block;min-width:0;flex:1 1 auto;font-size:13px;line-height:18px;font-weight:500;color:var(--fq-text);white-space:normal;overflow-wrap:anywhere}
 .fq-task--upcoming .fq-taskTitle{font-weight:400}
 .fq-task--waiting .fq-taskTitle{font-weight:400;color:var(--fq-text-2)}
 .fq-task--done .fq-taskTitle{font-weight:400;color:var(--fq-text-2)}
-.fq-taskSub{font-size:12px;line-height:18px;color:var(--fq-text-3);overflow-wrap:anywhere}
+.fq-taskSub{font-size:11px;line-height:15px;color:var(--fq-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fq-taskNote{color:var(--fq-text-2)}
-.fq-taskState{flex:none;display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;background:var(--fq-subtle);font-size:11px;line-height:17px;color:var(--fq-text-3);white-space:nowrap}
+.fq-taskState{flex:none;display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;background:var(--fq-subtle);font-size:11px;line-height:16px;color:var(--fq-text-3);white-space:nowrap}
 .fq-taskState--active{background:color-mix(in srgb,var(--fq-running) 10%,transparent);color:var(--fq-running);font-weight:500}
 .fq-taskState--done{background:transparent;color:var(--fq-text-3)}
 .fq-taskState--deferred{background:color-mix(in srgb,var(--fq-retry) 12%,transparent);color:var(--fq-retry);font-weight:500}
@@ -1253,6 +1335,7 @@ window.__ModuleLoader__.load({
 @media (max-width:900px){
   .fq-currentMetaGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .fq-lead{display:none}
+  .fq-wsPathLine{display:none}
 }
 @media (max-width:860px){
   .fq-page{display:block;height:100%;overflow-y:auto;overflow-x:hidden}
@@ -1265,8 +1348,12 @@ window.__ModuleLoader__.load({
   .fq-ws{flex:0 0 220px}
   .fq-sideNote{margin:8px 8px 0}
   .fq-footer{margin:10px 8px 0}
+  .fq-tabs{padding:0 16px}
   .fq-main{overflow:visible;padding:0}
-  .fq-queuePanel{flex:none;min-height:0}
+  .fq-tabPanel{padding:0}
+  .fq-tabPanel--overview,.fq-tabPanel--plan{overflow:visible;flex:none}
+  .fq-tabPanel[style*="display: none"]{display:none !important}
+  .fq-queuePanel{flex:none;min-height:0;overflow:visible}
   .fq-taskList{flex:none;min-height:0;overflow:visible}
   .fq-taskAction{opacity:1;width:auto;padding:0 8px;gap:6px;font-size:12px;height:28px}
   .fq-drawer{width:100%}
@@ -1279,12 +1366,12 @@ window.__ModuleLoader__.load({
   .fq-statusText{margin-right:0}
   .fq-currentMetaGrid,.fq-facts{grid-template-columns:minmax(0,1fr)}
   .fq-currentCell--wide{grid-column:auto}
-  .fq-currentToggle{margin-left:0}
   .fq-timelineItem{grid-template-columns:54px 72px minmax(0,1fr)}
   .fq-timelineSession{grid-column:2 / -1;justify-self:start}
   .fq-taskRow{flex-wrap:wrap}
   .fq-taskToggle{flex:1 1 220px}
   .fq-taskDetail{margin-left:0}
+  .fq-taskSearch{width:140px}
   .fq-drawerHead,.fq-setNav,.fq-drawerBody,.fq-drawerFoot{padding-left:16px;padding-right:16px}
 }
 @media (prefers-reduced-motion:reduce){.fq-spin{animation:none}.fq-progressFill{transition:none}.fq-chev{transition:none}.fq-task{transition:none}}
@@ -1357,6 +1444,21 @@ window.__ModuleLoader__.load({
           );
         case 'search':
           return h('svg', base, h('circle', { cx: 11, cy: 11, r: 6 }), h('path', { d: 'M20 20l-4.2-4.2' }));
+        case 'sidebar':
+          return h(
+            'svg',
+            base,
+            h('rect', { x: 3.5, y: 4.5, width: 17, height: 15, rx: 2 }),
+            h('path', { d: 'M9 4.5v15' }),
+          );
+        case 'crosshair':
+          return h(
+            'svg',
+            base,
+            h('circle', { cx: 12, cy: 12, r: 7 }),
+            h('path', { d: 'M12 2v3M12 19v3M2 12h3M19 12h3' }),
+            h('circle', { cx: 12, cy: 12, r: 1.5, fill: 'currentColor', stroke: 'none' }),
+          );
         default:
           return null;
       }
@@ -1386,6 +1488,36 @@ window.__ModuleLoader__.load({
       }
       return body;
     }
+
+    function defaultUiPrefs() {
+      return { activeTab: 'overview', sideCollapsed: false, workspaces: {}, dismissals: {} };
+    }
+
+    function loadUiPrefs() {
+      try {
+        const raw = window.localStorage.getItem(UI_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              activeTab: parsed.activeTab === 'plan' ? 'plan' : 'overview',
+              sideCollapsed: Boolean(parsed.sideCollapsed),
+              workspaces: parsed.workspaces && typeof parsed.workspaces === 'object' ? parsed.workspaces : {},
+              dismissals: parsed.dismissals && typeof parsed.dismissals === 'object' ? parsed.dismissals : {},
+            };
+          }
+        }
+      } catch {}
+      return defaultUiPrefs();
+    }
+
+    function persistUiPrefs(prefs) {
+      try {
+        window.localStorage.setItem(UI_STORAGE_KEY, JSON.stringify(prefs));
+      } catch {}
+    }
+
+    let locateTimer = null;
 
     function useFlowSnapshot(refreshTick) {
       const [snapshot, setSnapshot] = useState(null);
@@ -1452,10 +1584,10 @@ window.__ModuleLoader__.load({
     function timelineKindMeta(kind, t) {
       const map = {
         dispatch: ['timelineKindDispatch', 'info'],
-        retry: ['timelineKindRetry', 'info'],
+        retry: ['timelineKindRetry', 'warn'],
         switch: ['timelineKindSwitch', 'info'],
         acceptance: ['timelineKindAcceptance', 'success'],
-        safe_pause: ['timelineKindSafePause', 'warn'],
+        safe_pause: ['timelineKindSafePause', 'error'],
         manual_abort: ['timelineKindManualAbort', 'error'],
         confirm: ['timelineKindConfirm', 'info'],
         suspend: ['timelineKindSuspend', 'warn'],
@@ -1504,10 +1636,14 @@ window.__ModuleLoader__.load({
       return timelineEntries(list);
     }
 
-    function timelineNode(entries, t, open) {
+    function timelineNode(entries, t, open, options = {}) {
       const list = timelineEntries(entries);
       if (!list.length) return null;
-      const shown = list.length > 40 ? list.slice(-40) : list;
+      const showAll = Boolean(options.showAll);
+      const recentLimit = options.recentLimit || 12;
+      const shown = showAll ? (list.length > 40 ? list.slice(-40) : list) : list.slice(-recentLimit);
+      const truncated = list.length > shown.length;
+      const canToggle = list.length > recentLimit && typeof options.onToggleAll === 'function';
       return h(
         'div',
         { className: 'fq-timelineWrap' },
@@ -1515,9 +1651,20 @@ window.__ModuleLoader__.load({
           'div',
           { className: 'fq-timelineHead' },
           h('span', { className: 'fq-subTitle' }, t('timelineTitle')),
-          list.length > shown.length
-            ? h('span', { className: 'fq-fieldHint' }, t('timelineTruncated').replace('{n}', String(shown.length)))
-            : null,
+          h(
+            'span',
+            { className: 'fq-formRow', style: { gap: '8px' } },
+            truncated && (!canToggle || showAll)
+              ? h('span', { className: 'fq-fieldHint' }, t('timelineTruncated').replace('{n}', String(shown.length)))
+              : null,
+            canToggle
+              ? h(
+                  'button',
+                  { type: 'button', className: 'fq-link', onClick: options.onToggleAll },
+                  showAll ? t('showRecentEvents') : t('viewRecentEvents'),
+                )
+              : null,
+          ),
         ),
         h(
           'ol',
@@ -1704,8 +1851,11 @@ window.__ModuleLoader__.load({
       return value.slice(0, 8) + '…' + value.slice(-4);
     }
 
-    function isLongTitle(value) {
-      return String(value || '').length > 30;
+    function shortModelName(selection) {
+      const value = String(selection?.model || selection || '');
+      if (!value) return '';
+      const tail = value.split('/').pop().trim();
+      return tail.length > 26 ? tail.slice(0, 24) + '…' : tail;
     }
 
     function resolveDefaultModel(task, q) {
@@ -1714,6 +1864,10 @@ window.__ModuleLoader__.load({
         return { selection: task.plan.stage.modelSelection, sourceKey: 'modelSourceStage' };
       if (q?.modelSelection) return { selection: q.modelSelection, sourceKey: 'modelSourceQueue' };
       return { selection: null, sourceKey: 'modelSourceDsh' };
+    }
+
+    function modelTextOf(selection) {
+      return selection ? selection.provider + ' / ' + selection.model : '';
     }
 
     function workspaceStateClass(workspace) {
@@ -2265,6 +2419,61 @@ window.__ModuleLoader__.load({
           : detail
             ? h('pre', { className: 'fq-pre' }, detail.prompt)
             : h('p', { className: 'fq-muted' }, t('needing')),
+        task.plan?.stage || task.actualModel || task.elapsedMs || task.nextAction || task.takeovers
+          ? h(
+              'dl',
+              { className: 'fq-currentMetaGrid', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))' } },
+              task.plan?.stage
+                ? h(
+                    'div',
+                    { className: 'fq-currentCell' },
+                    h('dt', null, t('stageLabel')),
+                    h(
+                      'dd',
+                      null,
+                      task.plan.stage.label +
+                        ' ' +
+                        (task.plan.stage.attemptsUsed || 0) +
+                        '/' +
+                        (task.plan.stage.attempts ?? '—') +
+                        (task.plan.stage.modelSelection ? ' · ' + modelTextOf(task.plan.stage.modelSelection) : ''),
+                    ),
+                  )
+                : null,
+              task.actualModel
+                ? h(
+                    'div',
+                    { className: 'fq-currentCell' },
+                    h('dt', null, t('actualModelLabel')),
+                    h('dd', null, modelTextOf(task.actualModel)),
+                  )
+                : null,
+              task.elapsedMs
+                ? h(
+                    'div',
+                    { className: 'fq-currentCell' },
+                    h('dt', { title: t('elapsedHint') }, t('elapsedLabel')),
+                    h('dd', { title: t('elapsedHint') }, formatDuration(task.elapsedMs)),
+                  )
+                : null,
+              task.nextAction
+                ? h(
+                    'div',
+                    { className: 'fq-currentCell' },
+                    h('dt', null, t('nextActionLabel')),
+                    h('dd', null, task.nextAction),
+                  )
+                : null,
+              task.takeovers
+                ? h(
+                    'div',
+                    { className: 'fq-currentCell' },
+                    h('dt', null, t('takeoversLabel')),
+                    h('dd', null, String(task.takeovers)),
+                  )
+                : null,
+            )
+          : null,
         task.modelSelection
           ? h(
               'div',
@@ -3439,6 +3648,7 @@ window.__ModuleLoader__.load({
       retryPending,
       onMarkDone,
       stateDraft,
+      located,
     }) {
       const stateName = task.state || state || (history ? 'done' : 'pending');
       const { label, rowState } = taskStateMeta(stateName, t);
@@ -3452,33 +3662,11 @@ window.__ModuleLoader__.load({
       if (index === q.cursor) session = q.session || task.suspend?.session || null;
       else if (history) session = history.session;
       else if (task.suspend?.session) session = task.suspend.session;
-      const stage = task.plan?.stage;
-      const subParts = [];
-      if (task.evidence) subParts.push(task.evidence);
-      if (task.dependsOn?.length) subParts.push(t('dependenciesLabel') + ': ' + task.dependsOn.join(','));
       const metaParts = [];
-      if (stage) {
-        metaParts.push(
-          t('stageLabel') +
-            ': ' +
-            stage.label +
-            ' ' +
-            (stage.attemptsUsed || 0) +
-            '/' +
-            stage.attempts +
-            ' · ' +
-            (stage.modelSelection
-              ? stage.modelSelection.provider + ' / ' + stage.modelSelection.model
-              : t('defaultStage')),
-        );
-      }
-      if (task.actualModel)
-        metaParts.push(t('actualModelLabel') + ': ' + task.actualModel.provider + ' / ' + task.actualModel.model);
-      if (task.elapsedMs) metaParts.push(t('elapsedLabel') + ': ' + formatDuration(task.elapsedMs));
-      if (stateName === 'deferred' && task.suspend?.reason)
-        metaParts.push(t('suspendReasonLabel') + ': ' + task.suspend.reason);
-      if (stateName === 'running' && task.nextAction) metaParts.push(t('nextActionLabel') + ': ' + task.nextAction);
-      if (task.takeovers) metaParts.push(t('takeoversLabel') + ': ' + task.takeovers);
+      if (task.elapsedMs) metaParts.push(formatDuration(task.elapsedMs));
+      if (task.actualModel) metaParts.push(shortModelName(task.actualModel));
+      if (stateName === 'deferred' && task.suspend?.reason) metaParts.push(task.suspend.reason);
+      const metaLine = metaParts.join(' · ');
       const canSelect = stateName === 'deferred' && Boolean(onSelectRetry);
       const canMarkDone =
         Boolean(onMarkDone) &&
@@ -3486,12 +3674,16 @@ window.__ModuleLoader__.load({
         stateName !== 'done' &&
         !['running', 'confirming', 'recovering'].includes(stateName);
       const isCurrent = index === q.cursor;
-      const metaLine = [...subParts, ...metaParts].join(' · ');
       return h(
         'li',
         {
-          className: 'fq-task fq-task--' + rowState + (isCurrent ? ' fq-task--current' : ''),
+          className:
+            'fq-task fq-task--' +
+            rowState +
+            (isCurrent ? ' fq-task--current' : '') +
+            (located ? ' fq-task--located' : ''),
           'data-fq-current': isCurrent ? 'true' : undefined,
+          'data-fq-task-id': task.id,
         },
         h(
           'div',
@@ -3514,8 +3706,8 @@ window.__ModuleLoader__.load({
             },
             h(
               'span',
-              { className: 'fq-taskIndex', 'aria-hidden': true },
-              stateName === 'done' ? h(Icon, { name: 'check', size: 14 }) : String(index + 1).padStart(2, '0'),
+              { className: 'fq-taskIndex', 'aria-hidden': true, title: t('taskIndexLabel') + ' ' + (index + 1) },
+              String(index + 1).padStart(2, '0'),
             ),
             h(
               'span',
@@ -3523,10 +3715,10 @@ window.__ModuleLoader__.load({
               h(
                 'span',
                 { className: 'fq-taskTitleLine' },
-                h('code', { className: 'fq-taskId' }, task.id),
                 task.title && task.title !== task.id
-                  ? h('span', { className: 'fq-taskTitle', title: task.title }, task.title)
+                  ? h('code', { className: 'fq-taskId', title: task.id }, task.id)
                   : null,
+                h('span', { className: 'fq-taskTitle', title: task.title || task.id }, task.title || task.id),
                 isCurrent ? h('span', { className: 'fq-taskCurrentTag' }, t('taskCurrent')) : null,
               ),
               metaLine ? h('span', { className: 'fq-taskSub' }, metaLine) : null,
@@ -3630,8 +3822,84 @@ window.__ModuleLoader__.load({
       const [sideSearch, setSideSearch] = useState('');
       const [copiedSession, setCopiedSession] = useState(null);
       const [locatedFor, setLocatedFor] = useState(null);
-      const [nameExpanded, setNameExpanded] = useState(false);
+      const [nameExpanded, setNameExpanded] = useState(false); // 保留历史 hook 顺序
       const [manualStateDraft, setManualStateDraft] = useState(null);
+      const [uiPrefs, setUiPrefs] = useState(loadUiPrefs);
+      const [locatedTaskId, setLocatedTaskId] = useState(null);
+      const [taskSearch, setTaskSearch] = useState('');
+      const [taskAddOpen, setTaskAddOpen] = useState(false);
+
+      const activeTab = uiPrefs.activeTab === 'plan' ? 'plan' : 'overview';
+      const sideCollapsed = Boolean(uiPrefs.sideCollapsed);
+      const workspacePrefs = (id) => (uiPrefs.workspaces && uiPrefs.workspaces[id]) || {};
+      function updateUiPrefs(updater) {
+        setUiPrefs((old) => {
+          const next = typeof updater === 'function' ? updater(old) : { ...old, ...updater };
+          persistUiPrefs(next);
+          return next;
+        });
+      }
+      function saveWorkspacePrefs(id, patch) {
+        if (!id) return;
+        updateUiPrefs((old) => ({
+          ...old,
+          workspaces: {
+            ...(old.workspaces || {}),
+            [id]: { ...((old.workspaces || {})[id] || {}), ...patch },
+          },
+        }));
+      }
+      function saveScrollTop(id, top) {
+        if (!id) return;
+        persistUiPrefs({
+          ...uiPrefs,
+          workspaces: {
+            ...(uiPrefs.workspaces || {}),
+            [id]: { ...workspacePrefs(id), scrollTop: top },
+          },
+        });
+      }
+      function switchTab(tab) {
+        if (tab === activeTab) return;
+        const list = typeof document === 'undefined' ? null : document.querySelector('.fq-taskList');
+        const scrollTop = list ? list.scrollTop : 0;
+        const id = selected && selected.id;
+        updateUiPrefs((old) => {
+          const ws = id ? (old.workspaces || {})[id] || {} : null;
+          return {
+            ...old,
+            activeTab: tab,
+            workspaces:
+              id && ws
+                ? {
+                    ...(old.workspaces || {}),
+                    [id]: { ...ws, scrollTop, filter: taskFilter || null, search: taskSearch, expanded: expandedTask },
+                  }
+                : old.workspaces,
+          };
+        });
+      }
+      function toggleSidebar() {
+        updateUiPrefs((old) => ({ ...old, sideCollapsed: !old.sideCollapsed }));
+      }
+      function chooseFilter(value) {
+        setTaskFilter(value);
+        saveWorkspacePrefs(selected && selected.id, { filter: value });
+      }
+      function toggleExpanded(id) {
+        setExpandedTask((value) => {
+          const next = value === id ? null : id;
+          saveWorkspacePrefs(selected && selected.id, { expanded: next });
+          return next;
+        });
+        setManualStateDraft(null);
+      }
+      function dismissMigration(key) {
+        updateUiPrefs((old) => ({
+          ...old,
+          dismissals: { ...(old.dismissals || {}), [key]: true },
+        }));
+      }
 
       useEffect(() => {
         let alive = true;
@@ -3704,18 +3972,22 @@ window.__ModuleLoader__.load({
       }
 
       useEffect(() => {
+        const prefs = workspacePrefs(selected && selected.id);
         setNotice(null);
         setConfirm(null);
-        setExpandedTask(null);
+        setExpandedTask(prefs.expanded || null);
         setEntryTab('add');
         setInsertId(null);
         setPlanText('');
-        setTaskFilter(null);
+        setTaskFilter(prefs.filter ?? null);
+        setTaskSearch(prefs.search || '');
+        setTaskAddOpen(false);
         setManualStateDraft(null);
         setSelectedRetry([]);
         setSettingsOpen(false);
         setNameExpanded(false);
         setCopiedSession(null);
+        setLocatedTaskId(null);
       }, [selected && selected.id]);
 
       useEffect(() => {
@@ -3725,18 +3997,14 @@ window.__ModuleLoader__.load({
       }, [copiedSession]);
 
       useEffect(() => {
-        if (!snapshot || !selected || locatedFor === selected.id) return;
-        if (typeof document === 'undefined') return;
+        if (activeTab !== 'plan' || !selected || typeof document === 'undefined') return;
         const list = document.querySelector('.fq-taskList');
-        const node = list ? list.querySelector('[data-fq-current="true"]') : null;
-        if (list && node) {
-          const listRect = list.getBoundingClientRect();
-          const nodeRect = node.getBoundingClientRect();
-          const target = list.scrollTop + (nodeRect.top - listRect.top) - (list.clientHeight - nodeRect.height) / 2;
-          list.scrollTop = Math.max(0, target);
-        }
-        setLocatedFor(selected.id);
-      }, [snapshot, selected && selected.id, locatedFor]);
+        if (!list) return;
+        const saved = Number(workspacePrefs(selected.id).scrollTop);
+        if (Number.isFinite(saved) && saved > 0) list.scrollTop = saved;
+      }, [activeTab, selected && selected.id]);
+
+      useEffect(() => () => clearTimeout(locateTimer), []);
 
       useEffect(() => {
         if (!helpOpen || typeof window === 'undefined') return undefined;
@@ -3772,7 +4040,7 @@ window.__ModuleLoader__.load({
           });
           setNotice({ kind: 'success', text: successText || t('actionDone'), detail: body.text });
           if (key === 'load') setPlanText('');
-          if (key === 'add') setTaskFilter('all');
+          if (key === 'add') chooseFilter('all');
           if (key === 'reset') setInsertId(null);
           setConfirm(null);
           return true;
@@ -3833,10 +4101,46 @@ window.__ModuleLoader__.load({
 
       function chooseWorkspace(id) {
         if (pending) return;
+        const list = typeof document === 'undefined' ? null : document.querySelector('.fq-taskList');
+        if (list && selected) saveScrollTop(selected.id, list.scrollTop);
         setSelectedId(id);
         try {
           window.localStorage.setItem(STORAGE_KEY, id);
         } catch {}
+      }
+
+      function locateCurrent(rows) {
+        const target = q && q.cursor < q.total ? q.tasks[q.cursor] : null;
+        if (!target) {
+          setNotice({ kind: 'info', text: t('noCurrentToLocate') });
+          return;
+        }
+        const visible = (rows || []).some((entry) => entry.index === q.cursor);
+        if (!visible) {
+          const nextFilter = target.state === 'done' ? 'done' : 'all';
+          chooseFilter(nextFilter);
+          setTaskSearch('');
+          saveWorkspacePrefs(selected.id, { filter: nextFilter, search: '' });
+          setNotice({ kind: 'info', text: t('currentFilteredOut') });
+        }
+        if (activeTab !== 'plan') switchTab('plan');
+        setLocatedTaskId(target.id);
+        if (typeof clearTimeout === 'function') clearTimeout(locateTimer);
+        if (typeof setTimeout !== 'function') return;
+        locateTimer = setTimeout(() => {
+          const list = typeof document === 'undefined' ? null : document.querySelector('.fq-taskList');
+          const node = list ? list.querySelector('[data-fq-current="true"]') : null;
+          if (list && node) {
+            const listRect = list.getBoundingClientRect();
+            const nodeRect = node.getBoundingClientRect();
+            const targetScroll =
+              list.scrollTop + (nodeRect.top - listRect.top) - (list.clientHeight - nodeRect.height) / 2;
+            list.scrollTop = Math.max(0, targetScroll);
+          }
+          setLocatedTaskId(target.id);
+          if (typeof clearTimeout === 'function') clearTimeout(locateTimer);
+          locateTimer = setTimeout(() => setLocatedTaskId(null), 1600);
+        }, 30);
       }
 
       function tryOpenSession(sessionId) {
@@ -4251,7 +4555,17 @@ window.__ModuleLoader__.load({
           if (effectiveFilter === 'deferred') return entry.state === 'deferred';
           return true;
         };
-        const taskRows = taskEntries.filter(matchesFilter).map(({ task, index, state, history: taskHistory }) =>
+        const taskSearchTerm = taskSearch.trim().toLowerCase();
+        const matchesSearch = (entry) =>
+          !taskSearchTerm ||
+          [entry.task.id, entry.task.title, entry.task.evidence, entry.state].some((value) =>
+            String(value || '')
+              .toLowerCase()
+              .includes(taskSearchTerm),
+          );
+        const visibleEntries = taskEntries.filter(matchesFilter).filter(matchesSearch);
+        const currentVisible = visibleEntries.some((entry) => entry.index === q.cursor);
+        const taskRows = visibleEntries.map(({ task, index, state, history: taskHistory }) =>
           h(TaskRow, {
             key: selected.id + ':' + task.id,
             onInsert: canAdd ? () => setInsertId(insertId === task.id ? null : task.id) : null,
@@ -4267,12 +4581,10 @@ window.__ModuleLoader__.load({
             workspaceId: selected.id,
             t,
             expanded: expandedTask === task.id,
-            onToggle: (id) => {
-              setExpandedTask((value) => (value === id ? null : id));
-              setManualStateDraft(null);
-            },
+            onToggle: toggleExpanded,
             onMarkDone: (id) => {
               setExpandedTask(id);
+              saveWorkspacePrefs(selected.id, { expanded: id });
               setManualStateDraft({ id, target: 'done' });
             },
             stateDraft: expandedTask === task.id && manualStateDraft?.id === task.id ? manualStateDraft.target : null,
@@ -4284,6 +4596,7 @@ window.__ModuleLoader__.load({
               setSelectedRetry((old) => (checked ? [...new Set([...old, id])] : old.filter((item) => item !== id))),
             onRetry: (id, selection) => retrySelected([id], selection),
             retryPending: pending === 'retry-batch',
+            located: locatedTaskId === task.id,
             onChanged: (message) => {
               setRefreshTick((value) => value + 1);
               if (message) setNotice({ kind: 'success', text: message });
@@ -4304,13 +4617,17 @@ window.__ModuleLoader__.load({
         const interventions = interventionsFor(q, summary, t);
         const defaultModel = resolveDefaultModel(current, q);
         const currentFullName = current ? current.title || current.id : '';
-        const currentLongTitle = Boolean(current && isLongTitle(currentFullName));
         const currentState = taskStateMeta(current?.state || 'pending', t);
         const currentBadgeTone =
           { active: 'brand', done: 'success', deferred: 'warn', waiting: 'idle', upcoming: 'idle' }[
             currentState.rowState
           ] || 'idle';
         const modelText = (selection) => selection.provider + ' / ' + selection.model;
+        const sameModel = Boolean(
+          current?.actualModel &&
+            defaultModel.selection &&
+            modelText(current.actualModel) === modelText(defaultModel.selection),
+        );
         const nowMs = Number.isFinite(snapshot?.now) ? snapshot.now : null;
         const retryPlan = retryPlanFor(q, current, nowMs, t);
         const efficiency = efficiencyFor(q, summary, current, nowMs);
@@ -4370,12 +4687,7 @@ window.__ModuleLoader__.load({
           ? h(
               'div',
               { className: 'fq-efficiency' },
-              h(
-                'div',
-                { className: 'fq-effTitle' },
-                h('span', null, t('efficiencyTitle')),
-                h('span', { className: 'fq-fieldHint' }, t('efficiencyHint')),
-              ),
+              h('div', { className: 'fq-effTitle' }, h('span', null, t('efficiencyTitle'))),
               h(
                 'dl',
                 { className: 'fq-effList' },
@@ -4388,13 +4700,20 @@ window.__ModuleLoader__.load({
                   ),
                 ),
               ),
+              h(
+                'details',
+                { className: 'fq-effDetails' },
+                h('summary', null, t('efficiencyDetails')),
+                h('p', null, t('efficiencyHint')),
+                ...efficiencyItems.map((item) => h('p', { key: item.key }, item.label + '：' + item.title)),
+              ),
             )
           : null;
 
-        const metric = (label, value, sub) =>
+        const metric = (label, value, sub, primary) =>
           h(
             'div',
-            { className: 'fq-metric', key: label + ':' + value },
+            { className: 'fq-metric' + (primary ? ' fq-metric--primary' : ''), key: label + ':' + value },
             h('dt', null, label),
             h(
               'dd',
@@ -4405,258 +4724,295 @@ window.__ModuleLoader__.load({
               ),
             ),
           );
-        mainContent = [
+        const headPanel = h(
+          'section',
+          { key: 'head', className: 'fq-panel fq-headPanel' },
           h(
-            'section',
-            { key: 'overview', className: 'fq-panel fq-headPanel' },
+            'div',
+            { className: 'fq-headRow' },
             h(
               'div',
-              { className: 'fq-headRow' },
+              { className: 'fq-headMain' },
               h(
                 'div',
-                { className: 'fq-headMain' },
+                { className: 'fq-titleLine' },
                 h(
-                  'div',
-                  { className: 'fq-titleLine' },
-                  h('h2', { className: 'fq-wsHeading' }, selected.title || selected.path),
-                  h('span', { className: 'fq-badge fq-badge--' + statusTone }, phaseLabel(selected, t)),
+                  'h2',
+                  { className: 'fq-wsHeading', title: selected.path || selected.title },
+                  selected.title || selected.path,
                 ),
-                h('div', { className: 'fq-wsPathLine' }, selected.path),
-                h('p', { className: 'fq-headline' }, headlineFor(selected, t)),
-                sub ? h('p', { className: 'fq-sub' }, sub) : null,
-                interventions.length
+                h('span', { className: 'fq-badge fq-badge--' + statusTone }, phaseLabel(selected, t)),
+                selected.path
                   ? h(
-                      'div',
-                      { className: 'fq-needHuman', role: 'status' },
-                      h(Icon, { name: 'alert', size: 14 }),
-                      h('span', null, t('needHumanLabel') + '：' + interventions.join('；')),
+                      'span',
+                      { className: 'fq-wsPathLine', title: t('workspacePath') + '：' + selected.path },
+                      t('pathAux') + ' · ' + selected.path,
                     )
                   : null,
               ),
-              h('div', { className: 'fq-actions' }, ...actions),
+              h('p', { className: 'fq-headline' }, headlineFor(selected, t)),
+              sub ? h('p', { className: 'fq-sub' }, sub) : null,
+              interventions.length
+                ? h(
+                    'div',
+                    { className: 'fq-needHuman', role: 'status' },
+                    h(Icon, { name: 'alert', size: 14 }),
+                    h('span', null, t('needHumanLabel') + '：' + interventions.join('；')),
+                  )
+                : null,
             ),
+            h('div', { className: 'fq-actions' }, ...actions),
+          ),
+        );
+
+        const progressNode = h(
+          'div',
+          { className: 'fq-progressBlock' },
+          h(
+            'div',
+            { className: 'fq-progressTop' },
             h(
               'div',
-              { className: 'fq-progressBlock' },
+              { className: 'fq-progressNums' },
+              h('strong', { className: 'fq-bigNum' }, String(q.completed)),
+              h('span', { className: 'fq-bigDenom' }, '/ ' + q.total + ' ' + t('completedSuffix')),
+              h('strong', { className: 'fq-bigPct' }, pct + '%'),
+            ),
+          ),
+          h(
+            'div',
+            {
+              className: 'fq-progress',
+              role: 'progressbar',
+              'aria-label': t('progressLabel'),
+              'aria-valuemin': 0,
+              'aria-valuemax': q.total,
+              'aria-valuenow': q.completed,
+            },
+            h('div', { className: 'fq-progressFill fq-progressFill--' + statusTone, style: { width: pct + '%' } }),
+          ),
+        );
+        const summaryNode = summary
+          ? h(
+              'div',
+              { key: 'summary', className: 'fq-summaryBlock' },
+              h('h3', { className: 'fq-h3' }, t('queueOverviewTitle')),
               h(
+                'dl',
+                { className: 'fq-metrics' },
+                metric(
+                  t('summaryDone'),
+                  String(summary.done),
+                  [t('summaryLocal') + ' ' + summary.doneLocal, t('summaryRemote') + ' ' + summary.doneRemote],
+                  true,
+                ),
+                metric(t('summaryRunning'), String(summary.running), null, true),
+                metric(t('summaryTotal'), String(summary.total), null, true),
+                metric(t('summaryPending'), String(summary.pending)),
+                metric(t('summaryDeferred'), String(summary.deferred)),
+                metric(t('summaryWaitingDependency'), String(summary.waitingDependency)),
+                metric(t('summaryElapsed'), formatDuration(summary.elapsedMs)),
+                metric(t('summaryTakeovers'), String(summary.takeovers)),
+                selected.budget
+                  ? metric(
+                      t('dailyCloudLimit'),
+                      selected.budget.used + ' / ' + selected.budget.limit,
+                      selected.budget.limit > 0
+                        ? selected.budget.day
+                        : selected.budget.day + ' · ' + t('budgetDisabled'),
+                    )
+                  : null,
+              ),
+              efficiencyNode,
+            )
+          : null;
+        const migrationInfo = q.migratedFrom || q.upgradedFrom;
+        const migrationKey =
+          (selected.id || '') + ':' + (migrationInfo ? migrationInfo.completed + '/' + migrationInfo.total : q.total);
+        const migrationNode =
+          migrationInfo && !uiPrefs.dismissals?.[migrationKey]
+            ? h(
                 'div',
-                { className: 'fq-progressTop' },
+                { className: 'fq-migrated', role: 'status' },
+                h(
+                  'span',
+                  { className: 'fq-migratedText' },
+                  t('migratedNotice')
+                    .replace('{completed}', String(migrationInfo.completed ?? q.completed))
+                    .replace('{total}', String(migrationInfo.total ?? q.total)),
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'fq-btn fq-btn--quiet fq-btn--icon',
+                    'aria-label': t('dismissMigration'),
+                    title: t('dismissMigration'),
+                    onClick: () => dismissMigration(migrationKey),
+                  },
+                  h(Icon, { name: 'x', size: 14 }),
+                ),
+              )
+            : null;
+        const statusBand = [
+          q.phase === 'blocked'
+            ? h(
+                'div',
+                { className: 'fq-blocked', role: 'alert' },
+                h(Icon, { name: 'alert', size: 16, className: 'fq-noticeIcon' }),
                 h(
                   'div',
-                  { className: 'fq-progressNums' },
-                  h('strong', { className: 'fq-bigNum' }, String(q.completed)),
-                  h('span', { className: 'fq-bigDenom' }, '/ ' + q.total + ' ' + t('completedSuffix')),
-                ),
-                h('strong', { className: 'fq-bigPct' }, pct + '%'),
-              ),
-              h(
-                'div',
-                {
-                  className: 'fq-progress',
-                  role: 'progressbar',
-                  'aria-label': t('progressLabel'),
-                  'aria-valuemin': 0,
-                  'aria-valuemax': q.total,
-                  'aria-valuenow': q.completed,
-                },
-                h('div', { className: 'fq-progressFill fq-progressFill--' + statusTone, style: { width: pct + '%' } }),
-              ),
-            ),
-            summary
-              ? h(
-                  'div',
-                  { key: 'summary', className: 'fq-summaryBlock' },
-                  h('h3', { className: 'fq-h3' }, t('nightSummaryTitle')),
+                  { className: 'fq-blockedBody' },
                   h(
-                    'dl',
-                    { className: 'fq-metrics' },
-                    metric(t('summaryTotal'), String(summary.total)),
-                    metric(t('summaryDone'), String(summary.done), [
-                      t('summaryLocal') + ' ' + summary.doneLocal,
-                      t('summaryRemote') + ' ' + summary.doneRemote,
-                    ]),
-                    metric(t('summaryRunning'), String(summary.running)),
-                    metric(t('summaryPending'), String(summary.pending)),
-                    metric(t('summaryDeferred'), String(summary.deferred)),
-                    metric(t('summaryWaitingDependency'), String(summary.waitingDependency)),
-                    metric(t('summaryElapsed'), formatDuration(summary.elapsedMs)),
-                    metric(t('summaryTakeovers'), String(summary.takeovers)),
-                    selected.budget
-                      ? metric(
-                          t('dailyCloudLimit'),
-                          selected.budget.used + ' / ' + selected.budget.limit,
-                          selected.budget.limit > 0
-                            ? selected.budget.day
-                            : selected.budget.day + ' · ' + t('budgetDisabled'),
-                        )
-                      : null,
+                    'strong',
+                    null,
+                    q.legacy
+                      ? t('legacyTitle')
+                      : q.pause?.kind === 'safety'
+                        ? t('blockedTitleSafety')
+                        : q.pause?.kind === 'system'
+                          ? t('systemPauseTitle')
+                          : t('blockedTitle'),
                   ),
-                  efficiencyNode,
-                )
-              : null,
-            q.migratedFrom || q.upgradedFrom
+                  q.legacy ? h('p', null, t('legacyHelp')) : null,
+                  h('pre', { className: 'fq-errorText' }, q.error || q.pause?.message || '—'),
+                  q.pause?.kind === 'safety'
+                    ? h('p', null, t('blockedHelpSafety'))
+                    : q.pause?.kind === 'system'
+                      ? h(
+                          'p',
+                          null,
+                          t('systemPauseHint') +
+                            (q.pause.nextProbeAt
+                              ? ' · ' + t('systemPauseNext') + ' ' + formatClock(q.pause.nextProbeAt)
+                              : ''),
+                        )
+                      : !q.legacy
+                        ? h('p', null, t('blockedHelp'))
+                        : null,
+                  q.pause?.files?.length ? h('p', null, t('residueFiles') + '：' + q.pause.files.join(', ')) : null,
+                  q.pause?.kind === 'safety'
+                    ? h(
+                        Button,
+                        {
+                          variant: 'primary',
+                          icon: 'check',
+                          disabled: Boolean(pending),
+                          onClick: () => run('ack', 'ack', t('ackSuccess')),
+                        },
+                        pending === 'ack' ? t('needing') : t('ackResidue'),
+                      )
+                    : null,
+                ),
+              )
+            : q.phase === 'halted'
               ? h(
                   'div',
                   { className: 'fq-migrated', role: 'status' },
-                  t('migratedNotice')
-                    .replace('{completed}', String((q.migratedFrom || q.upgradedFrom).completed ?? q.completed))
-                    .replace('{total}', String((q.migratedFrom || q.upgradedFrom).total ?? q.total)),
-                )
-              : null,
-            q.phase === 'blocked'
-              ? h(
-                  'div',
-                  { className: 'fq-blocked', role: 'alert' },
-                  h(Icon, { name: 'alert', size: 16, className: 'fq-noticeIcon' }),
-                  h(
-                    'div',
-                    { className: 'fq-blockedBody' },
-                    h(
-                      'strong',
-                      null,
-                      q.legacy
-                        ? t('legacyTitle')
-                        : q.pause?.kind === 'safety'
-                          ? t('blockedTitleSafety')
-                          : q.pause?.kind === 'system'
-                            ? t('systemPauseTitle')
-                            : t('blockedTitle'),
-                    ),
-                    q.legacy ? h('p', null, t('legacyHelp')) : null,
-                    h('pre', { className: 'fq-errorText' }, q.error || q.pause?.message || '—'),
-                    q.pause?.kind === 'safety'
-                      ? h('p', null, t('blockedHelpSafety'))
-                      : q.pause?.kind === 'system'
-                        ? h(
-                            'p',
-                            null,
-                            t('systemPauseHint') +
-                              (q.pause.nextProbeAt
-                                ? ' · ' + t('systemPauseNext') + ' ' + formatClock(q.pause.nextProbeAt)
-                                : ''),
-                          )
-                        : !q.legacy
-                          ? h('p', null, t('blockedHelp'))
-                          : null,
-                    q.pause?.files?.length ? h('p', null, t('residueFiles') + '：' + q.pause.files.join(', ')) : null,
-                    q.pause?.kind === 'safety'
-                      ? h(
-                          Button,
-                          {
-                            variant: 'primary',
-                            icon: 'check',
-                            disabled: Boolean(pending),
-                            onClick: () => run('ack', 'ack', t('ackSuccess')),
-                          },
-                          pending === 'ack' ? t('needing') : t('ackResidue'),
-                        )
-                      : null,
-                  ),
-                )
-              : q.phase === 'halted'
-                ? h(
-                    'div',
-                    { className: 'fq-migrated', role: 'status' },
-                    t('haltedHint') +
-                      (summary
-                        ? ' · ' +
-                          t('summaryDeferred') +
-                          ' ' +
-                          summary.deferred +
-                          ' · ' +
-                          t('summaryWaitingDependency') +
-                          ' ' +
-                          summary.waitingDependency
-                        : ''),
-                  )
-                : null,
-            q.waiting
-              ? h(
-                  'div',
-                  { className: 'fq-notice fq-notice--info' },
-                  h(
-                    'div',
-                    { className: 'fq-noticeBody' },
-                    h('strong', { className: 'fq-noticeText' }, t('waitingTitle')),
-                    q.waiting.question
-                      ? h('span', { className: 'fq-noticeDetail' }, t('waitingQuestion') + '：' + q.waiting.question)
-                      : null,
-                  ),
-                )
-              : null,
-            q.confirm
-              ? h(
-                  'div',
-                  { className: 'fq-notice fq-notice--info' },
-                  h(
-                    'div',
-                    { className: 'fq-noticeBody' },
-                    h(
-                      'span',
-                      { className: 'fq-noticeText' },
-                      t('phaseConfirming') +
-                        ' · ' +
-                        t('confirmUsedLabel') +
+                  t('haltedHint') +
+                    (summary
+                      ? ' · ' +
+                        t('summaryDeferred') +
                         ' ' +
-                        (q.confirm.used || 0) +
-                        '/' +
-                        (q.confirm.maxAttempts || 1) +
+                        summary.deferred +
                         ' · ' +
-                        (q.confirm.toolsMode === 'enforced' ? t('confirmToolsEnforced') : t('confirmToolsPromptOnly')),
-                    ),
-                    q.confirm.toolsMode === 'prompt-only'
-                      ? h('span', { className: 'fq-fieldHint' }, t('confirmationPromptOnly'))
-                      : null,
-                  ),
+                        t('summaryWaitingDependency') +
+                        ' ' +
+                        summary.waitingDependency
+                      : ''),
                 )
               : null,
-            retryConfirm
-              ? h(
+          q.waiting
+            ? h(
+                'div',
+                { className: 'fq-notice fq-notice--info' },
+                h(
                   'div',
-                  { className: 'fq-confirm', role: 'alertdialog', 'aria-label': confirmTitle },
-                  h('h4', null, confirmTitle),
-                  h('p', null, confirm === 'replace' ? t('replaceInfo') : t('confirmRetryBody')),
-                  h(
-                    'div',
-                    { className: 'fq-formRow' },
-                    h(
-                      Button,
-                      {
-                        variant: 'primary',
-                        icon: 'retry',
-                        disabled: Boolean(pending),
-                        onClick: () => run(confirm, confirm + ' ' + current.id, t('retrySuccess')),
-                      },
-                      pending ? t('needing') : confirm === 'replace' ? t('replaceSession') : t('confirmRetry'),
-                    ),
-                    h(Button, { onClick: () => setConfirm(null), disabled: Boolean(pending) }, t('cancel')),
-                  ),
-                )
-              : null,
-            resetConfirm
-              ? h(
+                  { className: 'fq-noticeBody' },
+                  h('strong', { className: 'fq-noticeText' }, t('waitingTitle')),
+                  q.waiting.question
+                    ? h('span', { className: 'fq-noticeDetail' }, t('waitingQuestion') + '：' + q.waiting.question)
+                    : null,
+                ),
+              )
+            : null,
+          q.confirm
+            ? h(
+                'div',
+                { className: 'fq-notice fq-notice--info' },
+                h(
                   'div',
-                  { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('confirmResetTitle') },
-                  h('h4', null, t('confirmResetTitle')),
-                  h('p', null, t('confirmResetBody')),
+                  { className: 'fq-noticeBody' },
                   h(
-                    'div',
-                    { className: 'fq-formRow' },
-                    h(
-                      Button,
-                      {
-                        variant: 'primary',
-                        icon: 'archive',
-                        disabled: Boolean(pending),
-                        onClick: () => run('reset', 'reset CONFIRM', t('resetSuccess')),
-                      },
-                      pending === 'reset' ? t('needing') : t('confirmReset'),
-                    ),
-                    h(Button, { onClick: () => setConfirm(null), disabled: Boolean(pending) }, t('cancel')),
+                    'span',
+                    { className: 'fq-noticeText' },
+                    t('phaseConfirming') +
+                      ' · ' +
+                      t('confirmUsedLabel') +
+                      ' ' +
+                      (q.confirm.used || 0) +
+                      '/' +
+                      (q.confirm.maxAttempts || 1) +
+                      ' · ' +
+                      (q.confirm.toolsMode === 'enforced' ? t('confirmToolsEnforced') : t('confirmToolsPromptOnly')),
                   ),
-                )
-              : null,
-          ),
+                  q.confirm.toolsMode === 'prompt-only'
+                    ? h('span', { className: 'fq-fieldHint' }, t('confirmationPromptOnly'))
+                    : null,
+                ),
+              )
+            : null,
+          retryConfirm
+            ? h(
+                'div',
+                { className: 'fq-confirm', role: 'alertdialog', 'aria-label': confirmTitle },
+                h('h4', null, confirmTitle),
+                h('p', null, confirm === 'replace' ? t('replaceInfo') : t('confirmRetryBody')),
+                h(
+                  'div',
+                  { className: 'fq-formRow' },
+                  h(
+                    Button,
+                    {
+                      variant: 'primary',
+                      icon: 'retry',
+                      disabled: Boolean(pending),
+                      onClick: () => run(confirm, confirm + ' ' + current.id, t('retrySuccess')),
+                    },
+                    pending ? t('needing') : confirm === 'replace' ? t('replaceSession') : t('confirmRetry'),
+                  ),
+                  h(Button, { onClick: () => setConfirm(null), disabled: Boolean(pending) }, t('cancel')),
+                ),
+              )
+            : null,
+          resetConfirm
+            ? h(
+                'div',
+                { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('confirmResetTitle') },
+                h('h4', null, t('confirmResetTitle')),
+                h('p', null, t('confirmResetBody')),
+                h(
+                  'div',
+                  { className: 'fq-formRow' },
+                  h(
+                    Button,
+                    {
+                      variant: 'primary',
+                      icon: 'archive',
+                      disabled: Boolean(pending),
+                      onClick: () => run('reset', 'reset CONFIRM', t('resetSuccess')),
+                    },
+                    pending === 'reset' ? t('needing') : t('confirmReset'),
+                  ),
+                  h(Button, { onClick: () => setConfirm(null), disabled: Boolean(pending) }, t('cancel')),
+                ),
+              )
+            : null,
+        ].filter(Boolean);
+        const overviewContent = [
+          progressNode,
+          summaryNode,
+          migrationNode,
           h(
             'section',
             { key: 'current', className: 'fq-panel fq-currentPanel' },
@@ -4670,32 +5026,8 @@ window.__ModuleLoader__.load({
               ? h(
                   'div',
                   { className: 'fq-currentTitleBlock' },
-                  h(
-                    'div',
-                    { className: 'fq-currentIdLine' },
-                    h('code', { className: 'fq-currentId' }, current.id),
-                    currentLongTitle
-                      ? h(
-                          'button',
-                          {
-                            type: 'button',
-                            className: 'fq-link fq-currentToggle',
-                            'aria-expanded': nameExpanded ? 'true' : 'false',
-                            onClick: () => setNameExpanded((value) => !value),
-                          },
-                          nameExpanded ? t('collapseTitle') : t('viewFullTitle'),
-                        )
-                      : null,
-                  ),
-                  h(
-                    'div',
-                    {
-                      className:
-                        'fq-currentName' + (!nameExpanded && currentLongTitle ? ' fq-currentName--clamped' : ''),
-                      title: currentFullName,
-                    },
-                    currentFullName,
-                  ),
+                  h('div', { className: 'fq-currentIdLine' }, h('code', { className: 'fq-currentId' }, current.id)),
+                  h('div', { className: 'fq-currentName', title: currentFullName }, currentFullName),
                   current.nextAction
                     ? h('span', { className: 'fq-muted' }, t('nextActionLabel') + ' · ' + current.nextAction)
                     : null,
@@ -4714,26 +5046,54 @@ window.__ModuleLoader__.load({
                       h('dt', { title: t('elapsedHint') }, t('currentElapsed')),
                       h('dd', { title: t('elapsedHint') }, formatDuration(current.elapsedMs || 0)),
                     ),
-                    current.actualModel
+                    sameModel
                       ? h(
                           'div',
-                          { className: 'fq-currentCell' },
-                          h('dt', null, t('actualModelLabel')),
-                          h('dd', null, modelText(current.actualModel)),
+                          { className: 'fq-currentCell fq-currentCell--wide' },
+                          h('dt', null, t('modelLabel')),
+                          h(
+                            'dd',
+                            {
+                              title:
+                                modelText(current.actualModel) +
+                                ' · ' +
+                                t(defaultModel.sourceKey) +
+                                ' · ' +
+                                t('modelCombinedHint'),
+                            },
+                            shortModelName(current.actualModel) +
+                              ' · ' +
+                              t(defaultModel.sourceKey) +
+                              ' · ' +
+                              t('modelCombinedHint'),
+                          ),
                         )
-                      : null,
-                    h(
-                      'div',
-                      { className: 'fq-currentCell' },
-                      h('dt', null, t('defaultModelLabel')),
-                      h(
-                        'dd',
-                        null,
-                        defaultModel.selection
-                          ? modelText(defaultModel.selection) + ' · ' + t(defaultModel.sourceKey)
-                          : t(defaultModel.sourceKey),
-                      ),
-                    ),
+                      : [
+                          current.actualModel
+                            ? h(
+                                'div',
+                                { key: 'actual', className: 'fq-currentCell' },
+                                h('dt', null, t('actualModelLabel')),
+                                h('dd', { title: modelText(current.actualModel) }, shortModelName(current.actualModel)),
+                              )
+                            : null,
+                          h(
+                            'div',
+                            { key: 'default', className: 'fq-currentCell' },
+                            h('dt', null, t('defaultModelLabel')),
+                            h(
+                              'dd',
+                              {
+                                title: defaultModel.selection
+                                  ? modelText(defaultModel.selection) + ' · ' + t(defaultModel.sourceKey)
+                                  : t(defaultModel.sourceKey),
+                              },
+                              defaultModel.selection
+                                ? shortModelName(defaultModel.selection) + ' · ' + t(defaultModel.sourceKey)
+                                : t(defaultModel.sourceKey),
+                            ),
+                          ),
+                        ],
                     h(
                       'div',
                       { className: 'fq-currentCell' },
@@ -4846,15 +5206,16 @@ window.__ModuleLoader__.load({
                       ),
                 )
               : null,
-            q.recovery
+            q.recovery || q.recovery?.log?.length
               ? h(
                   'div',
                   { className: 'fq-recoveryBlock' },
                   h(
                     'strong',
                     { className: 'fq-recoveryHead' },
-                    t('recoveryLog') + ' · ' + q.recovery.attempts + ' / ' + q.recovery.maxAttempts,
+                    t('recoveryLog') + (q.recovery ? ' · ' + q.recovery.attempts + ' / ' + q.recovery.maxAttempts : ''),
                   ),
+                  !q.recovery?.log?.length ? h('span', { className: 'fq-muted' }, t('noRecovery')) : null,
                   q.phase === 'retry_wait'
                     ? h(
                         'p',
@@ -4873,71 +5234,164 @@ window.__ModuleLoader__.load({
               ? h(
                   'div',
                   { className: 'fq-timelineSection' },
-                  timelineNode(timelineList, t, tryOpenSession),
+                  timelineNode(timelineList, t, tryOpenSession, {
+                    showAll: Boolean(uiPrefs.timelineAll),
+                    onToggleAll: () => updateUiPrefs((old) => ({ ...old, timelineAll: !old.timelineAll })),
+                  }),
                   recoveryLog(timelineList.length ? timelineList : q.recovery?.log, t, tryOpenSession),
                 )
               : null,
           ),
+        ];
+        const planContent = [
+          h(
+            'div',
+            { key: 'toolbar', className: 'fq-taskToolbar' },
+            h(
+              'div',
+              { className: 'fq-taskToolbarLeft' },
+              h('h3', { className: 'fq-h3' }, t('tasksTitle')),
+              h('span', { className: 'fq-count' }, q.completed + '/' + q.total),
+              current
+                ? h(
+                    'span',
+                    { className: 'fq-count' },
+                    t('currentBrief')
+                      .replace('{name}', currentFullName)
+                      .replace('{id}', current.id)
+                      .replace('{state}', currentState.label),
+                  )
+                : null,
+              current && !currentVisible ? h('span', { className: 'fq-taskHint' }, t('currentFilteredOut')) : null,
+            ),
+            h(
+              'div',
+              { className: 'fq-taskToolbarRight' },
+              h(
+                'div',
+                { className: 'fq-taskSearchWrap' },
+                h(Icon, { name: 'search', size: 14, className: 'fq-searchIcon' }),
+                h('input', {
+                  type: 'search',
+                  className: 'fq-taskSearch',
+                  value: taskSearch,
+                  placeholder: t('taskSearch'),
+                  'aria-label': t('taskSearch'),
+                  onChange: (event) => {
+                    const value = event.target.value;
+                    setTaskSearch(value);
+                    saveWorkspacePrefs(selected.id, { search: value });
+                  },
+                  onKeyDown: (event) => {
+                    if (event.key === 'Escape' && taskSearch) {
+                      event.stopPropagation();
+                      setTaskSearch('');
+                      saveWorkspacePrefs(selected.id, { search: '' });
+                    }
+                  },
+                }),
+                taskSearch
+                  ? h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'fq-searchClear',
+                        'aria-label': t('clearTaskSearch'),
+                        title: t('clearTaskSearch'),
+                        onClick: () => {
+                          setTaskSearch('');
+                          saveWorkspacePrefs(selected.id, { search: '' });
+                        },
+                      },
+                      h(Icon, { name: 'x', size: 12 }),
+                    )
+                  : null,
+              ),
+              canAdd
+                ? h(
+                    Button,
+                    {
+                      icon: 'plus',
+                      disabled: Boolean(pending),
+                      'aria-expanded': taskAddOpen ? 'true' : 'false',
+                      onClick: () => {
+                        setTaskAddOpen((value) => {
+                          saveWorkspacePrefs(selected.id, { addOpen: !value });
+                          return !value;
+                        });
+                      },
+                    },
+                    taskAddOpen ? t('hideAddForm') : t('addTaskTop'),
+                  )
+                : null,
+              h(
+                Button,
+                {
+                  icon: 'crosshair',
+                  disabled: Boolean(pending) || !current,
+                  onClick: () => locateCurrent(visibleEntries),
+                },
+                t('locateCurrent'),
+              ),
+              selectedRetry.length && !q.legacy
+                ? h(
+                    Button,
+                    {
+                      icon: 'retry',
+                      disabled: Boolean(pending),
+                      onClick: () => {
+                        retrySelected(selectedRetry).catch(() => {});
+                      },
+                    },
+                    pending === 'retry-batch' ? t('needing') : t('retrySelected'),
+                  )
+                : null,
+            ),
+          ),
+          taskAddOpen && canAdd
+            ? h(
+                'div',
+                { key: 'addForm', className: 'fq-taskAddForm' },
+                h(TaskForm, { ...taskFormProps, key: selected.id + ':top' }),
+              )
+            : null,
+          h(
+            'div',
+            { key: 'filter', className: 'fq-filterRow', role: 'group', 'aria-label': t('tasksTitle') },
+            ...[
+              ['all', 'filterAll'],
+              ['open', 'filterOpen'],
+              ['done', 'filterDone'],
+              ['deferred', 'filterDeferred'],
+            ].map(([value, key]) =>
+              h(
+                'button',
+                {
+                  key: value,
+                  type: 'button',
+                  className: 'fq-filter',
+                  'aria-pressed': effectiveFilter === value ? 'true' : 'false',
+                  onClick: () => chooseFilter(value),
+                },
+                t(key),
+                h('span', { className: 'fq-filterCount' }, ' ' + filterCounts[value]),
+              ),
+            ),
+          ),
           h(
             'section',
             { key: 'tasks', className: 'fq-panel fq-queuePanel' },
-            h(
-              'div',
-              { className: 'fq-cardHeader' },
-              h('h3', { className: 'fq-h3' }, t('tasksTitle')),
-              h(
-                'div',
-                { className: 'fq-formRow' },
-                selectedRetry.length
-                  ? h(
-                      'span',
-                      { className: 'fq-count' },
-                      t('selectedCount').replace('{n}', String(selectedRetry.length)),
-                    )
-                  : null,
-                selectedRetry.length && !q.legacy
-                  ? h(
-                      Button,
-                      {
-                        icon: 'retry',
-                        disabled: Boolean(pending),
-                        onClick: () => {
-                          retrySelected(selectedRetry).catch(() => {});
-                        },
-                      },
-                      pending === 'retry-batch' ? t('needing') : t('retrySelected'),
-                    )
-                  : null,
-                h('span', { className: 'fq-count' }, q.completed + '/' + q.total),
-              ),
-            ),
-            h(
-              'div',
-              { className: 'fq-filterRow', role: 'group', 'aria-label': t('tasksTitle') },
-              ...[
-                ['all', 'filterAll'],
-                ['open', 'filterOpen'],
-                ['done', 'filterDone'],
-                ['deferred', 'filterDeferred'],
-              ].map(([value, key]) =>
-                h(
-                  'button',
-                  {
-                    key: value,
-                    type: 'button',
-                    className: 'fq-filter',
-                    'aria-pressed': effectiveFilter === value ? 'true' : 'false',
-                    onClick: () => setTaskFilter(value),
-                  },
-                  t(key),
-                  h('span', { className: 'fq-filterCount' }, ' ' + filterCounts[value]),
-                ),
-              ),
-            ),
             q.tasks.length
               ? taskRows.length
-                ? h('ol', { className: 'fq-taskList' }, ...taskRows)
-                : h('p', { className: 'fq-muted' }, t('noFilteredTasks'))
+                ? h(
+                    'ol',
+                    {
+                      className: 'fq-taskList',
+                      onScroll: (event) => saveScrollTop(selected.id, event.target.scrollTop),
+                    },
+                    ...taskRows,
+                  )
+                : h('p', { className: 'fq-muted' }, taskSearchTerm ? t('noTaskMatch') : t('noFilteredTasks'))
               : h('p', { className: 'fq-muted' }, t('noTasks')),
           ),
           !q.legacy &&
@@ -4966,6 +5420,63 @@ window.__ModuleLoader__.load({
               ),
             ),
         ];
+        const tabs = h(
+          'nav',
+          { className: 'fq-tabs', role: 'tablist', 'aria-label': t('pageTitle') },
+          h(
+            'button',
+            {
+              key: 'overview',
+              type: 'button',
+              role: 'tab',
+              className: 'fq-mainTab',
+              'aria-selected': activeTab === 'overview' ? 'true' : 'false',
+              onClick: () => switchTab('overview'),
+            },
+            t('tabOverview'),
+          ),
+          h(
+            'button',
+            {
+              key: 'plan',
+              type: 'button',
+              role: 'tab',
+              className: 'fq-mainTab',
+              'aria-selected': activeTab === 'plan' ? 'true' : 'false',
+              onClick: () => switchTab('plan'),
+            },
+            t('tabPlan'),
+            h('span', { className: 'fq-tabCount' }, q.completed + '/' + q.total),
+            interventions.length ? h('span', { className: 'fq-tabDot', title: t('tabAttention') }) : null,
+          ),
+        );
+        mainContent = [
+          headPanel,
+          tabs,
+          statusBand.length ? h('div', { key: 'status', className: 'fq-statusBand' }, ...statusBand) : null,
+          h(
+            'section',
+            {
+              key: 'overview',
+              className: 'fq-tabPanel fq-tabPanel--overview',
+              'data-fq-tab': 'overview',
+              style: { display: activeTab === 'overview' ? undefined : 'none' },
+              'aria-hidden': activeTab === 'overview' ? undefined : true,
+            },
+            ...overviewContent,
+          ),
+          h(
+            'section',
+            {
+              key: 'plan',
+              className: 'fq-tabPanel fq-tabPanel--plan',
+              'data-fq-tab': 'plan',
+              style: { display: activeTab === 'plan' ? undefined : 'none' },
+              'aria-hidden': activeTab === 'plan' ? undefined : true,
+            },
+            ...planContent,
+          ),
+        ];
       }
 
       const header = h(
@@ -4975,11 +5486,18 @@ window.__ModuleLoader__.load({
           'div',
           { className: 'fq-topbarLeft' },
           h(
-            'div',
-            { className: 'fq-titleGroup' },
-            h('h1', { className: 'fq-title' }, t('pageTitle')),
-            h('p', { className: 'fq-lead' }, t('pageLead')),
+            'button',
+            {
+              type: 'button',
+              className: 'fq-btn fq-btn--quiet fq-btn--icon',
+              'aria-label': sideCollapsed ? t('expandSidebar') : t('collapseSidebar'),
+              'aria-expanded': sideCollapsed ? 'false' : 'true',
+              title: sideCollapsed ? t('expandSidebar') : t('collapseSidebar'),
+              onClick: toggleSidebar,
+            },
+            h(Icon, { name: 'sidebar', size: 16 }),
           ),
+          h('div', { className: 'fq-titleGroup' }, h('h1', { className: 'fq-title' }, t('pageTitle'))),
         ),
         h(
           'div',
@@ -5119,6 +5637,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'fq-drawerBody fq-helpBody' },
+                h('p', null, t('pageLead')),
                 h('p', null, t('helpHow')),
                 h(
                   'ul',
@@ -5174,7 +5693,16 @@ window.__ModuleLoader__.load({
         { className: 'fq-page' },
         h('style', null, CSS),
         header,
-        h('div', { className: 'fq-shell' }, h('div', { className: 'fq-grid' }, sidebar, mainNode)),
+        h(
+          'div',
+          { className: 'fq-shell' },
+          h(
+            'div',
+            { className: 'fq-grid' + (sideCollapsed ? ' fq-grid--collapsed' : '') },
+            sideCollapsed ? null : sidebar,
+            mainNode,
+          ),
+        ),
         settingsDrawer,
         helpDialog,
       );
