@@ -376,6 +376,19 @@ window.__ModuleLoader__.load({
       copied: '已复制',
       copyFailed: '复制失败，请手动选择会话 ID 复制。',
       filterDeferred: '待处理',
+      manualStateTitle: '手动改状态',
+      manualStateHint: '用于你已自行处理或需要暂时搁置的任务。标记完成不会核实或修改工作区文件，依赖它的任务会解锁。',
+      markDone: '标记为完成',
+      markDeferred: '设为待处理',
+      markPending: '恢复为未完成',
+      undoDone: '撤销手动完成',
+      applyState: '应用',
+      confirmStateTitle: '确认手动修改状态？',
+      confirmStateDone: '确认把这项任务标记为完成？不会核实工作区或修改文件，依赖它的任务将解锁。',
+      confirmStateUndo: '确认撤销这项手动完成，并恢复为未完成？',
+      stateChanged: '任务状态已更新。',
+      stateRunningHint: '任务执行中，不能手动修改状态。',
+      stateImmutableHint: '自动完成的任务不可撤销；仅手动标记完成的任务可以撤销。',
       staleBanner: '刷新失败，正在显示 {time} 的最近有效快照：{error}',
       offlineBanner: '连接中断，正在显示 {time} 的最近有效快照，将自动重试。',
       staleExpired: '数据可能已过期，请检查 DSH 连接。',
@@ -803,6 +816,20 @@ window.__ModuleLoader__.load({
       copied: 'Copied',
       copyFailed: 'Copy failed. Select and copy the session ID manually.',
       filterDeferred: 'Deferred',
+      manualStateTitle: 'Change status manually',
+      manualStateHint:
+        'For tasks you handled outside the queue or want to hold. Marking done does not verify or change workspace files; dependent tasks unlock.',
+      markDone: 'Mark done',
+      markDeferred: 'Mark deferred',
+      markPending: 'Mark open',
+      undoDone: 'Undo manual completion',
+      applyState: 'Apply',
+      confirmStateTitle: 'Confirm status change?',
+      confirmStateDone: 'Mark this task done? Workspace files are not verified or changed; dependent tasks unlock.',
+      confirmStateUndo: 'Undo this manual completion and mark the task open again?',
+      stateChanged: 'Task status updated.',
+      stateRunningHint: 'Status cannot be changed while the task is running.',
+      stateImmutableHint: 'Automatic completions cannot be undone; only manually completed tasks can be reverted.',
       staleBanner: 'Refresh failed. Showing the last valid snapshot from {time}: {error}',
       offlineBanner: 'Connection lost. Showing the last valid snapshot from {time}. Retrying automatically.',
       staleExpired: 'Data may be stale. Check the DSH connection.',
@@ -1108,14 +1135,14 @@ window.__ModuleLoader__.load({
 .fq-recoveryBlock{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:var(--fq-hairline) solid var(--fq-border-soft);font-size:12px}
 .fq-recoveryHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600}
 .fq-cardHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.fq-queuePanel{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:280px}
+.fq-queuePanel{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:700px}
 .fq-count{font-size:12px;color:var(--fq-text-3);font-variant-numeric:tabular-nums}
 .fq-filterRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;align-self:flex-start;padding:0;border:0;background:transparent}
 .fq-filter{appearance:none;border:0;border-radius:var(--fq-radius-sm);background:transparent;color:var(--fq-text-3);font:inherit;font-size:13px;line-height:20px;height:28px;padding:0 10px;cursor:pointer}
 .fq-filter:hover{background:var(--fq-hover);color:var(--fq-text)}
 .fq-filter[aria-pressed="true"]{background:var(--fq-hover);color:var(--fq-text);font-weight:500}
 .fq-filterCount{font-variant-numeric:tabular-nums;font-weight:400;color:var(--fq-text-3)}
-.fq-taskList{list-style:none;margin:0;padding:2px 0 0;display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:160px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l1,var(--fq-border-strong));--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l1,var(--fq-text-3))}
+.fq-taskList{list-style:none;margin:0;padding:2px 0 0;display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:400px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l1,var(--fq-border-strong));--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l1,var(--fq-text-3))}
 .fq-task{border:0;border-radius:var(--fq-radius-sm);padding:0;background:transparent;transition:background .12s ease}
 .fq-task:hover,.fq-task:has(.fq-taskDetail),.fq-task--active,.fq-task--current{background:var(--fq-subtle)}
 .fq-taskRow{display:flex;align-items:center;gap:2px;min-width:0;padding:0 2px 0 0}
@@ -1145,6 +1172,8 @@ window.__ModuleLoader__.load({
 .fq-taskAction{flex:none;width:28px;min-height:28px;height:28px;padding:0;gap:0;overflow:hidden;font-size:0;opacity:0;color:var(--fq-text-3);background:transparent;border-color:transparent}
 .fq-task:hover .fq-taskAction,.fq-task:focus-within .fq-taskAction{opacity:1}
 .fq-taskAction:hover:not(:disabled){background:var(--fq-hover);color:var(--fq-text)}
+.fq-taskAction--done:hover:not(:disabled){color:var(--fq-done)}
+.fq-stateBox{margin-top:8px}
 .fq-taskDetail{margin:0 8px 10px 36px;padding:10px 12px;border:var(--fq-hairline) solid var(--fq-border-soft);border-radius:var(--fq-radius-sm);background:var(--fq-panel)}
 .fq-detailLabel{font-size:12px;color:var(--fq-text-3)}
 .fq-pre{margin:4px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:13px;line-height:1.6}
@@ -1855,6 +1884,7 @@ window.__ModuleLoader__.load({
       permissionOptions,
       onChanged,
       onRetry,
+      stateDraft,
     }) {
       const [detail, setDetail] = useState(null);
       const [failure, setFailure] = useState(null);
@@ -1870,6 +1900,10 @@ window.__ModuleLoader__.load({
       const [retryModel, setRetryModel] = useState('');
       const [retrying, setRetrying] = useState(false);
       const [retryError, setRetryError] = useState(null);
+      const [stateTarget, setStateTarget] = useState('');
+      const [stateConfirm, setStateConfirm] = useState(false);
+      const [stateSaving, setStateSaving] = useState(false);
+      const [stateError, setStateError] = useState(null);
       useEffect(() => {
         let stopped = false;
         const controller = new AbortController();
@@ -1998,6 +2032,49 @@ window.__ModuleLoader__.load({
         } catch (error) {
           setDeleteError(String(error && error.message ? error.message : error));
           setDeleting(false);
+        }
+      }
+
+      const taskState = task.state || (history ? 'done' : 'pending');
+      const stateOptions = [];
+      if (taskState === 'done') {
+        if (history?.manual) stateOptions.push(['pending', t('undoDone')]);
+      } else if (taskState === 'deferred') {
+        stateOptions.push(['done', t('markDone')]);
+        stateOptions.push(['pending', t('markPending')]);
+      } else if (!['running', 'confirming', 'recovering'].includes(taskState)) {
+        stateOptions.push(['done', t('markDone')]);
+        stateOptions.push(['deferred', t('markDeferred')]);
+      }
+      const selectedState = stateOptions.some(([value]) => value === stateTarget)
+        ? stateTarget
+        : stateOptions[0]?.[0] || '';
+      const needsStateConfirm = selectedState === 'done' || (selectedState === 'pending' && taskState === 'done');
+
+      useEffect(() => {
+        if (!stateDraft) return;
+        setStateTarget(stateDraft);
+        setStateConfirm(true);
+        setStateError(null);
+      }, [stateDraft]);
+
+      async function applyState() {
+        if (!selectedState || stateSaving) return;
+        setStateSaving(true);
+        setStateError(null);
+        try {
+          await requestJson(apiPath('task-state'), {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ workspaceId, id: task.id, state: selectedState }),
+          });
+          setStateConfirm(false);
+          setStateTarget('');
+          if (onChanged) onChanged(t('stateChanged'));
+        } catch (error) {
+          setStateError(String(error && error.message ? error.message : error));
+        } finally {
+          setStateSaving(false);
         }
       }
 
@@ -2368,6 +2445,83 @@ window.__ModuleLoader__.load({
               ),
             )
           : null,
+        !q?.legacy && stateOptions.length
+          ? h(
+              'div',
+              { className: 'fq-confirm fq-stateBox', role: 'group', 'aria-label': t('manualStateTitle') },
+              h('h4', null, t('manualStateTitle')),
+              h('p', null, t('manualStateHint')),
+              h(
+                'div',
+                { className: 'fq-formRow' },
+                h(
+                  'select',
+                  {
+                    className: 'fq-select',
+                    style: { maxWidth: '240px' },
+                    value: selectedState,
+                    disabled: stateSaving,
+                    onChange: (event) => {
+                      setStateTarget(event.target.value);
+                      setStateConfirm(false);
+                      setStateError(null);
+                    },
+                  },
+                  ...stateOptions.map(([value, label]) => h('option', { key: value, value }, label)),
+                ),
+                !stateConfirm
+                  ? h(
+                      Button,
+                      {
+                        disabled: stateSaving,
+                        onClick: () => {
+                          if (needsStateConfirm) {
+                            setStateConfirm(true);
+                            setStateError(null);
+                          } else applyState();
+                        },
+                      },
+                      t('applyState'),
+                    )
+                  : null,
+              ),
+              stateConfirm
+                ? h(
+                    'div',
+                    { className: 'fq-confirm', role: 'alertdialog', 'aria-label': t('confirmStateTitle') },
+                    h('h4', null, t('confirmStateTitle')),
+                    h('p', null, selectedState === 'done' ? t('confirmStateDone') : t('confirmStateUndo')),
+                    stateError ? h('p', { className: 'fq-errorText' }, stateError) : null,
+                    h(
+                      'div',
+                      { className: 'fq-formRow' },
+                      h(
+                        Button,
+                        { variant: 'primary', disabled: stateSaving, onClick: applyState },
+                        stateSaving ? t('needing') : t('applyState'),
+                      ),
+                      h(
+                        Button,
+                        {
+                          disabled: stateSaving,
+                          onClick: () => {
+                            setStateConfirm(false);
+                            setStateError(null);
+                          },
+                        },
+                        t('cancel'),
+                      ),
+                    ),
+                  )
+                : stateError
+                  ? h('p', { className: 'fq-errorText' }, stateError)
+                  : null,
+            )
+          : !q?.legacy && ['running', 'confirming', 'recovering'].includes(taskState)
+            ? h('p', { className: 'fq-muted' }, t('stateRunningHint'))
+            : !q?.legacy && taskState === 'done' && !history?.manual
+              ? h('p', { className: 'fq-muted' }, t('stateImmutableHint'))
+              : null,
         h(
           'div',
           { className: 'fq-taskFoot' },
@@ -3283,6 +3437,8 @@ window.__ModuleLoader__.load({
       onSelectRetry,
       onRetry,
       retryPending,
+      onMarkDone,
+      stateDraft,
     }) {
       const stateName = task.state || state || (history ? 'done' : 'pending');
       const { label, rowState } = taskStateMeta(stateName, t);
@@ -3324,6 +3480,11 @@ window.__ModuleLoader__.load({
       if (stateName === 'running' && task.nextAction) metaParts.push(t('nextActionLabel') + ': ' + task.nextAction);
       if (task.takeovers) metaParts.push(t('takeoversLabel') + ': ' + task.takeovers);
       const canSelect = stateName === 'deferred' && Boolean(onSelectRetry);
+      const canMarkDone =
+        Boolean(onMarkDone) &&
+        !q.legacy &&
+        stateName !== 'done' &&
+        !['running', 'confirming', 'recovering'].includes(stateName);
       const isCurrent = index === q.cursor;
       const metaLine = [...subParts, ...metaParts].join(' · ');
       return h(
@@ -3395,6 +3556,20 @@ window.__ModuleLoader__.load({
                 t('insertTask'),
               )
             : null,
+          canMarkDone
+            ? h(
+                Button,
+                {
+                  icon: 'check',
+                  variant: 'quiet',
+                  className: 'fq-taskAction fq-taskAction--done',
+                  title: t('markDone'),
+                  onClick: () => onMarkDone(task.id),
+                  'aria-label': t('markDone') + ' ' + task.id,
+                },
+                t('markDone'),
+              )
+            : null,
         ),
         insertForm,
         expanded && history && history.log?.length
@@ -3407,6 +3582,7 @@ window.__ModuleLoader__.load({
           : null,
         expanded
           ? h(TaskDetail, {
+              key: task.id,
               workspaceId,
               index,
               task,
@@ -3421,6 +3597,7 @@ window.__ModuleLoader__.load({
               onChanged,
               onRetry,
               retryPending,
+              stateDraft,
             })
           : null,
       );
@@ -3442,7 +3619,7 @@ window.__ModuleLoader__.load({
       const [confirm, setConfirm] = useState(null);
       const [selectedRetry, setSelectedRetry] = useState([]);
       const [entryTab, setEntryTab] = useState('add');
-      const [taskFilter, setTaskFilter] = useState('all');
+      const [taskFilter, setTaskFilter] = useState(null);
       const [planText, setPlanText] = useState('');
       const [insertId, setInsertId] = useState(null);
       const [expandedTask, setExpandedTask] = useState(null);
@@ -3454,6 +3631,7 @@ window.__ModuleLoader__.load({
       const [copiedSession, setCopiedSession] = useState(null);
       const [locatedFor, setLocatedFor] = useState(null);
       const [nameExpanded, setNameExpanded] = useState(false);
+      const [manualStateDraft, setManualStateDraft] = useState(null);
 
       useEffect(() => {
         let alive = true;
@@ -3532,7 +3710,8 @@ window.__ModuleLoader__.load({
         setEntryTab('add');
         setInsertId(null);
         setPlanText('');
-        setTaskFilter('all');
+        setTaskFilter(null);
+        setManualStateDraft(null);
         setSelectedRetry([]);
         setSettingsOpen(false);
         setNameExpanded(false);
@@ -4065,10 +4244,11 @@ window.__ModuleLoader__.load({
           done: taskEntries.filter((entry) => entry.state === 'done').length,
           deferred: taskEntries.filter((entry) => entry.state === 'deferred').length,
         };
+        const effectiveFilter = taskFilter || (filterCounts.deferred > 0 ? 'deferred' : 'open');
         const matchesFilter = (entry) => {
-          if (taskFilter === 'open') return entry.state !== 'done';
-          if (taskFilter === 'done') return entry.state === 'done';
-          if (taskFilter === 'deferred') return entry.state === 'deferred';
+          if (effectiveFilter === 'open') return entry.state !== 'done';
+          if (effectiveFilter === 'done') return entry.state === 'done';
+          if (effectiveFilter === 'deferred') return entry.state === 'deferred';
           return true;
         };
         const taskRows = taskEntries.filter(matchesFilter).map(({ task, index, state, history: taskHistory }) =>
@@ -4087,7 +4267,15 @@ window.__ModuleLoader__.load({
             workspaceId: selected.id,
             t,
             expanded: expandedTask === task.id,
-            onToggle: (id) => setExpandedTask((value) => (value === id ? null : id)),
+            onToggle: (id) => {
+              setExpandedTask((value) => (value === id ? null : id));
+              setManualStateDraft(null);
+            },
+            onMarkDone: (id) => {
+              setExpandedTask(id);
+              setManualStateDraft({ id, target: 'done' });
+            },
+            stateDraft: expandedTask === task.id && manualStateDraft?.id === task.id ? manualStateDraft.target : null,
             onOpenSession: tryOpenSession,
             modelChoices,
             permissionOptions,
@@ -4738,7 +4926,7 @@ window.__ModuleLoader__.load({
                     key: value,
                     type: 'button',
                     className: 'fq-filter',
-                    'aria-pressed': taskFilter === value ? 'true' : 'false',
+                    'aria-pressed': effectiveFilter === value ? 'true' : 'false',
                     onClick: () => setTaskFilter(value),
                   },
                   t(key),

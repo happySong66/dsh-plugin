@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { initial } from '../src/engine.js';
 import { publicQueue } from '../src/index.js';
 
-function loadClient() {
+function loadClient(extra = {}) {
   const source = fs.readFileSync(new URL('../src/client.js', import.meta.url), 'utf8');
   let definition;
   vm.runInNewContext(source, {
@@ -16,6 +16,7 @@ function loadClient() {
         },
       },
     },
+    ...extra,
   });
   return { definition, source };
 }
@@ -594,6 +595,8 @@ test('任务行与安全暂停/夜间摘要界面：显示阶段、实际模型�
     null,
     false,
   ]);
+  const allBtn = nodes(render()).find((n) => n.props?.className === 'fq-filter' && text(n).includes(dict.filterAll));
+  allBtn.props.onClick();
   const pageTree = nodes(render());
   const fullText = pageTree.map(text).join('\n');
   assert.match(fullText, /队列因安全原因暂停/);
@@ -629,8 +632,8 @@ test('任务行与安全暂停/夜间摘要界面：显示阶段、实际模型�
   assert.ok(checkbox, 'retry selection checkbox present');
 });
 
-function mountRuntime(initialPageState) {
-  const { definition, source } = loadClient();
+function mountRuntime(initialPageState, extra = {}) {
+  const { definition, source } = loadClient(extra);
   let main;
   let dict;
   let states = initialPageState;
@@ -776,7 +779,10 @@ test('第一批：工作台布局顺序、工作区侧栏、进度摘要与当�
     null,
     false,
   ]);
-  const tree = rt.nodes(rt.renderPage());
+  let tree = rt.nodes(rt.renderPage());
+  const allBtn = tree.find((n) => n.props?.className === 'fq-filter' && rt.textOf(n).includes(rt.dict.filterAll));
+  allBtn.props.onClick();
+  tree = rt.nodes(rt.renderPage());
   const header = tree.find((n) => n.props?.className === 'fq-topbar');
   assert.ok(header, '顶部工具栏');
   const title = tree.find((n) => n.type === 'h1' && n.props.className === 'fq-title');
@@ -1589,6 +1595,10 @@ test('第二批：任务筛选计数、异常筛选、当前定位、状态标�
       .nodes(sections[2])
       .filter((n) => n.type?.name === 'TaskRow')
       .map((n) => n.props.task.id);
+  assert.equal(filterButtons()[3].props['aria-pressed'], 'true', '有挂起项时默认展示待处理');
+  assert.deepEqual(rowIds(), ['T51', 'T52'], '默认筛选为待处理');
+  filterButtons()[0].props.onClick();
+  sections = pageParts(rt).sections;
   assert.equal(rowIds().length, 85);
   assert.equal(rowIds()[0], 'T1');
   assert.equal(rowIds()[84], 'T85');
@@ -2350,6 +2360,10 @@ test('第三批：时间线顺序、分类标签、会话关联、原始日志�
     null,
     false,
   ]);
+  const allBtn = rt
+    .nodes(rt.renderPage())
+    .find((n) => n.props?.className === 'fq-filter' && rt.textOf(n).includes(rt.dict.filterAll));
+  allBtn.props.onClick();
   const sections = pageParts(rt).sections;
   const row = rt.nodes(sections[2]).find((n) => n.type?.name === 'TaskRow' && n.props.task.id === 'T1');
   assert.ok(row);
@@ -2505,4 +2519,141 @@ test('第三批：极端计数、超长耗时与搜索键盘操作', () => {
     2,
   );
   search().props.onKeyDown({ key: 'Escape', stopPropagation: () => {} });
+});
+
+test('任务计划高度放大至 2.5 倍，默认筛选优先待处理、否则未完成', () => {
+  const { source } = loadClient();
+  assert.match(source, /\.fq-queuePanel\{[^}]*min-height:700px/);
+  assert.match(source, /\.fq-taskList\{[^}]*min-height:400px/);
+  const raw = initial({ tasks: ['T1', 'T2', 'T3'].map((id) => ({ id, prompt: '任务 ' + id })) });
+  raw.tasks[1].state = 'deferred';
+  const deferredQueue = publicQueue(raw);
+  const rt = mountRuntime([
+    'w1',
+    0,
+    { now: 1000, workspaces: [{ id: 'w1', title: 'w', path: '/w', queue: deferredQueue }] },
+    null,
+    false,
+  ]);
+  let sections = pageParts(rt).sections;
+  const filters = () => rt.nodes(sections[2]).filter((n) => n.type === 'button' && n.props?.className === 'fq-filter');
+  const rows = () => rt.nodes(sections[2]).filter((n) => n.type?.name === 'TaskRow');
+  assert.equal(filters()[3].props['aria-pressed'], 'true', '有挂起项时默认展示待处理');
+  assert.deepEqual(
+    rows().map((n) => n.props.task.id),
+    ['T2'],
+  );
+  filters()[0].props.onClick();
+  sections = pageParts(rt).sections;
+  assert.equal(rows().length, 3, '手动选择全部后显示全部任务');
+
+  const openQueue = singleTaskQueue('待办', { state: 'pending', phase: 'ready', enabled: false });
+  const rt2 = mountRuntime([
+    'w1',
+    0,
+    { now: 1000, workspaces: [{ id: 'w1', title: 'w', path: '/w', queue: openQueue }] },
+    null,
+    false,
+  ]);
+  const sections2 = pageParts(rt2).sections;
+  const filters2 = rt2.nodes(sections2[2]).filter((n) => n.type === 'button' && n.props?.className === 'fq-filter');
+  assert.equal(filters2[1].props['aria-pressed'], 'true', '无挂起项时默认展示未完成');
+  assert.equal(rt2.nodes(sections2[2]).filter((n) => n.type?.name === 'TaskRow').length, 1);
+});
+
+test('手动改状态：任务行快捷标记完成、详情状态选项与请求体', async () => {
+  const calls = [];
+  const fetchStub = async (url, options) => {
+    calls.push({ url, options });
+    return { ok: true, json: async () => ({ ok: true, text: 'ok' }) };
+  };
+  const view = singleTaskQueue('卡住', {
+    state: 'deferred',
+    phase: 'blocked',
+    enabled: false,
+    patch: (raw) => {
+      raw.tasks[0].suspend = { reason: 'needs_input', message: '需要决定', at: 1 };
+    },
+  });
+  const rt = mountRuntime(
+    ['w1', 0, { now: 1000, workspaces: [{ id: 'w1', title: 'w', path: '/w', queue: view }] }, null, false],
+    { fetch: fetchStub },
+  );
+  let sections = pageParts(rt).sections;
+  const row = rt.nodes(sections[2]).find((n) => n.type?.name === 'TaskRow');
+  const markBtn = rt.nodes(row.type(row.props)).find((n) => n.props?.className === 'fq-taskAction fq-taskAction--done');
+  assert.ok(markBtn, '任务行有快捷标记完成按钮');
+  markBtn.props.onClick();
+  sections = pageParts(rt).sections;
+  const expanded = rt.nodes(sections[2]).find((n) => n.type?.name === 'TaskRow');
+  const detail = rt.nodes(expanded.type(expanded.props)).find((n) => n.type?.name === 'TaskDetail');
+  assert.ok(detail, '点击快捷按钮后展开详情');
+  assert.equal(detail.props.stateDraft, 'done');
+
+  const detailArr = [];
+  const detailTree = rt.renderComponent(detail.type, detail.props, detailArr).tree;
+  assert.ok(detailTree.some((n) => rt.textOf(n) === rt.dict.manualStateTitle));
+  assert.ok(detailTree.some((n) => rt.textOf(n) === rt.dict.markDone));
+  assert.ok(detailTree.some((n) => rt.textOf(n) === rt.dict.markPending));
+
+  const confirmArr = [
+    null,
+    null,
+    0,
+    false,
+    null,
+    false,
+    null,
+    false,
+    false,
+    false,
+    null,
+    '',
+    false,
+    null,
+    'done',
+    true,
+    false,
+    null,
+  ];
+  const confirmTree = rt.renderComponent(detail.type, { ...detail.props, stateDraft: 'done' }, confirmArr).tree;
+  assert.ok(confirmTree.some((n) => rt.textOf(n).includes(rt.dict.confirmStateDone)));
+  const confirmBtn = confirmTree.find(
+    (n) => n.type?.name === 'Button' && n.props?.variant === 'primary' && n.props.children?.[0] === rt.dict.applyState,
+  );
+  assert.ok(confirmBtn, '确认标记为完成的按钮');
+  await confirmBtn.props.onClick();
+  await Promise.resolve();
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].url, /\/api\/task-state$/);
+  assert.deepEqual(JSON.parse(calls[0].options.body), { workspaceId: 'w1', id: 'ONLY', state: 'done' });
+
+  const doneView = singleTaskQueue('自动完成', {
+    state: 'done',
+    phase: 'done',
+    enabled: false,
+    patch: (raw) => {
+      raw.history.push({ id: 'ONLY', finished: 2, durationMs: 1000, remote: false });
+    },
+  });
+  const rtDone = mountRuntime([
+    'w1',
+    0,
+    { now: 1000, workspaces: [{ id: 'w1', title: 'w', path: '/w', queue: doneView }] },
+    null,
+    false,
+    null,
+    null,
+    null,
+    [],
+    'add',
+    'all',
+    null,
+    null,
+    'ONLY',
+  ]);
+  const doneRow = rtDone.nodes(pageParts(rtDone).sections[2]).find((n) => n.type?.name === 'TaskRow');
+  const doneDetail = rtDone.nodes(doneRow.type(doneRow.props)).find((n) => n.type?.name === 'TaskDetail');
+  const doneTree = rtDone.renderComponent(doneDetail.type, doneDetail.props, []).tree;
+  assert.ok(doneTree.some((n) => rtDone.textOf(n) === rtDone.dict.stateImmutableHint));
 });

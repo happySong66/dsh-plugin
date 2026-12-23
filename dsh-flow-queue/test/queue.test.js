@@ -13,6 +13,7 @@ import {
   manage,
   retryTask,
   retryTasks,
+  setTaskState,
   acknowledge,
   setQueueModel,
   status,
@@ -594,4 +595,68 @@ test('队列命令：帮助、归档、队列模型、非法工作区状态与�
   assert.equal(q.confirmation.enabled, true);
   assert.equal(q.unattended.enabled, false);
   assert.equal(q.unattended.allowCloud, false);
+});
+
+test('手动修改任务状态：完成、待处理/未完成切换、依赖解锁与撤销保护', (t) => {
+  const { ws, load, save } = fixture(t, [task('A'), task('B', { dependsOn: ['A'] }), task('C')]);
+  assert.throws(() => setTaskState(ws, 'A', 'bogus'), /目标状态/);
+  assert.throws(() => setTaskState(ws, 'MISSING', 'done'), /找不到任务/);
+
+  // Running tasks are never overridden.
+  const running = load();
+  running.tasks[0].state = 'running';
+  running.phase = 'running';
+  running.enabled = true;
+  running.session = 'sess-1';
+  save(running);
+  assert.throws(() => setTaskState(ws, 'A', 'done'), /正在执行/);
+  assert.throws(() => setTaskState(ws, 'A', 'deferred'), /正在执行/);
+
+  const fresh = load();
+  fresh.tasks[0].state = 'pending';
+  fresh.phase = 'ready';
+  fresh.enabled = false;
+  delete fresh.session;
+  save(fresh);
+
+  setTaskState(ws, 'A', 'deferred');
+  let q = load();
+  assert.equal(q.tasks[0].state, 'deferred');
+  assert.equal(q.tasks[0].suspend.reason, '人工挂起');
+  assert.equal(publicQueue(q).summary.deferred, 1);
+  setTaskState(ws, 'A', 'pending');
+  q = load();
+  assert.equal(q.tasks[0].state, 'pending');
+  assert.equal(q.tasks[0].suspend, undefined);
+
+  setTaskState(ws, 'A', 'done');
+  q = load();
+  assert.equal(q.tasks[0].state, 'done');
+  assert.equal(q.history.length, 1);
+  assert.equal(q.history[0].manual, true);
+  assert.match(q.tasks[0].log.at(-1).action, /手动标记完成/);
+  assert.equal(q.tasks[1].state, 'pending', '依赖解锁');
+  assert.equal(publicQueue(q).history[0].manual, true);
+  assert.throws(() => setTaskState(ws, 'A', 'done'), /已完成/);
+  assert.throws(() => setTaskState(ws, 'A', 'deferred'), /已完成/);
+
+  // Non-current task completion updates dependencies without disturbing the cursor.
+  setTaskState(ws, 'C', 'done');
+  q = load();
+  assert.equal(q.cursor, 1);
+  assert.equal(q.history.length, 2);
+  assert.equal(q.history[1].manual, true);
+
+  // Undo manual completion; automatic completions stay immutable.
+  q.history[0].manual = false;
+  save(q);
+  assert.throws(() => setTaskState(ws, 'A', 'pending'), /仅可撤销手动标记完成/);
+  q.history[0].manual = true;
+  save(q);
+  setTaskState(ws, 'C', 'pending');
+  q = load();
+  assert.equal(q.tasks[2].state, 'pending');
+  assert.equal(q.history.length, 1);
+  assert.match(q.tasks[2].log.at(-1).action, /撤销手动完成/);
+  assert.match(manage(ws, 'state C done'), /2\/3/);
 });

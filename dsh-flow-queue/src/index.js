@@ -95,7 +95,7 @@ const key = (ws) => createHash('sha256').update(ws.path).digest('hex');
 const store = (ws) => path.join(home, key(ws) + '.json');
 const budgetStore = (ws) => path.join(home, key(ws) + '.budget.json');
 const help =
-  '/flow add 编号 任务说明 ｜ /flow load JSON ｜ /flow start ｜ /flow status ｜ /flow pause ｜ /flow retry 编号 ｜ /flow replace 编号 ｜ /flow ack ｜ /flow reset CONFIRM';
+  '/flow add 编号 任务说明 ｜ /flow load JSON ｜ /flow start ｜ /flow status ｜ /flow pause ｜ /flow retry 编号 ｜ /flow replace 编号 ｜ /flow state 编号 done|deferred|pending ｜ /flow ack ｜ /flow reset CONFIRM';
 
 function publicTask(q, task, now) {
   const plan = task.plan;
@@ -197,6 +197,7 @@ export function publicQueue(q, withPrompts = false, now = Date.now()) {
     ...(item.remote !== undefined ? { remote: item.remote } : {}),
     ...(item.durationMs !== undefined ? { durationMs: item.durationMs } : {}),
     ...(item.takeovers !== undefined ? { takeovers: item.takeovers } : {}),
+    ...(item.manual ? { manual: true } : {}),
   }));
   const historyById = new Map(history.map((item) => [item.id, item]));
   let doneLocal = 0;
@@ -777,6 +778,134 @@ export function retryTask(ws, id, options = {}) {
   return retryTasks(ws, [id], options);
 }
 
+function taskElapsed(task, now) {
+  return (task.elapsedMs || 0) + (task.firstStartedAt !== undefined ? Math.max(0, now - task.firstStartedAt) : 0);
+}
+
+// Manual status override for tasks the user handled outside the queue or wants to hold.
+// Never touches a running session; keeps history and dependency state consistent.
+export function setTaskState(ws, id, target) {
+  const file = store(ws);
+  if (!fs.existsSync(file)) throw Error('队列不存在');
+  const q = read(file);
+  if (q.workflow || q.submit) throw Error('旧版队列格式不完整，无法自动迁移，仅可归档');
+  if (!['done', 'deferred', 'pending'].includes(target)) throw Error('目标状态仅支持 done / deferred / pending');
+  const task = (q.tasks || []).find((item) => item.id === id);
+  if (!task) throw Error('找不到任务 ' + id);
+  const now = Date.now();
+  const isCurrent = q.tasks[q.cursor]?.id === id;
+  const isActive =
+    ['running', 'confirming', 'recovering'].includes(task.state) || (ACTIVE_PHASES.includes(q.phase) && isCurrent);
+  if (isActive) throw Error('任务正在执行，不能手动修改状态：' + id);
+  const completed = completedIds(q);
+  const previousState = task.state || (completed.has(id) ? 'done' : 'pending');
+  const historyIndex = (q.history || []).findIndex((item) => item.id === id);
+  const historyEntry = historyIndex >= 0 ? q.history[historyIndex] : null;
+
+  if (target === 'done') {
+    if (task.state === 'done' || completed.has(id)) throw Error('任务 ' + id + ' 已完成，不能重复标记');
+    const elapsed = taskElapsed(task, now);
+    const session = task.suspend?.session || (isCurrent ? q.session : null) || null;
+    if (task.suspend) task.suspendHistory = [...(task.suspendHistory || []), task.suspend].slice(-5);
+    for (const key of [
+      'suspend',
+      'plan',
+      'stageIndex',
+      'stageState',
+      'waitUntil',
+      'confirmUsed',
+      'firstStartedAt',
+      'readFailures',
+      'baselineFiles',
+      'baselineAt',
+      'scene',
+      'conflict',
+    ])
+      delete task[key];
+    task.state = 'done';
+    task.elapsedMs = elapsed;
+    pushManualLog(task, '手动标记完成', now, {
+      kind: 'manual_done',
+      previousState,
+      ...(session ? { session } : {}),
+    });
+    q.history ??= [];
+    q.history.push({
+      id: task.id,
+      session,
+      finished: now,
+      log: (task.log || []).slice(-80),
+      generation: task.generation || 0,
+      model: task.actualModel || q.actualModel || null,
+      remote: false,
+      durationMs: elapsed,
+      takeovers: task.takeovers || 0,
+      manual: true,
+    });
+    if (isCurrent || ['blocked', 'halted', 'retry_wait'].includes(q.phase) || q.pause?.kind === 'safety') {
+      for (const key of ['confirm', 'stopRequest', 'waiting', 'waitUntil', 'error', 'recovery', 'actualModel'])
+        delete q[key];
+      if (q.pause?.kind === 'safety') {
+        delete q.pause;
+        delete q.residue;
+        delete q.pausedBy;
+      }
+      q.phase = 'ready';
+      if (q.pausedBy !== 'user') q.enabled = true;
+      selectNext(q);
+    } else {
+      const done = completedIds(q);
+      for (const item of q.tasks) {
+        if (item.state === 'waiting_dependency' && (item.dependsOn || []).every((dep) => done.has(dep)))
+          item.state = 'pending';
+      }
+      if (['done', 'halted'].includes(q.phase)) selectNext(q);
+    }
+    write(file, q);
+    return status(q, now);
+  }
+
+  if (target === 'deferred') {
+    if (task.state === 'done' || completed.has(id)) throw Error('已完成的任务不能改为待处理：' + id);
+    if (previousState === 'deferred') return status(q, now);
+    task.elapsedMs = taskElapsed(task, now);
+    delete task.firstStartedAt;
+    task.state = 'deferred';
+    task.suspend = { reason: '人工挂起', message: '手动标记为待处理', at: now };
+    pushManualLog(task, '手动标记为待处理', now, { kind: 'manual_deferred', previousState });
+    write(file, q);
+    return status(q, now);
+  }
+
+  if (previousState === 'deferred') {
+    if (task.suspend) task.suspendHistory = [...(task.suspendHistory || []), task.suspend].slice(-5);
+    delete task.suspend;
+    task.state = 'pending';
+    pushManualLog(task, '手动恢复为未完成', now, { kind: 'manual_pending', previousState });
+    if (isCurrent && ['halted', 'blocked'].includes(q.phase)) {
+      q.phase = 'ready';
+      if (q.pausedBy !== 'user') q.enabled = true;
+    }
+    write(file, q);
+    return status(q, now);
+  }
+  if (previousState === 'done') {
+    if (!historyEntry?.manual) throw Error('仅可撤销手动标记完成的任务：' + id);
+    const downstream = q.tasks.find(
+      (item) =>
+        item.id !== id && (item.dependsOn || []).includes(id) && (item.state === 'done' || completed.has(item.id)),
+    );
+    if (downstream) throw Error('已有依赖此任务的项目完成，不能撤销：' + id);
+    q.history.splice(historyIndex, 1);
+    task.state = 'pending';
+    pushManualLog(task, '撤销手动完成', now, { kind: 'manual_undo_done' });
+    selectNext(q);
+    write(file, q);
+    return status(q, now);
+  }
+  throw Error('当前状态不能改为未完成：' + id);
+}
+
 export function acknowledge(ws) {
   const file = store(ws);
   if (!fs.existsSync(file)) throw Error('队列不存在');
@@ -822,6 +951,9 @@ export function manage(ws, raw) {
     return appendTask(ws, { id, prompt });
   } else if (verb === 'retry') {
     return retryTask(ws, arg.trim());
+  } else if (verb === 'state') {
+    const [id, target] = arg.trim().split(/\s+/);
+    return setTaskState(ws, id, target);
   } else if (verb === 'ack' || verb === 'continue') {
     return acknowledge(ws);
   } else {
@@ -1181,6 +1313,39 @@ export function apply(ctx, config = {}) {
         }
       },
     });
+    const unregisterTaskState = ctx.webServer.register({
+      kind: 'exact',
+      path: API_BASE + '/task-state',
+      auth: 'required',
+      handler: async (req, res, peer) => {
+        if (peer?.principal.kind !== 'owner') return sendJson(res, 403, { ok: false, error: '仅限本机所有者操作队列' });
+        if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: '仅支持 POST' }, { allow: 'POST' });
+        try {
+          const body = await readText(req, BODY_LIMIT);
+          let payload;
+          try {
+            payload = JSON.parse(body);
+          } catch {
+            return sendJson(res, 400, { ok: false, error: '请求 JSON 无法解析' });
+          }
+          if (
+            !payload ||
+            typeof payload.workspaceId !== 'string' ||
+            typeof payload.id !== 'string' ||
+            typeof payload.state !== 'string'
+          )
+            return sendJson(res, 400, { ok: false, error: '请求格式应为 {workspaceId, id, state}' });
+          const ws = ctx.workspaceRegistry.get(payload.workspaceId);
+          if (!ws) return sendJson(res, 200, { ok: false, error: '找不到该工作区' });
+          if (ws.id === external?.workspaceId || ws.path === external?.root) throw Error('该工作区由外部调度器管理');
+          if (locks.has(ws.path)) throw Error('调度状态更新中，请稍后重试');
+          sendJson(res, 200, { ok: true, text: setTaskState(ws, payload.id, payload.state) });
+        } catch (e) {
+          const status = Number.isInteger(e?.statusCode) ? e.statusCode : 200;
+          sendJson(res, status, { ok: false, error: String(e?.message ?? e).slice(0, 1000) });
+        }
+      },
+    });
     const unregisterCatalog = ctx.webServer.register({
       kind: 'exact',
       path: API_BASE + '/catalog',
@@ -1387,6 +1552,7 @@ export function apply(ctx, config = {}) {
       unregisterQueueModel();
       unregisterRemove();
       unregisterRetry();
+      unregisterTaskState();
       unregisterCatalog();
       unregisterCommand();
     };
