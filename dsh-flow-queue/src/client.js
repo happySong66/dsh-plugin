@@ -46,6 +46,23 @@ window.__ModuleLoader__.load({
       saveSettings: '保存设置',
       resetRetry: '恢复默认重试设置',
       undoSettings: '撤销修改',
+      settingsDrawerHint: '设置仅影响后续派发，不会暂停、重启或重新派发当前调度。',
+      settingsNavLabel: '设置分类',
+      groupExecution: '执行规则',
+      groupModel: '模型',
+      groupRetry: '重试与恢复',
+      groupUnattended: '无人值守',
+      groupTakeover: '接管',
+      groupLimits: '限制',
+      closeSettings: '关闭设置',
+      unsavedTitle: '有未保存的修改',
+      unsavedBody: '关闭后，本次未保存的修改会丢失；已保存的队列设置保持不变。',
+      unsavedDiscard: '放弃修改并关闭',
+      unsavedKeep: '继续编辑',
+      queueModelImmediateHint: '修改后立即生效并保存，仅影响之后派发的任务。',
+      takeoverInactiveHint: '启用无人值守阶段策略后，可配置备用模型接管链与云端授权。',
+      limitsInactiveHint: '启用无人值守阶段策略后，以下时间与错误限制生效。',
+      closeHelp: '关闭使用说明',
       disabledRetry: '自动重试已关闭',
       insertTask: '插入任务',
       insertAfter: '在此任务后插入',
@@ -336,6 +353,88 @@ window.__ModuleLoader__.load({
       blockedDefaultTitle: '这一项没有通过自动检查，队列已停止。',
       waitingTitle: '等待用户输入',
       waitingQuestion: '当前问题',
+
+      // 第二批：运行监控与任务交互
+      workspaceSearch: '搜索工作区',
+      clearSearch: '清空搜索',
+      workspaceNoMatch: '没有匹配的工作区',
+      needHumanLabel: '需要人工介入',
+      intSafety: '安全暂停待确认',
+      intBlocked: '队列已阻塞',
+      intHalted: '存在待处理或等待依赖项',
+      intWaiting: '等待用户输入',
+      intDeferred: '待处理 {n} 项',
+      defaultModelLabel: '默认模型',
+      modelSourceTask: '任务指定',
+      modelSourceStage: '阶段指定',
+      modelSourceQueue: '队列默认',
+      modelSourceDsh: 'DSH 默认',
+      currentRecoveries: '恢复次数',
+      viewFullTitle: '查看全文',
+      collapseTitle: '收起',
+      copySession: '复制会话 ID',
+      copied: '已复制',
+      copyFailed: '复制失败，请手动选择会话 ID 复制。',
+      filterDeferred: '待处理',
+      staleBanner: '刷新失败，正在显示 {time} 的最近有效快照：{error}',
+      offlineBanner: '连接中断，正在显示 {time} 的最近有效快照，将自动重试。',
+      staleExpired: '数据可能已过期，请检查 DSH 连接。',
+      updatedAtFailed: '更新于 {time} · 刷新失败',
+      loadingState: '正在加载队列状态…',
+      loadErrorTitle: '无法读取队列状态',
+      budgetDisabled: '今日未启用',
+      queueFileHint: '最近状态变化时间取自队列状态文件的修改时间，不代表会话心跳或模型响应。',
+      insertPosition: '插入位置：在 {id} 之后',
+      pauseHint: '暂停后不再派发下一项；当前会话会继续执行完成。',
+
+      // 第三批：可观测性与最终细节
+      currentElapsed: '任务耗时',
+      elapsedHint:
+        '自首次派发起累计（含自动重试等待）；仅暂停队列不会中止当前会话，仍继续计时；任务挂起、阻塞或完成后冻结。',
+      currentLastEvent: '最近记录事件',
+      lastEventHint:
+        '来自调度器记录的真实事件时间（创建会话、派发、重试、接管等），与队列状态变化时间分开；没有事件不代表任务停滞。',
+      noEventData: '暂无事件数据',
+      noEventHint: '缺少活动数据，不判断任务是否假死。',
+      retryPlanTitle: '自动重试计划',
+      retryCountdown: '{left} 后重试',
+      retryDueNow: '即将重试',
+      retryPlanPaused: '队列已暂停，自动重试不会执行；继续调度后按原计划恢复。',
+      retryStageAttempts: '第 {used}/{total} 次尝试',
+      retryAttemptsLabel: '恢复次数 {used}/{total}',
+      timelineTitle: '事件时间线',
+      timelineTruncated: '仅显示最近 {n} 条，完整记录见原始日志',
+      rawLogCount: '原始日志（{n} 条）',
+      timelineKindDispatch: '派发',
+      timelineKindRetry: '重试',
+      timelineKindSwitch: '切换/接管',
+      timelineKindAcceptance: '完成',
+      timelineKindSafePause: '失败/暂停',
+      timelineKindManualAbort: '人工中止',
+      timelineKindConfirm: '补询',
+      timelineKindSuspend: '挂起',
+      timelineKindHealth: '健康检查',
+      timelineKindWaiting: '等待输入',
+      timelineKindManualRetry: '手动重试',
+      efficiencyTitle: '效率指标',
+      efficiencyHint: '基于当前队列真实完成记录；历史缺失或不完整时不计算对应比率',
+      effAvg: '平均任务耗时',
+      effAvgSample: '样本 {n} 项已完成任务',
+      effAvgHint: '仅统计有有效耗时（大于 0）的已完成任务；迁移或缺失耗时的记录不计入。',
+      effRecentHour: '最近 1 小时完成',
+      effRecentHourValue: '{n} 项',
+      effRecentHourHint:
+        '按完成事件时间统计当前时间前 1 小时内的完成项；完成时间缺失、晚于当前时间或历史不完整时不显示。',
+      effFirstPass: '首次通过率',
+      effRetryRate: '重试率',
+      effLocalRate: '本地完成率',
+      effRateSample: '{ok} / {n} 项',
+      effRatesHint: '仅在全部已完成记录都包含代次、接管次数与本地/远程标记时展示。',
+      effEstimate: '预计剩余',
+      effEstimateValue: '约 {value}',
+      effEstimateSoon: '不足 1 分钟',
+      effEstimateSample: '估算 · 样本 {n} 项',
+      effEstimateHint: '剩余 {remaining} 项 × 平均耗时，并扣除当前任务已耗时；样本少于 3 项或任务已全部完成时隐藏。',
     };
 
     const en = {
@@ -354,6 +453,25 @@ window.__ModuleLoader__.load({
       saveSettings: 'Save settings',
       resetRetry: 'Restore retry defaults',
       undoSettings: 'Undo changes',
+      settingsDrawerHint:
+        'Settings apply to later dispatches only. Opening this panel never pauses, restarts or redispatches current work.',
+      settingsNavLabel: 'Settings sections',
+      groupExecution: 'Execution rules',
+      groupModel: 'Model',
+      groupRetry: 'Retry & recovery',
+      groupUnattended: 'Unattended',
+      groupTakeover: 'Takeover',
+      groupLimits: 'Limits',
+      closeSettings: 'Close settings',
+      unsavedTitle: 'Unsaved changes',
+      unsavedBody: 'Closing discards the changes in this panel. Saved queue settings stay unchanged.',
+      unsavedDiscard: 'Discard and close',
+      unsavedKeep: 'Keep editing',
+      queueModelImmediateHint: 'Saves immediately; applies only to tasks dispatched later.',
+      takeoverInactiveHint:
+        'Enable the unattended stage policy to configure the fallback takeover chain and cloud authorization.',
+      limitsInactiveHint: 'These time and error limits apply after the unattended stage policy is enabled.',
+      closeHelp: 'Close help',
       disabledRetry: 'Retries off',
       insertTask: 'Insert task',
       insertAfter: 'Insert after this task',
@@ -662,193 +780,485 @@ window.__ModuleLoader__.load({
       blockedDefaultTitle: 'This task did not pass the automatic check; the queue has stopped.',
       waitingTitle: 'Waiting for user input',
       waitingQuestion: 'Current question',
+
+      // Batch 2: run monitoring and task interaction
+      workspaceSearch: 'Search workspaces',
+      clearSearch: 'Clear search',
+      workspaceNoMatch: 'No matching workspaces',
+      needHumanLabel: 'Needs attention',
+      intSafety: 'Safety pause awaiting confirmation',
+      intBlocked: 'Queue blocked',
+      intHalted: 'Deferred or dependency-waiting tasks remain',
+      intWaiting: 'Waiting for user input',
+      intDeferred: '{n} deferred',
+      defaultModelLabel: 'Default model',
+      modelSourceTask: 'task',
+      modelSourceStage: 'stage',
+      modelSourceQueue: 'queue default',
+      modelSourceDsh: 'DSH default',
+      currentRecoveries: 'Recoveries',
+      viewFullTitle: 'Show full name',
+      collapseTitle: 'Collapse',
+      copySession: 'Copy session ID',
+      copied: 'Copied',
+      copyFailed: 'Copy failed. Select and copy the session ID manually.',
+      filterDeferred: 'Deferred',
+      staleBanner: 'Refresh failed. Showing the last valid snapshot from {time}: {error}',
+      offlineBanner: 'Connection lost. Showing the last valid snapshot from {time}. Retrying automatically.',
+      staleExpired: 'Data may be stale. Check the DSH connection.',
+      updatedAtFailed: 'Updated {time} · refresh failed',
+      loadingState: 'Loading queue status…',
+      loadErrorTitle: 'Unable to read queue status',
+      budgetDisabled: 'Disabled today',
+      queueFileHint: 'Last change is the queue file modification time, not a session heartbeat or model response.',
+      insertPosition: 'Insert position: after {id}',
+      pauseHint: 'Pausing stops dispatching the next task; the current session keeps running to completion.',
+
+      // Batch 3: observability and final polish
+      currentElapsed: 'Task elapsed',
+      elapsedHint:
+        'Counts from the first dispatch (including automatic retry waits). Pausing the queue does not stop the current session, so time keeps counting. Frozen when the task is suspended, blocked or completed.',
+      currentLastEvent: 'Latest recorded event',
+      lastEventHint:
+        'Real event time recorded by the scheduler (session creation, dispatch, retry, takeover and so on), separate from queue state change time. No event does not mean the task is stuck.',
+      noEventData: 'No event data yet',
+      noEventHint: 'Activity data is unavailable; no liveness judgement is made.',
+      retryPlanTitle: 'Automatic retry plan',
+      retryCountdown: 'retry in {left}',
+      retryDueNow: 'Retry is due now',
+      retryPlanPaused: 'The queue is paused, so automatic retries will not run; the plan resumes after you continue.',
+      retryStageAttempts: 'Attempt {used}/{total}',
+      retryAttemptsLabel: 'Recoveries {used}/{total}',
+      timelineTitle: 'Event timeline',
+      timelineTruncated: 'Showing the latest {n} events; see the raw log for the full record',
+      rawLogCount: 'Raw log ({n})',
+      timelineKindDispatch: 'Dispatch',
+      timelineKindRetry: 'Retry',
+      timelineKindSwitch: 'Switch/takeover',
+      timelineKindAcceptance: 'Completed',
+      timelineKindSafePause: 'Failure/pause',
+      timelineKindManualAbort: 'Manual abort',
+      timelineKindConfirm: 'Confirmation',
+      timelineKindSuspend: 'Suspended',
+      timelineKindHealth: 'Health check',
+      timelineKindWaiting: 'Waiting input',
+      timelineKindManualRetry: 'Manual retry',
+      efficiencyTitle: 'Efficiency',
+      efficiencyHint:
+        'Based on real completion records of this queue; rates are omitted when history is missing or incomplete',
+      effAvg: 'Average task duration',
+      effAvgSample: 'Sample: {n} completed tasks',
+      effAvgHint:
+        'Only completed tasks with a valid duration greater than 0 are included; migrated or missing-duration records are excluded.',
+      effRecentHour: 'Completed in the last hour',
+      effRecentHourValue: '{n} tasks',
+      effRecentHourHint:
+        'Counts completion events within one hour before now; hidden when completion times are missing, in the future, or history is incomplete.',
+      effFirstPass: 'First-pass rate',
+      effRetryRate: 'Retry rate',
+      effLocalRate: 'Local completion rate',
+      effRateSample: '{ok} / {n} tasks',
+      effRatesHint: 'Shown only when every completed record has generation, takeover count and a local/remote flag.',
+      effEstimate: 'Estimated remaining',
+      effEstimateValue: '~ {value}',
+      effEstimateSoon: 'under 1 minute',
+      effEstimateSample: 'Estimate · sample {n} tasks',
+      effEstimateHint:
+        'Remaining {remaining} tasks × average duration, minus elapsed time of the current task; hidden with fewer than 3 samples or when everything is complete.',
     };
 
     const CSS = `
-.fq-page{height:100%;overflow-y:auto;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.55;text-align:left}
+/* DSH native visual tokens: reuse host --dsw-* variables; private --fq-* aliases only normalize names/fallbacks. All colors live in this token block. */
+.fq-page{
+  --fq-bg:var(--dsw-alias-bg-base,#ffffff);
+  --fq-panel:var(--dsw-alias-bg-layer-1,#ffffff);
+  --fq-panel-strong:var(--dsw-alias-bg-layer-2,#ffffff);
+  --fq-panel-input:var(--dsw-alias-bg-layer-3,#ffffff);
+  --fq-text:var(--dsw-alias-label-primary,#0f1115);
+  --fq-text-2:var(--dsw-alias-label-secondary,#61666b);
+  --fq-text-3:var(--dsw-alias-label-tertiary,#81858c);
+  --fq-text-4:var(--dsw-alias-label-caption,#adb2b8);
+  --fq-border:var(--dsw-alias-border-l2,rgba(0,0,0,.1));
+  --fq-border-soft:var(--dsw-alias-border-l1,rgba(0,0,0,.04));
+  --fq-border-control:var(--dsw-alias-border-l3,rgba(0,0,0,.12));
+  --fq-border-strong:var(--dsw-alias-border-l4,rgba(0,0,0,.16));
+  --fq-hairline:var(--dsh-hairline-width,0.5px);
+  --fq-hover:var(--dsw-alias-interactive-bg-hover,rgba(38,49,72,.06));
+  --fq-selected:var(--dsw-specific-sidebar-nav-item-active,var(--fq-hover));
+  --fq-subtle:color-mix(in srgb,var(--fq-text) 4%,transparent);
+  --fq-primary-bg:var(--dsw-alias-button-primary-fill,#0f1115);
+  --fq-primary-fg:var(--dsw-alias-label-primary-foreground,#ffffff);
+  --fq-primary-hover:var(--dsw-alias-button-primary-hover,#43454a);
+  --fq-link:var(--dsw-alias-link,#4176e6);
+  --fq-running:var(--dsw-alias-state-business-primary,#4176e6);
+  --fq-done:var(--dsw-alias-state-success-primary,#22c55e);
+  --fq-retry:var(--dsw-alias-state-warn-primary,#f59e0b);
+  --fq-fail:var(--dsw-alias-state-error-primary,#ec1313);
+  --fq-idle:var(--dsw-alias-state-idle-primary,#d4d4d4);
+  --fq-radius-card:var(--dsw-radius-md,12px);
+  --fq-radius-control:var(--dsw-radius-md,12px);
+  --fq-radius-sm:var(--dsw-radius-sm,8px);
+  --fq-radius-xs:var(--dsw-radius-xs,4px);
+  --fq-font:var(--dsw-font-family,var(--dsh-font-family-text-default,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Helvetica Neue',Helvetica,Arial,sans-serif));
+  --fq-mono:var(--ds-font-family-code,var(--dsh-font-family-code-default,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace));
+  --fq-focus:var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4176e6));
+  --fq-focus-width:var(--dsw-focus-ring-width,2px);
+  --fq-mask:var(--dsw-alias-bg-mask-1,rgba(0,0,0,.24));
+  height:100%;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;
+  background:var(--fq-bg);color:var(--fq-text);font-family:var(--fq-font);font-size:14px;line-height:1.5;text-align:left;
+  -webkit-font-smoothing:antialiased
+}
 .fq-page *{box-sizing:border-box}
-.fq-shell{width:100%;max-width:1120px;margin:0 auto;padding:28px clamp(18px,4vw,40px) 56px}
-.fq-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:var(--dsh-frame-top-clearance,0px)}
-.fq-kicker{font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary)}
-.fq-title{margin:4px 0 6px;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.01em}
-.fq-lead{margin:0;max-width:64ch;color:var(--dsw-alias-label-secondary);line-height:1.65}
-.fq-topRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.fq-statusText{font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
-.fq-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start;margin-top:24px}
-.fq-side{min-width:0}
-.fq-sideHead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
-.fq-sideTitle{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--dsw-alias-label-secondary)}
-.fq-sideCount{font-size:11px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
-.fq-workspaceList{display:flex;flex-direction:column;gap:4px}
-.fq-ws{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px;border-radius:10px;border:1px solid transparent;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.fq-ws:hover:not(:disabled){background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}
-.fq-ws[aria-current="page"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,var(--dsw-alias-bg-layer-1));border-color:var(--dsw-alias-border-l2);box-shadow:inset 3px 0 0 var(--dsw-alias-brand-primary)}
-.fq-ws:disabled{opacity:.6;cursor:default}
-.fq-wsDot{flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--dsw-alias-state-idle-primary)}
-.fq-wsDot[data-tone="brand"]{background:var(--dsw-alias-brand-primary)}
-.fq-wsDot[data-tone="success"]{background:var(--dsw-alias-state-success-primary)}
-.fq-wsDot[data-tone="error"]{background:var(--dsw-alias-state-error-primary)}
-.fq-wsDot[data-tone="warn"]{background:var(--dsw-alias-state-warn-primary)}
-.fq-wsCopy{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
-.fq-wsTitle{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fq-wsPath{font-size:11px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fq-wsMeta{flex:none;font-size:11px;color:var(--dsw-alias-label-secondary);padding-top:1px;font-variant-numeric:tabular-nums;max-width:86px;text-align:right}
-.fq-sideNote{margin:12px 4px 0;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
-.fq-main{min-width:0;display:flex;flex-direction:column;gap:16px}
-.fq-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:14px;padding:18px 20px;min-width:0}
-.fq-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:30px;padding:4px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:background .12s ease,border-color .12s ease,opacity .12s ease}
-.fq-btn:hover:not(:disabled){background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}
-.fq-btn:disabled{opacity:.45;cursor:not-allowed}
-.fq-btn--primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base)}
-.fq-btn--primary:hover:not(:disabled){background:var(--dsw-alias-brand-primary);opacity:.88}
-.fq-btn--quiet{border-color:transparent;color:var(--dsw-alias-label-secondary)}
-.fq-btn--quiet:hover:not(:disabled){background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent);color:var(--dsw-alias-label-primary)}
-.fq-btn--icon{padding:4px 6px;min-height:28px}
-.fq-link{appearance:none;border:0;background:transparent;padding:0;font:inherit;color:var(--dsw-alias-brand-primary);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--dsw-alias-label-primary) 40%,transparent);text-underline-offset:2px}
-.fq-link:hover{text-decoration:underline}
-.fq-dangerLink{color:var(--dsw-alias-state-error-primary)}
-.fq-btn:focus-visible,.fq-link:focus-visible,.fq-ws:focus-visible,.fq-tab:focus-visible,.fq-taskToggle:focus-visible,.fq-summary:focus-visible,.fq-input:focus-visible,.fq-textarea:focus-visible,.fq-select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.fq-page button,.fq-page input,.fq-page select,.fq-page textarea{font-family:inherit}
+.fq-page button:focus-visible,.fq-page input:focus-visible,.fq-page select:focus-visible,.fq-page textarea:focus-visible,.fq-page summary:focus-visible,.fq-page [tabindex]:focus-visible{outline:var(--fq-focus-width) solid var(--fq-focus);outline-offset:2px}
+.fq-page .fq-input:focus-visible,.fq-page .fq-textarea:focus-visible,.fq-page .fq-select:focus-visible{outline:none;border-color:var(--fq-running)}
+.fq-topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;padding:12px 24px;padding-top:calc(12px + var(--dsh-frame-top-clearance,0px));background:var(--fq-bg);border-bottom:var(--fq-hairline) solid var(--fq-border)}
+.fq-topbarLeft{display:flex;align-items:center;gap:12px;min-width:0}
+.fq-titleGroup{min-width:0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fq-title{margin:0;font-size:20px;line-height:28px;font-weight:500;letter-spacing:0;white-space:nowrap;color:var(--fq-text)}
+.fq-lead{margin:0;max-width:64ch;font-size:12px;line-height:20px;color:var(--fq-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fq-topbarRight{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+.fq-statusText{margin-right:8px;font-size:12px;color:var(--fq-text-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fq-statusText--warn{color:var(--fq-retry)}
+.fq-shell{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:0 24px 24px}
+.fq-grid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:232px minmax(0,1fr);gap:0;align-items:stretch}
+.fq-side{min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:16px 12px 16px 0;border-right:var(--fq-hairline) solid var(--fq-border);scrollbar-gutter:stable}
+.fq-sideHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 8px}
+.fq-sideTitle{font-size:12px;line-height:18px;font-weight:600;color:var(--fq-text-3)}
+.fq-sideCount{font-size:12px;line-height:18px;color:var(--fq-text-4);font-variant-numeric:tabular-nums}
+.fq-searchWrap{position:relative;display:flex;align-items:center;margin:0 8px 8px;min-width:0}
+.fq-searchIcon{position:absolute;left:8px;color:var(--fq-text-3);pointer-events:none}
+.fq-searchInput{width:100%;height:30px;padding:0 26px 0 28px;border:var(--fq-hairline) solid var(--fq-border-control);border-radius:var(--fq-radius-sm);background:var(--fq-panel-input);color:var(--fq-text);font:inherit;font-size:12px;line-height:18px}
+.fq-searchInput::placeholder{color:var(--fq-text-3);opacity:1}
+.fq-searchInput::-webkit-search-cancel-button{display:none}
+.fq-searchClear{position:absolute;right:4px;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:0;border-radius:var(--fq-radius-xs);background:transparent;color:var(--fq-text-3);cursor:pointer}
+.fq-searchClear:hover{background:var(--fq-hover);color:var(--fq-text)}
+.fq-sideEmpty{margin:4px 8px;font-size:12px;color:var(--fq-text-3)}
+.fq-workspaceList{display:flex;flex-direction:column;gap:2px}
+.fq-ws{display:flex;align-items:flex-start;gap:8px;width:100%;min-width:0;padding:6px 8px;border:0;border-radius:var(--fq-radius-sm);background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background .12s ease}
+.fq-ws:hover:not(:disabled){background:var(--fq-hover)}
+.fq-ws[aria-current="page"]{background:var(--fq-selected)}
+.fq-ws:disabled{opacity:.5;cursor:default}
+.fq-ws--empty .fq-wsTitle{font-weight:400;color:var(--fq-text-2)}
+.fq-ws--empty .fq-wsState{color:var(--fq-text-3)}
+.fq-ws--running .fq-wsTitle{font-weight:600}
+.fq-ws--running .fq-wsState{color:var(--fq-running);font-weight:500}
+.fq-ws--paused .fq-wsState{color:var(--fq-retry)}
+.fq-ws--error .fq-wsState{color:var(--fq-fail);font-weight:500}
+.fq-ws--done .fq-wsState{color:var(--fq-text-3)}
+.fq-wsDot{flex:none;width:6px;height:6px;margin-top:6px;border-radius:50%;background:var(--fq-idle)}
+.fq-wsDot[data-tone="brand"]{background:var(--fq-running)}
+.fq-wsDot[data-tone="success"]{background:var(--fq-done)}
+.fq-wsDot[data-tone="error"]{background:var(--fq-fail)}
+.fq-wsDot[data-tone="warn"]{background:var(--fq-retry)}
+.fq-wsCopy{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.fq-wsTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.fq-wsTitle{min-width:0;font-size:13px;line-height:18px;font-weight:500;color:var(--fq-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fq-ws[aria-current="page"] .fq-wsTitle{font-weight:600}
+.fq-wsMeta{flex:none;font-size:11px;line-height:18px;color:var(--fq-text-3);font-variant-numeric:tabular-nums}
+.fq-wsStateRow{display:flex;align-items:center;gap:8px;min-width:0}
+.fq-wsState{flex:none;font-size:11px;line-height:16px;color:var(--fq-text-3);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fq-wsBar{flex:1 1 auto;min-width:24px;height:3px;border-radius:999px;background:var(--fq-subtle);overflow:hidden}
+.fq-wsBarFill{display:block;height:100%;border-radius:999px;background:var(--fq-idle)}
+.fq-wsBarFill[data-tone="brand"]{background:var(--fq-running)}
+.fq-wsBarFill[data-tone="success"]{background:var(--fq-done)}
+.fq-wsBarFill[data-tone="warn"]{background:var(--fq-retry)}
+.fq-wsBarFill[data-tone="error"]{background:var(--fq-fail)}
+.fq-sideNote{margin:12px 8px 0;font-size:11px;line-height:1.55;color:var(--fq-text-3)}
+.fq-footer{margin:auto 8px 0;padding-top:10px;border-top:var(--fq-hairline) solid var(--fq-border-soft);color:var(--fq-text-3);font-size:11px;line-height:1.5}
+.fq-main{min-width:0;min-height:0;display:flex;flex-direction:column;gap:0;overflow-y:auto;padding:0 2px 0 20px;scrollbar-gutter:stable}
+.fq-main>.fq-panel:not(.fq-queuePanel),.fq-main>.fq-card{flex:0 0 auto}
+.fq-main>.fq-queuePanel{flex:1 1 auto}
+.fq-panel{background:transparent;border:0;border-radius:0;padding:16px 0;min-width:0}
+.fq-main>.fq-panel+.fq-panel{border-top:var(--fq-hairline) solid var(--fq-border)}
+.fq-card{background:var(--fq-panel);border:var(--fq-hairline) solid var(--fq-border);border-radius:var(--fq-radius-card);padding:16px 18px;min-width:0}
+.fq-headPanel{display:flex;flex-direction:column;gap:10px}
+.fq-headRow{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.fq-headMain{min-width:0;flex:1 1 320px;display:flex;flex-direction:column;gap:2px}
+.fq-titleLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.fq-wsHeading{margin:0;font-size:16px;line-height:24px;font-weight:600;overflow-wrap:anywhere}
+.fq-wsPathLine{font-size:12px;line-height:18px;color:var(--fq-text-3);overflow-wrap:anywhere}
+.fq-headline{margin:4px 0 0;font-size:14px;line-height:22px;font-weight:500;color:var(--fq-text)}
+.fq-sub{margin:0;max-width:76ch;font-size:12px;line-height:18px;color:var(--fq-text-2)}
+.fq-needHuman{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:18px;font-weight:500;color:var(--fq-retry);overflow-wrap:anywhere}
+.fq-needHuman svg{flex:none;margin-top:2px}
+.fq-actions{display:flex;align-items:center;justify-content:flex-end;flex:0 1 auto;gap:8px;flex-wrap:wrap}
+.fq-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fq-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;border:0;background:var(--fq-subtle);color:var(--fq-text-2);font-size:11px;line-height:17px;font-weight:500;white-space:nowrap}
+.fq-badge--brand{background:color-mix(in srgb,var(--fq-running) 10%,transparent);color:var(--fq-running)}
+.fq-badge--success{background:color-mix(in srgb,var(--fq-done) 10%,transparent);color:var(--fq-done)}
+.fq-badge--error{background:color-mix(in srgb,var(--fq-fail) 10%,transparent);color:var(--fq-fail)}
+.fq-badge--warn{background:color-mix(in srgb,var(--fq-retry) 12%,transparent);color:var(--fq-retry)}
+.fq-badge--idle{background:var(--fq-subtle);color:var(--fq-text-2)}
+.fq-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:var(--fq-hairline) solid var(--fq-border-control);border-radius:var(--fq-radius-control);background:var(--fq-panel);color:var(--fq-text);font:inherit;font-size:13px;font-weight:500;line-height:20px;white-space:nowrap;cursor:pointer;transition:background .12s ease,border-color .12s ease,opacity .12s ease}
+.fq-btn:hover:not(:disabled){background:var(--fq-hover)}
+.fq-btn:disabled{opacity:.4;cursor:not-allowed}
+.fq-btn--primary{background:var(--fq-primary-bg);border-color:transparent;color:var(--fq-primary-fg)}
+.fq-btn--primary:hover:not(:disabled){background:var(--fq-primary-hover)}
+.fq-btn--quiet{border-color:transparent;background:transparent;color:var(--fq-text-2);height:28px;padding:0 8px;border-radius:var(--fq-radius-sm);font-weight:400}
+.fq-btn--quiet:hover:not(:disabled){background:var(--fq-hover);color:var(--fq-text)}
+.fq-btn--icon{padding:0;width:28px;height:28px}
+.fq-link{appearance:none;border:0;background:transparent;padding:0;font:inherit;font-size:12px;color:var(--fq-link);cursor:pointer;text-align:left;text-decoration:none;border-radius:var(--fq-radius-xs)}
+.fq-link:hover{text-decoration:underline;text-underline-offset:2px}
+.fq-link:disabled{opacity:.45;cursor:not-allowed}
+.fq-dangerLink{color:var(--fq-fail)}
 .fq-spin{animation:fq-spin 1s linear infinite}
 @keyframes fq-spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.fq-spin{animation:none}}
-.fq-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;line-height:18px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
-.fq-badge--brand{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary)}
-.fq-badge--success{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 10%,transparent)}
-.fq-badge--error{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 10%,transparent)}
-.fq-badge--warn{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-state-warn-primary);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,transparent)}
-.fq-notice{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-1);min-width:0}
-.fq-notice--error{border-color:var(--dsw-alias-state-error-primary)}
-.fq-notice--success{border-color:var(--dsw-alias-state-success-primary)}
+.fq-notice{display:flex;align-items:flex-start;gap:8px;border:var(--fq-hairline) solid var(--fq-border);border-radius:var(--fq-radius-card);padding:10px 12px;background:var(--fq-panel);min-width:0}
+.fq-notice--error{border-color:color-mix(in srgb,var(--fq-fail) 32%,var(--fq-border));background:color-mix(in srgb,var(--fq-fail) 5%,transparent)}
+.fq-notice--success{border-color:color-mix(in srgb,var(--fq-done) 32%,var(--fq-border));background:color-mix(in srgb,var(--fq-done) 5%,transparent)}
 .fq-noticeIcon{flex:none;margin-top:2px}
-.fq-notice--error .fq-noticeIcon{color:var(--dsw-alias-state-error-primary)}
-.fq-notice--success .fq-noticeIcon{color:var(--dsw-alias-state-success-primary)}
-.fq-notice--info .fq-noticeIcon{color:var(--dsw-alias-brand-primary)}
-.fq-noticeBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-.fq-noticeText{overflow-wrap:anywhere}
-.fq-noticeDetail{font-size:12px;color:var(--dsw-alias-label-secondary)}
+.fq-notice--error .fq-noticeIcon{color:var(--fq-fail)}
+.fq-notice--success .fq-noticeIcon{color:var(--fq-done)}
+.fq-notice--info .fq-noticeIcon{color:var(--fq-running)}
+.fq-noticeBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fq-noticeText{font-size:13px;overflow-wrap:anywhere}
+.fq-noticeDetail{font-size:12px;color:var(--fq-text-2)}
 .fq-noticeDetail summary{cursor:pointer}
-.fq-summaryHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.fq-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.fq-headline{margin:8px 0 2px;font-size:18px;line-height:24px;font-weight:600}
-.fq-sub{margin:0;color:var(--dsw-alias-label-secondary);line-height:1.6}
-.fq-migrated{margin-top:12px;padding:8px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6}
-.fq-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
-.fq-progress{height:8px;background:var(--dsw-alias-bg-layer-2);border-radius:999px;overflow:hidden;margin-top:18px}
-.fq-progressFill{height:100%;border-radius:999px;background:var(--dsw-alias-brand-primary);transition:width .25s ease}
-.fq-progressMeta{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
-.fq-modelSetting{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l1)}
-.fq-modelSetting .fq-select{width:auto;flex:1 1 260px;max-width:360px;min-height:30px;padding:4px 8px;font-size:12px}
-.fq-modelSetting .fq-fieldHint{flex:1 1 100%}
-.fq-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--dsw-alias-border-l1)}
+.fq-migrated{padding:8px 12px;border:0;border-radius:10px;background:var(--fq-subtle);color:var(--fq-text-2);font-size:12px;line-height:1.5}
+.fq-progressBlock{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:var(--fq-hairline) solid var(--fq-border-soft)}
+.fq-progressTop{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fq-progressNums{display:flex;align-items:baseline;gap:6px;min-width:0}
+.fq-bigNum{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--fq-text)}
+.fq-bigDenom{font-size:13px;color:var(--fq-text-2);font-variant-numeric:tabular-nums}
+.fq-bigPct{font-size:28px;line-height:32px;font-weight:600;letter-spacing:-.01em;color:var(--fq-text);font-variant-numeric:tabular-nums}
+.fq-progress{height:6px;background:var(--fq-subtle);border-radius:999px;overflow:hidden}
+.fq-progressFill{height:100%;border-radius:999px;background:var(--fq-running);transition:width .25s ease}
+.fq-progressFill--brand{background:var(--fq-running)}
+.fq-progressFill--success{background:var(--fq-done)}
+.fq-progressFill--warn{background:var(--fq-retry)}
+.fq-progressFill--error{background:var(--fq-fail)}
+.fq-progressFill--idle{background:var(--fq-text-3)}
+.fq-summaryBlock{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:var(--fq-hairline) solid var(--fq-border-soft)}
+.fq-h3{margin:0;font-size:14px;line-height:22px;font-weight:600;color:var(--fq-text)}
+.fq-metrics{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0;padding:10px 14px;border-radius:10px;background:var(--fq-subtle)}
+.fq-metric{min-width:0}
+.fq-metric dt{font-size:11px;line-height:16px;font-weight:600;color:var(--fq-text-2)}
+.fq-metric dd{margin:1px 0 0;font-size:13px;line-height:19px;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--fq-text)}
+.fq-metricSub{display:block;font-size:11px;line-height:16px;font-weight:400;color:var(--fq-text-3)}
+.fq-currentPanel{display:flex;flex-direction:column;gap:8px}
+.fq-panelHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fq-currentTitleBlock{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fq-currentIdLine{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.fq-currentId{font-family:var(--fq-mono);font-size:11px;line-height:18px;padding:0 6px;border-radius:var(--fq-radius-xs);background:var(--fq-subtle);color:var(--fq-text-2)}
+.fq-currentToggle{margin-left:auto;font-size:12px}
+.fq-currentName{font-size:18px;line-height:26px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.fq-currentName--clamped{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fq-currentEmpty{font-weight:400;font-size:14px;color:var(--fq-text-3)}
+.fq-currentMetaBlock{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fq-currentMetaGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin:2px 0 0}
+.fq-currentCell{min-width:0}
+.fq-currentCell--wide{grid-column:span 2}
+.fq-currentCell dt{font-size:11px;line-height:16px;font-weight:600;color:var(--fq-text-3);margin-bottom:1px}
+.fq-currentCell dd{margin:0;font-size:12px;line-height:18px;color:var(--fq-text-2);overflow-wrap:anywhere}
+.fq-currentCell .fq-mono{font-family:var(--fq-mono);font-size:11px;color:var(--fq-text-3)}
+.fq-currentHint{margin:0;font-size:11px;line-height:16px;color:var(--fq-text-3);overflow-wrap:anywhere}
+.fq-currentIssue{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:var(--fq-hairline) solid color-mix(in srgb,var(--fq-retry) 32%,transparent);border-radius:var(--fq-radius-sm);background:color-mix(in srgb,var(--fq-retry) 6%,transparent);font-size:12px;line-height:1.55}
+.fq-currentIssue strong{font-size:12px;font-weight:600;color:var(--fq-text)}
+.fq-currentIssue p{margin:0;color:var(--fq-text-2)}
+.fq-currentIssue--error{border-color:color-mix(in srgb,var(--fq-fail) 32%,transparent);background:color-mix(in srgb,var(--fq-fail) 6%,transparent)}
+.fq-retryPlan{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:var(--fq-hairline) solid color-mix(in srgb,var(--fq-retry) 28%,var(--fq-border));border-radius:var(--fq-radius-sm);background:var(--fq-subtle);font-size:12px;line-height:18px;color:var(--fq-text-2)}
+.fq-retryPlan strong{font-size:12px;font-weight:600;color:var(--fq-text)}
+.fq-timelineSection{display:flex;flex-direction:column;gap:8px;min-width:0;padding-top:4px}
+.fq-taskTimeline{display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px 12px 0}
+.fq-timelineWrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fq-timelineHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fq-timeline{list-style:none;margin:0;padding:0 2px 0 0;display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.fq-timelineItem{display:grid;grid-template-columns:58px 76px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:3px 0;font-size:12px;line-height:18px;min-width:0}
+.fq-timelineTime{font-size:11px;color:var(--fq-text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fq-timelineText{color:var(--fq-text-2);overflow-wrap:anywhere;min-width:0}
+.fq-timelineSession{font-size:11px;justify-self:end;white-space:nowrap}
+.fq-tlTag{display:inline-flex;align-items:center;justify-self:start;padding:0 6px;border-radius:999px;background:var(--fq-subtle);font-size:11px;line-height:17px;color:var(--fq-text-2);white-space:nowrap}
+.fq-tlTag--info{background:color-mix(in srgb,var(--fq-running) 10%,transparent);color:var(--fq-running)}
+.fq-tlTag--success{background:color-mix(in srgb,var(--fq-done) 10%,transparent);color:var(--fq-done)}
+.fq-tlTag--warn{background:color-mix(in srgb,var(--fq-retry) 12%,transparent);color:var(--fq-retry)}
+.fq-tlTag--error{background:color-mix(in srgb,var(--fq-fail) 10%,transparent);color:var(--fq-fail)}
+.fq-tlTag--neutral{background:var(--fq-subtle);color:var(--fq-text-2)}
+.fq-tlTag--none{visibility:hidden}
+.fq-rawLog{margin-top:2px}
+.fq-rawLog summary{cursor:pointer;font-size:12px;color:var(--fq-text-3);border-radius:var(--fq-radius-xs)}
+.fq-rawLogLine{font-size:12px;line-height:18px;color:var(--fq-text-3);overflow-wrap:anywhere;margin-top:2px}
+.fq-efficiency{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:var(--fq-hairline) solid var(--fq-border-soft)}
+.fq-effTitle{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--fq-text-2)}
+.fq-effTitle .fq-fieldHint{font-weight:400}
+.fq-effList{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0}
+.fq-eff{min-width:0}
+.fq-eff dt{font-size:11px;line-height:16px;color:var(--fq-text-3)}
+.fq-eff dd{margin:0;font-size:13px;line-height:19px;font-weight:600;color:var(--fq-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fq-effSub{display:block;font-size:11px;line-height:16px;font-weight:400;color:var(--fq-text-3)}
+.fq-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 0;padding-top:14px;border-top:var(--fq-hairline) solid var(--fq-border-soft)}
 .fq-fact{min-width:0}
-.fq-fact dt{font-size:11px;color:var(--dsw-alias-label-secondary);margin-bottom:2px}
+.fq-fact dt{font-size:11px;color:var(--fq-text-3);margin-bottom:2px}
 .fq-fact dd{margin:0;font-size:12px;overflow-wrap:anywhere}
-.fq-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}
-.fq-sessionRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.fq-statusLine{display:flex;align-items:center;gap:6px;color:var(--dsw-alias-state-error-primary);font-weight:500}
-.fq-blocked{margin-top:14px;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--dsw-alias-state-error-primary);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-1)}
-.fq-blocked .fq-noticeIcon{color:var(--dsw-alias-state-error-primary)}
-.fq-blockedBody{min-width:0;display:flex;flex-direction:column;gap:4px}
-.fq-blockedBody strong{font-size:13px}
-.fq-errorText{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dsw-alias-state-error-primary);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
-.fq-blockedBody p{margin:0;color:var(--dsw-alias-label-secondary);line-height:1.6}
-.fq-confirm{margin-top:14px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;padding:12px 14px;background:var(--dsw-alias-bg-layer-2)}
+.fq-sessionRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.fq-sessionId{display:inline-block;padding:1px 6px;border-radius:var(--fq-radius-xs);background:var(--fq-subtle);font-family:var(--fq-mono);font-size:11px;line-height:17px;color:var(--fq-text-2)}
+.fq-copyBtn{width:24px;height:24px;min-height:24px;padding:0}
+.fq-copied{font-size:11px;color:var(--fq-done)}
+.fq-mono{font-family:var(--fq-mono);font-size:12px;overflow-wrap:anywhere}
+.fq-errorText{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fq-fail);font-family:var(--fq-mono);font-size:12px;line-height:1.5}
+.fq-blocked{display:flex;gap:10px;align-items:flex-start;border:var(--fq-hairline) solid color-mix(in srgb,var(--fq-fail) 30%,transparent);border-radius:var(--fq-radius-card);padding:12px 14px;background:color-mix(in srgb,var(--fq-fail) 6%,transparent)}
+.fq-blocked .fq-noticeIcon{color:var(--fq-fail)}
+.fq-blockedBody{min-width:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fq-blockedBody strong{font-size:13px;font-weight:600}
+.fq-blockedBody p{margin:0;color:var(--fq-text-2);font-size:12px;line-height:1.55}
+.fq-blocked .fq-btn{height:30px}
+.fq-confirm{border:var(--fq-hairline) solid var(--fq-border);border-radius:var(--fq-radius-card);padding:12px 14px;background:var(--fq-subtle)}
 .fq-confirm h4{margin:0 0 4px;font-size:13px;font-weight:600}
-.fq-confirm p{margin:0 0 10px;color:var(--dsw-alias-label-secondary);line-height:1.6}
-.fq-formRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.fq-cardHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-.fq-filterRow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.fq-filter{appearance:none;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:18px;padding:2px 9px;cursor:pointer}
-.fq-filter:hover{border-color:var(--dsw-alias-border-l2)}
-.fq-filter[aria-pressed="true"]{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary);font-weight:600}
-.fq-filter:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
-.fq-h3{margin:0;font-size:14px;font-weight:600}
-.fq-count{font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
-.fq-taskList{list-style:none;margin:0 2px 0 0;padding:0;display:flex;flex-direction:column;max-height:min(46vh,420px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2)}
-.fq-task{border-top:1px solid var(--dsw-alias-border-l1);padding:0}
-.fq-task:first-child{border-top:0}
-.fq-taskRow{display:flex;align-items:center;gap:10px;min-width:0}
-.fq-taskToggle{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:9px 0;cursor:pointer}
-.fq-taskToggle:hover .fq-taskTitle{color:var(--dsw-alias-brand-primary)}
-.fq-taskIndex{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
-.fq-task--done .fq-taskIndex{background:var(--dsw-alias-state-success-primary);border-color:var(--dsw-alias-state-success-primary);color:var(--dsw-alias-bg-base)}
-.fq-task--active .fq-taskIndex{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);font-weight:600}
-.fq-taskText{flex:1;min-width:0;display:flex;flex-direction:column}
-.fq-taskTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.fq-confirm p{margin:0 0 10px;color:var(--fq-text-2);font-size:12px;line-height:1.55}
+.fq-recoveryBlock{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:var(--fq-hairline) solid var(--fq-border-soft);font-size:12px}
+.fq-recoveryHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600}
+.fq-cardHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fq-queuePanel{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:280px}
+.fq-count{font-size:12px;color:var(--fq-text-3);font-variant-numeric:tabular-nums}
+.fq-filterRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;align-self:flex-start;padding:0;border:0;background:transparent}
+.fq-filter{appearance:none;border:0;border-radius:var(--fq-radius-sm);background:transparent;color:var(--fq-text-3);font:inherit;font-size:13px;line-height:20px;height:28px;padding:0 10px;cursor:pointer}
+.fq-filter:hover{background:var(--fq-hover);color:var(--fq-text)}
+.fq-filter[aria-pressed="true"]{background:var(--fq-hover);color:var(--fq-text);font-weight:500}
+.fq-filterCount{font-variant-numeric:tabular-nums;font-weight:400;color:var(--fq-text-3)}
+.fq-taskList{list-style:none;margin:0;padding:2px 0 0;display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-height:160px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l1,var(--fq-border-strong));--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l1,var(--fq-text-3))}
+.fq-task{border:0;border-radius:var(--fq-radius-sm);padding:0;background:transparent;transition:background .12s ease}
+.fq-task:hover,.fq-task:has(.fq-taskDetail),.fq-task--active,.fq-task--current{background:var(--fq-subtle)}
+.fq-taskRow{display:flex;align-items:center;gap:2px;min-width:0;padding:0 2px 0 0}
+.fq-taskToggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;border-radius:var(--fq-radius-sm);background:transparent;color:inherit;font:inherit;text-align:left;padding:7px 8px;cursor:pointer}
+.fq-taskIndex{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:0;background:transparent;color:var(--fq-text-3);font-size:11px;font-variant-numeric:tabular-nums}
+.fq-task--done .fq-taskIndex{color:var(--fq-done)}
+.fq-task--active .fq-taskIndex{color:var(--fq-running);font-weight:600}
+.fq-taskText{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.fq-taskTitleLine{display:flex;align-items:baseline;gap:6px;min-width:0}
+.fq-taskId{flex:none;font-family:var(--fq-mono);font-size:11px;line-height:18px;color:var(--fq-text-3);font-weight:400}
+.fq-taskCurrentTag{flex:none;font-size:11px;line-height:16px;padding:0 5px;border-radius:var(--fq-radius-xs);background:var(--fq-panel);color:var(--fq-text-2);border:var(--fq-hairline) solid var(--fq-border)}
+.fq-taskTitle{display:block;min-width:0;flex:0 1 auto;font-size:13px;line-height:20px;font-weight:500;color:var(--fq-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fq-task--upcoming .fq-taskTitle{font-weight:400}
-.fq-taskSub{font-size:11px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
-.fq-taskState{flex:none;font-size:11px;color:var(--dsw-alias-label-secondary)}
-.fq-task--active .fq-taskState{color:var(--dsw-alias-label-primary);font-weight:600}
-.fq-task--done .fq-taskState{color:var(--dsw-alias-label-primary)}
-.fq-chev{flex:none;color:var(--dsw-alias-label-secondary);transition:transform .15s ease}
-.fq-taskToggle[aria-expanded="true"] .fq-chev{transform:rotate(180deg)}
-.fq-taskDetail{margin:0 0 12px 34px;padding:10px 12px;border-radius:9px;background:var(--dsw-alias-bg-layer-2)}
-.fq-detailLabel{font-size:11px;color:var(--dsw-alias-label-secondary)}
-.fq-pre{margin:4px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:12px;line-height:1.65}
-.fq-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}
+.fq-task--waiting .fq-taskTitle{font-weight:400;color:var(--fq-text-2)}
+.fq-task--done .fq-taskTitle{font-weight:400;color:var(--fq-text-2)}
+.fq-taskSub{font-size:12px;line-height:18px;color:var(--fq-text-3);overflow-wrap:anywhere}
+.fq-taskNote{color:var(--fq-text-2)}
+.fq-taskState{flex:none;display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;background:var(--fq-subtle);font-size:11px;line-height:17px;color:var(--fq-text-3);white-space:nowrap}
+.fq-taskState--active{background:color-mix(in srgb,var(--fq-running) 10%,transparent);color:var(--fq-running);font-weight:500}
+.fq-taskState--done{background:transparent;color:var(--fq-text-3)}
+.fq-taskState--deferred{background:color-mix(in srgb,var(--fq-retry) 12%,transparent);color:var(--fq-retry);font-weight:500}
+.fq-taskState--waiting{background:var(--fq-subtle);color:var(--fq-text-3)}
+.fq-taskState--upcoming{background:transparent;color:var(--fq-text-3)}
+.fq-task--deferred .fq-taskTitle{color:var(--fq-text)}
+.fq-chev{flex:none;color:var(--fq-text-3);transition:transform .15s ease}
+.fq-taskToggle[aria-expanded="true"] .fq-chev,.fq-fold details[open]>summary .fq-chev{transform:rotate(180deg)}
+.fq-taskAction{flex:none;width:28px;min-height:28px;height:28px;padding:0;gap:0;overflow:hidden;font-size:0;opacity:0;color:var(--fq-text-3);background:transparent;border-color:transparent}
+.fq-task:hover .fq-taskAction,.fq-task:focus-within .fq-taskAction{opacity:1}
+.fq-taskAction:hover:not(:disabled){background:var(--fq-hover);color:var(--fq-text)}
+.fq-taskDetail{margin:0 8px 10px 36px;padding:10px 12px;border:var(--fq-hairline) solid var(--fq-border-soft);border-radius:var(--fq-radius-sm);background:var(--fq-panel)}
+.fq-detailLabel{font-size:12px;color:var(--fq-text-3)}
+.fq-pre{margin:4px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:13px;line-height:1.6}
+.fq-code{font-family:var(--fq-mono);font-size:12px}
 .fq-evidence{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:2px 0 8px}
-.fq-taskFoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--dsw-alias-label-secondary);font-size:12px;margin-top:4px}
-.fq-muted{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6;margin:8px 0 0}
-.fq-tabRow{display:flex;gap:4px;border-bottom:1px solid var(--dsw-alias-border-l1);margin:14px 0 14px}
-.fq-tab{appearance:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-weight:500;padding:6px 10px 8px;margin-bottom:-1px;cursor:pointer}
-.fq-tab[aria-selected="true"]{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary)}
+.fq-taskFoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--fq-text-3);font-size:12px;margin-top:4px}
+.fq-muted{color:var(--fq-text-3);font-size:12px;line-height:1.5;margin:0}
 .fq-form{display:flex;flex-direction:column;gap:10px}
-.fq-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.fq-formRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.fq-page input[type="checkbox"]{flex:none;appearance:none;width:16px;height:16px;margin:0;border:var(--fq-hairline) solid var(--fq-border-strong);border-radius:var(--fq-radius-xs);background:var(--fq-panel);display:inline-grid;place-content:center;cursor:pointer}
+.fq-page input[type="checkbox"]::before{content:'';width:9px;height:5px;border-left:2px solid var(--fq-primary-fg);border-bottom:2px solid var(--fq-primary-fg);transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform .1s ease}
+.fq-page input[type="checkbox"]:checked{background:var(--fq-primary-bg);border-color:var(--fq-primary-bg)}
+.fq-page input[type="checkbox"]:checked::before{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.fq-page input[type="checkbox"]:disabled{opacity:.4;cursor:not-allowed}
+.fq-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 12px}
 .fq-fields>*{min-width:0}
-.fq-task>.fq-form{padding:8px 12px 16px}
-.fq-field{display:flex;flex-direction:column;gap:4px}
+.fq-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fq-fieldLabel{font-size:13px;line-height:20px;font-weight:500;color:var(--fq-text)}
+.fq-fieldHint{font-size:12px;color:var(--fq-text-3);line-height:1.5}
+.fq-input,.fq-textarea,.fq-select{width:100%;border:var(--fq-hairline) solid var(--fq-border-strong);border-radius:var(--fq-radius-control);background:var(--fq-panel-input);color:var(--fq-text);font:inherit;font-size:13px;line-height:1.5;padding:0 10px;height:34px}
+.fq-textarea{height:auto;min-height:100px;padding:7px 10px;resize:vertical}
+.fq-select{min-height:34px;padding-right:24px}
+.fq-input::placeholder,.fq-textarea::placeholder{color:var(--fq-text-3);opacity:1}
+.fq-textarea--code{font-family:var(--fq-mono);font-size:12px;min-height:180px;tab-size:2}
+.fq-tabRow{display:flex;gap:4px;border-bottom:var(--fq-hairline) solid var(--fq-border);margin:12px 0}
+.fq-tab{appearance:none;border:0;border-bottom:2px solid transparent;border-radius:var(--fq-radius-xs) var(--fq-radius-xs) 0 0;background:transparent;color:var(--fq-text-3);font:inherit;font-size:13px;font-weight:500;padding:6px 8px 8px;margin-bottom:-1px;cursor:pointer}
+.fq-tab:hover{color:var(--fq-text)}
+.fq-tab[aria-selected="true"]{color:var(--fq-text);border-bottom-color:var(--fq-primary-bg)}
 .fq-editForm{display:flex;flex-direction:column;gap:10px}
 .fq-editHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .fq-editForm .fq-textarea{min-height:120px}
-.fq-fieldLabel{font-size:12px;font-weight:500}
-.fq-fieldHint{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.5}
-.fq-input,.fq-textarea,.fq-select{width:100%;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;padding:7px 9px;line-height:1.55}
-.fq-select{min-height:34px}
-.fq-input::placeholder,.fq-textarea::placeholder{color:var(--dsw-alias-label-secondary);opacity:.75}
-.fq-textarea{resize:vertical;min-height:100px}
-.fq-textarea--code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;min-height:180px;tab-size:2}
-.fq-summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+.fq-task>.fq-form{padding:8px 12px 16px}
+.fq-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:500;color:var(--fq-text-2)}
+.fq-summary:hover{color:var(--fq-text)}
 .fq-summary::-webkit-details-marker{display:none}
 .fq-fold{padding:0}
-.fq-foldBody{padding:0 20px 18px}
-.fq-foldHead{padding:16px 20px}
-.fq-fold[open] .fq-chev{transform:rotate(180deg)}
-.fq-addFold{margin-top:0}
-.fq-help{border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);margin-top:18px}
-.fq-helpSummary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;font-weight:600;border-radius:14px}
-.fq-helpSummary::-webkit-details-marker{display:none}
-.fq-helpSummary span{display:inline-flex;align-items:center;gap:8px}
-.fq-helpBody{padding:0 20px 18px;color:var(--dsw-alias-label-secondary);line-height:1.65}
-.fq-helpBody p{margin:0 0 8px}
-.fq-helpBody ul{margin:0 0 8px;padding-left:18px}
-.fq-helpBody li{margin:3px 0}
-.fq-help[open] .fq-chev{transform:rotate(180deg)}
-.fq-help pre{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:10px 12px;background:var(--dsw-alias-bg-base)}
-.fq-footer{margin-top:18px;color:var(--dsw-alias-label-secondary);font-size:11px}
-.fq-emptyIcon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-brand-primary);margin-bottom:10px}
-.fq-workspaceEmpty{display:flex;align-items:center;justify-content:center;min-height:240px;color:var(--dsw-alias-label-secondary);text-align:center}
-.fq-help .fq-code{margin:0 0 8px}
-.fq-sep{border:0;border-top:1px solid var(--dsw-alias-border-l1);margin:6px 0}
-.fq-fallback{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.fq-scope{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-2);display:flex;flex-direction:column;gap:4px}
-.fq-summaryGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:820px){
-  .fq-grid{grid-template-columns:minmax(0,1fr);gap:16px}
-  .fq-workspaceList{flex-direction:row;overflow-x:auto;padding-bottom:2px}
-  .fq-ws{flex:0 0 210px}
-  .fq-sideNote{margin-top:6px}
-  .fq-facts{grid-template-columns:1fr 1fr}
+.fq-foldHead{padding:12px 0}
+.fq-foldBody{padding:0 0 16px;display:flex;flex-direction:column;gap:8px}
+.fq-helpBody p{margin:0 0 10px;font-size:13px;line-height:1.65}
+.fq-helpBody ul{margin:0 0 10px;padding-left:18px;color:var(--fq-text-2)}
+.fq-helpBody li{margin:4px 0;font-size:13px;line-height:1.65}
+.fq-helpBody pre{border:var(--fq-hairline) solid var(--fq-border);border-radius:var(--fq-radius-sm);padding:10px 12px;background:var(--fq-subtle);margin:0}
+.fq-sep{border:0;border-top:var(--fq-hairline) solid var(--fq-border-soft);margin:2px 0;width:100%}
+.fq-fallback{border:var(--fq-hairline) solid var(--fq-border);border-radius:var(--fq-radius-sm);padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--fq-panel)}
+.fq-scope{border:var(--fq-hairline) solid var(--fq-border-soft);border-radius:var(--fq-radius-sm);padding:10px 12px;background:var(--fq-subtle);display:flex;flex-direction:column;gap:4px}
+.fq-scope strong{font-size:12px;font-weight:600;color:var(--fq-text-2)}
+.fq-emptyIcon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--fq-radius-sm);background:var(--fq-subtle);color:var(--fq-text-3);margin-bottom:8px}
+.fq-workspaceEmpty{display:flex;align-items:center;justify-content:center;min-height:240px;color:var(--fq-text-3);text-align:center;font-size:13px}
+.fq-loadingState{display:flex;align-items:center;justify-content:center;gap:8px;padding:36px 0;color:var(--fq-text-3);font-size:13px}
+.fq-insertPosition{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;font-weight:500;color:var(--fq-text-2)}
+.fq-emptyPanel{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:760px;padding:20px 0}
+.fq-emptyPanel .fq-headline{margin:0;font-size:16px;line-height:24px;font-weight:600}
+.fq-emptyPanel .fq-form{width:100%}
+.fq-emptyPanel .fq-tabRow{margin:8px 0}
+.fq-drawerLayer{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end}
+.fq-drawerBackdrop{position:absolute;inset:0;background:var(--fq-mask)}
+.fq-drawer{position:relative;display:flex;flex-direction:column;width:min(600px,100vw);height:100%;min-width:0;background:var(--fq-panel-strong);border-left:var(--fq-hairline) solid var(--fq-border-control);color:var(--fq-text);font-family:var(--fq-font);font-size:14px;line-height:1.5}
+.fq-drawerHead{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 24px 12px;padding-top:calc(16px + var(--dsh-frame-top-clearance,0px));border-bottom:var(--fq-hairline) solid var(--fq-border)}
+.fq-drawerTitle{margin:0;font-size:16px;line-height:24px;font-weight:500}
+.fq-drawerSub{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--fq-text-3)}
+.fq-setNav{flex:none;display:flex;gap:4px;overflow-x:auto;padding:8px 24px;border-bottom:var(--fq-hairline) solid var(--fq-border);background:var(--fq-bg)}
+.fq-setNavBtn{appearance:none;border:0;border-radius:var(--fq-radius-sm);background:transparent;color:var(--fq-text-3);font:inherit;font-size:13px;line-height:20px;font-weight:500;height:28px;padding:0 10px;white-space:nowrap;cursor:pointer}
+.fq-setNavBtn:hover{background:var(--fq-hover);color:var(--fq-text)}
+.fq-drawerForm{flex:1;min-height:0;display:flex;flex-direction:column}
+.fq-drawerBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 24px 24px;display:flex;flex-direction:column;gap:16px}
+.fq-drawerFoot{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 24px;border-top:var(--fq-hairline) solid var(--fq-border);background:var(--fq-panel-strong)}
+.fq-setGroup{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;border-bottom:var(--fq-hairline) solid var(--fq-border);scroll-margin-top:12px}
+.fq-setGroup:last-of-type{border-bottom:0;padding-bottom:4px}
+.fq-setGroupTitle{margin:0;font-size:14px;line-height:22px;font-weight:600}
+.fq-subTitle{font-size:13px;line-height:20px;font-weight:600}
+.fq-dirtyHint{margin-left:auto;font-size:12px;color:var(--fq-retry)}
+.fq-confirmLayer{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--fq-mask)}
+.fq-confirmBox{width:min(360px,100%);display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--fq-panel);border:var(--fq-hairline) solid var(--fq-border-strong);border-radius:var(--fq-radius-card)}
+.fq-confirmBox h4{margin:0;font-size:15px;line-height:22px;font-weight:600}
+.fq-confirmBox p{margin:0;font-size:13px;line-height:1.6;color:var(--fq-text-2)}
+.fq-helpDrawer{width:min(560px,100vw)}
+@media (max-width:900px){
+  .fq-currentMetaGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fq-lead{display:none}
 }
-@media (max-width:520px){
-  .fq-shell{padding:20px 14px 40px}
-  .fq-card{padding:14px}
-  .fq-facts{grid-template-columns:1fr}
-  .fq-taskDetail{margin-left:0}
+@media (max-width:860px){
+  .fq-page{display:block;height:100%;overflow-y:auto;overflow-x:hidden}
+  .fq-topbar{position:sticky;top:0;z-index:10;padding:10px 16px;padding-top:calc(10px + var(--dsh-frame-top-clearance,0px));background:var(--fq-bg)}
+  .fq-shell{display:block;padding:0 16px 24px}
+  .fq-grid{display:flex;flex-direction:column;gap:0}
+  .fq-side{display:block;overflow:visible;padding:12px 0;border-right:0;border-bottom:var(--fq-hairline) solid var(--fq-border)}
+  .fq-searchWrap{margin:0 0 8px;max-width:320px}
+  .fq-workspaceList{flex-direction:row;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .fq-ws{flex:0 0 220px}
+  .fq-sideNote{margin:8px 8px 0}
+  .fq-footer{margin:10px 8px 0}
+  .fq-main{overflow:visible;padding:0}
+  .fq-queuePanel{flex:none;min-height:0}
+  .fq-taskList{flex:none;min-height:0;overflow:visible}
+  .fq-taskAction{opacity:1;width:auto;padding:0 8px;gap:6px;font-size:12px;height:28px}
+  .fq-drawer{width:100%}
   .fq-actions{justify-content:flex-start}
-  .fq-foldHead{padding:14px 14px}
-  .fq-foldBody{padding:0 14px 14px}
-  .fq-helpSummary,.fq-helpBody{padding-left:14px;padding-right:14px}
 }
+@media (max-width:560px){
+  .fq-title{font-size:20px}
+  .fq-topbar{flex-wrap:wrap;gap:8px}
+  .fq-topbarRight{flex:1 1 100%;justify-content:flex-start}
+  .fq-statusText{margin-right:0}
+  .fq-currentMetaGrid,.fq-facts{grid-template-columns:minmax(0,1fr)}
+  .fq-currentCell--wide{grid-column:auto}
+  .fq-currentToggle{margin-left:0}
+  .fq-timelineItem{grid-template-columns:54px 72px minmax(0,1fr)}
+  .fq-timelineSession{grid-column:2 / -1;justify-self:start}
+  .fq-taskRow{flex-wrap:wrap}
+  .fq-taskToggle{flex:1 1 220px}
+  .fq-taskDetail{margin-left:0}
+  .fq-drawerHead,.fq-setNav,.fq-drawerBody,.fq-drawerFoot{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){.fq-spin{animation:none}.fq-progressFill{transition:none}.fq-chev{transition:none}.fq-task{transition:none}}
 `;
 
     function Icon({ name, size = 16, className }) {
@@ -901,6 +1311,23 @@ window.__ModuleLoader__.load({
           return h('svg', base, h('path', { d: 'M6 6l12 12M18 6L6 18' }));
         case 'queue':
           return h('svg', base, h('path', { d: 'M5 7h14M5 12h10M5 17h6' }), h('path', { d: 'M16 17h3M17.5 15.5V19' }));
+        case 'settings':
+          return h(
+            'svg',
+            base,
+            h('path', { d: 'M4 7h9M17 7h3M4 17h3M11 17h9' }),
+            h('circle', { cx: 15, cy: 7, r: 2.2 }),
+            h('circle', { cx: 9, cy: 17, r: 2.2 }),
+          );
+        case 'copy':
+          return h(
+            'svg',
+            base,
+            h('rect', { x: 9, y: 9, width: 10, height: 10, rx: 2 }),
+            h('path', { d: 'M5 15V6a2 2 0 0 1 2-2h9' }),
+          );
+        case 'search':
+          return h('svg', base, h('circle', { cx: 11, cy: 11, r: 6 }), h('path', { d: 'M20 20l-4.2-4.2' }));
         default:
           return null;
       }
@@ -917,7 +1344,9 @@ window.__ModuleLoader__.load({
       try {
         response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options });
       } catch (error) {
-        throw new Error(error && error.message ? error.message : String(error));
+        const wrapped = new Error(error && error.message ? error.message : String(error));
+        wrapped.network = true;
+        throw wrapped;
       }
       let body = null;
       try {
@@ -968,12 +1397,12 @@ window.__ModuleLoader__.load({
       if (!log?.length) return null;
       return h(
         'details',
-        null,
-        h('summary', null, t('recoveryLog')),
+        { className: 'fq-rawLog' },
+        h('summary', null, t('rawLogCount').replace('{n}', String(log.length))),
         log.map((entry, i) =>
           h(
             'div',
-            { key: i, style: { overflowWrap: 'anywhere' } },
+            { key: i, className: 'fq-rawLogLine' },
             formatClock(entry.time) + ' · ' + entry.action + ' ',
             entry.session
               ? h('button', { type: 'button', className: 'fq-link', onClick: () => open(entry.session) }, entry.session)
@@ -981,6 +1410,218 @@ window.__ModuleLoader__.load({
           ),
         ),
       );
+    }
+
+    function isoTime(ms) {
+      try {
+        return new Date(ms).toISOString();
+      } catch {
+        return '';
+      }
+    }
+
+    function timelineKindMeta(kind, t) {
+      const map = {
+        dispatch: ['timelineKindDispatch', 'info'],
+        retry: ['timelineKindRetry', 'info'],
+        switch: ['timelineKindSwitch', 'info'],
+        acceptance: ['timelineKindAcceptance', 'success'],
+        safe_pause: ['timelineKindSafePause', 'warn'],
+        manual_abort: ['timelineKindManualAbort', 'error'],
+        confirm: ['timelineKindConfirm', 'info'],
+        suspend: ['timelineKindSuspend', 'warn'],
+        health: ['timelineKindHealth', 'neutral'],
+        waiting: ['timelineKindWaiting', 'warn'],
+        manual_retry: ['timelineKindManualRetry', 'info'],
+      }[kind];
+      return map ? { label: t(map[0]), tone: map[1] } : null;
+    }
+
+    function timelineEntries(entries) {
+      const seen = new Set();
+      const list = [];
+      for (const entry of Array.isArray(entries) ? entries : []) {
+        if (!entry || typeof entry !== 'object' || typeof entry.action !== 'string') continue;
+        const time = Number(entry.time);
+        if (!Number.isFinite(time) || time <= 0) continue;
+        const key = [
+          time,
+          entry.task || '',
+          entry.generation ?? '',
+          entry.action,
+          entry.kind || '',
+          entry.session || '',
+          entry.reason || '',
+          entry.model || '',
+          entry.stage || '',
+          entry.attempts || '',
+        ].join('\u0000');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        list.push(entry);
+      }
+      return list.sort((a, b) => a.time - b.time);
+    }
+
+    function currentTimeline(q, current) {
+      if (!current) return [];
+      const list = [];
+      if (Array.isArray(q?.recovery?.log)) {
+        for (const entry of q.recovery.log) {
+          if (entry && (!entry.task || entry.task === current.id)) list.push(entry);
+        }
+      }
+      if (Array.isArray(current.log)) list.push(...current.log);
+      return timelineEntries(list);
+    }
+
+    function timelineNode(entries, t, open) {
+      const list = timelineEntries(entries);
+      if (!list.length) return null;
+      const shown = list.length > 40 ? list.slice(-40) : list;
+      return h(
+        'div',
+        { className: 'fq-timelineWrap' },
+        h(
+          'div',
+          { className: 'fq-timelineHead' },
+          h('span', { className: 'fq-subTitle' }, t('timelineTitle')),
+          list.length > shown.length
+            ? h('span', { className: 'fq-fieldHint' }, t('timelineTruncated').replace('{n}', String(shown.length)))
+            : null,
+        ),
+        h(
+          'ol',
+          { className: 'fq-timeline' },
+          ...shown.map((entry, index) => {
+            const meta = timelineKindMeta(entry.kind, t);
+            return h(
+              'li',
+              { key: index, className: 'fq-timelineItem', 'data-kind': entry.kind || undefined },
+              h(
+                'time',
+                { className: 'fq-timelineTime', dateTime: isoTime(entry.time) || undefined },
+                formatClock(entry.time),
+              ),
+              meta
+                ? h('span', { className: 'fq-tlTag fq-tlTag--' + meta.tone }, meta.label)
+                : h('span', { className: 'fq-tlTag fq-tlTag--none', 'aria-hidden': true }),
+              h('span', { className: 'fq-timelineText' }, entry.action),
+              entry.session
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'fq-link fq-timelineSession',
+                      title: entry.session,
+                      onClick: () => open(entry.session),
+                    },
+                    shortenSession(entry.session),
+                  )
+                : h('span', { className: 'fq-timelineSession' }),
+            );
+          }),
+        ),
+      );
+    }
+
+    function retryPlanFor(q, current, now, t) {
+      if (!q || q.phase !== 'retry_wait') return null;
+      if (!q.enabled) return { paused: true };
+      if (!Number.isFinite(now)) return null;
+      let at = null;
+      let attemptText = null;
+      if (q.recovery && Number.isFinite(q.recovery.at)) {
+        at = q.recovery.at;
+        attemptText = t('retryAttemptsLabel')
+          .replace('{used}', String(q.recovery.attempts ?? 0))
+          .replace('{total}', String(q.recovery.maxAttempts ?? 0));
+      } else if (current && Number.isFinite(current.waitUntil)) {
+        at = current.waitUntil;
+        const stage = current.plan?.stage;
+        if (stage) {
+          attemptText =
+            stage.label +
+            ' · ' +
+            t('retryStageAttempts')
+              .replace('{used}', String(stage.attemptsUsed || 0))
+              .replace('{total}', String(stage.attempts ?? 0));
+        }
+      }
+      if (!Number.isFinite(at)) return null;
+      const remainingMs = at - now;
+      const strategyLabel = q.recovery?.strategy
+        ? t(
+            {
+              replace: 'replaceSession',
+              resume: 'recovering',
+              inspect: 'inspect',
+              create: 'create',
+            }[q.recovery.strategy] || 'recovering',
+          )
+        : null;
+      const countText =
+        remainingMs > 0
+          ? t('nextRetry') +
+            ' ' +
+            formatClock(at) +
+            ' · ' +
+            t('retryCountdown').replace('{left}', formatCountdown(remainingMs))
+          : t('retryDueNow');
+      return { paused: false, at, remainingMs, attemptText, strategyLabel, countText };
+    }
+
+    function efficiencyFor(q, summary, current, now) {
+      if (!q || !summary || !(summary.done > 0)) return null;
+      const entries = (Array.isArray(q.history) ? q.history : []).filter((item) => item && typeof item.id === 'string');
+      const validDurations = entries
+        .map((item) => item.durationMs)
+        .filter((value) => typeof value === 'number' && Number.isFinite(value) && value > 0);
+      const avgMs = validDurations.length
+        ? validDurations.reduce((total, value) => total + value, 0) / validDurations.length
+        : null;
+
+      const validFinished = entries.filter(
+        (item) => typeof item.finished === 'number' && Number.isFinite(item.finished),
+      );
+      const missingFinished = Math.max(0, summary.done - validFinished.length);
+      let recentHour = null;
+      if (Number.isFinite(now) && missingFinished === 0) {
+        recentHour = validFinished.filter((item) => item.finished <= now && now - item.finished <= 3600000).length;
+      }
+
+      const reliableDone = entries.filter(
+        (item) =>
+          Number.isInteger(item.generation) &&
+          Number.isInteger(item.takeovers) &&
+          typeof item.remote === 'boolean' &&
+          typeof item.finished === 'number' &&
+          Number.isFinite(item.finished),
+      );
+      let rates = null;
+      if (summary.done > 0 && reliableDone.length === summary.done) {
+        const n = reliableDone.length;
+        const firstPass = reliableDone.filter(
+          (item) => (item.generation || 0) <= 1 && (item.takeovers || 0) === 0,
+        ).length;
+        const retried = reliableDone.filter((item) => (item.generation || 0) > 1 || (item.takeovers || 0) > 0).length;
+        const local = reliableDone.filter((item) => item.remote === false).length;
+        rates = { n, firstPass, retried, local };
+      }
+
+      const remaining = Math.max(0, summary.total - summary.done);
+      let estimate = null;
+      if (avgMs !== null && validDurations.length >= 3 && remaining > 0) {
+        const elapsedCurrent =
+          current && ['running', 'confirming', 'recovering'].includes(current.state)
+            ? Math.max(0, Number(current.elapsedMs) || 0)
+            : 0;
+        const ms = Math.max(0, remaining * avgMs - elapsedCurrent);
+        estimate = { ms, remaining, samples: validDurations.length, avgMs };
+      }
+
+      if (avgMs === null && recentHour === null && rates === null && estimate === null) return null;
+      return { avgMs, avgSamples: validDurations.length, recentHour, rates, estimate };
     }
 
     function formatClock(ms) {
@@ -1009,7 +1650,77 @@ window.__ModuleLoader__.load({
       const seconds = total % 60;
       if (minutes < 60) return minutes + 'm' + (seconds ? ' ' + seconds + 's' : '');
       const hours = Math.floor(minutes / 60);
-      return hours + 'h ' + (minutes % 60) + 'm';
+      const mins = minutes % 60;
+      if (hours < 24) return hours + 'h ' + mins + 'm';
+      const days = Math.floor(hours / 24);
+      const remHours = hours % 24;
+      return days + 'd ' + (remHours ? remHours + 'h ' : '') + mins + 'm';
+    }
+
+    function formatCountdown(ms) {
+      if (!Number.isFinite(ms)) return '';
+      const total = Math.max(0, Math.ceil(ms / 1000));
+      const minutes = Math.floor(total / 60);
+      const seconds = total % 60;
+      if (minutes >= 60) {
+        const hours = Math.floor(minutes / 60);
+        return hours + 'h ' + String(minutes % 60) + 'm';
+      }
+      return minutes + 'm ' + String(seconds).padStart(2, '0') + 's';
+    }
+
+    function shortenSession(id) {
+      const value = String(id || '');
+      if (value.length <= 12) return value;
+      return value.slice(0, 8) + '…' + value.slice(-4);
+    }
+
+    function isLongTitle(value) {
+      return String(value || '').length > 30;
+    }
+
+    function resolveDefaultModel(task, q) {
+      if (task?.modelSelection) return { selection: task.modelSelection, sourceKey: 'modelSourceTask' };
+      if (task?.plan?.stage?.modelSelection)
+        return { selection: task.plan.stage.modelSelection, sourceKey: 'modelSourceStage' };
+      if (q?.modelSelection) return { selection: q.modelSelection, sourceKey: 'modelSourceQueue' };
+      return { selection: null, sourceKey: 'modelSourceDsh' };
+    }
+
+    function workspaceStateClass(workspace) {
+      if (workspace.isExternal) return 'fq-ws--external';
+      if (!workspace.queue) return 'fq-ws--empty';
+      const tone = phaseTone(workspace);
+      if (tone === 'brand') return 'fq-ws--running';
+      if (tone === 'success') return 'fq-ws--done';
+      if (tone === 'error') return 'fq-ws--error';
+      if (tone === 'warn') return 'fq-ws--paused';
+      return 'fq-ws--idle';
+    }
+
+    function interventionsFor(q, summary, t) {
+      const list = [];
+      if (q.phase === 'blocked') {
+        if (q.pause?.kind === 'safety') list.push(t('intSafety'));
+        else if (q.pause?.kind !== 'system') list.push(t('intBlocked'));
+      }
+      if (q.phase === 'halted') list.push(t('intHalted'));
+      if (q.waiting) list.push(t('intWaiting'));
+      if (summary && summary.deferred > 0) list.push(t('intDeferred').replace('{n}', String(summary.deferred)));
+      return list;
+    }
+
+    function taskStateMeta(stateName, t) {
+      const info = {
+        done: ['taskStateDone', 'done'],
+        running: ['taskStateRunning', 'active'],
+        confirming: ['taskStateConfirming', 'active'],
+        recovering: ['taskStateRecovering', 'active'],
+        deferred: ['taskStateDeferred', 'deferred'],
+        waiting_dependency: ['taskStateWaiting', 'waiting'],
+        pending: ['taskStatePending', 'upcoming'],
+      }[stateName] || ['taskStatePending', 'upcoming'];
+      return { label: t(info[0]), rowState: info[1] };
     }
 
     function badgeTone(phase, enabled, waiting) {
@@ -1080,11 +1791,11 @@ window.__ModuleLoader__.load({
     }
 
     function Button(props) {
-      const { variant, icon, children, ...rest } = props;
+      const { variant, icon, children, className, ...rest } = props;
       const tone = variant === 'primary' ? ' fq-btn--primary' : variant === 'quiet' ? ' fq-btn--quiet' : '';
       return h(
         'button',
-        { type: 'button', className: 'fq-btn' + tone, ...rest },
+        { type: 'button', className: 'fq-btn' + tone + (className ? ' ' + className : ''), ...rest },
         icon ? h(Icon, { name: icon, size: 14 }) : null,
         children,
       );
@@ -1620,7 +2331,14 @@ window.__ModuleLoader__.load({
             )
           : null,
         saved ? h('p', { className: 'fq-muted' }, t('editSaved')) : null,
-        !history && task.log?.length ? recoveryLog(task.log, t, onOpenSession) : null,
+        !history && task.log?.length
+          ? h(
+              'div',
+              { className: 'fq-taskTimeline' },
+              timelineNode(task.log, t, onOpenSession),
+              recoveryLog(task.log, t, onOpenSession),
+            )
+          : null,
         confirmDelete
           ? h(
               'div',
@@ -1689,18 +2407,32 @@ window.__ModuleLoader__.load({
       return selection ? selection.provider + '\u0000' + selection.model : '';
     }
 
-    function QueueSettings({ q, t, pending, run, modelChoices = [], capabilities }) {
+    function QueueSettings({
+      q,
+      t,
+      pending,
+      run,
+      modelChoices = [],
+      capabilities,
+      onClose,
+      queueModelValue = '',
+      queueModelChoices = [],
+      onQueueModelChange,
+      notice,
+      onDismissNotice,
+    }) {
       const [draft, setDraft] = useState(() => JSON.parse(JSON.stringify(q.retry)));
       const [conf, setConf] = useState(() => JSON.parse(JSON.stringify(q.confirmation || q.confirmationDefaults)));
       const [un, setUn] = useState(() => JSON.parse(JSON.stringify(q.unattended || q.unattendedDefaults)));
       const [rules, setRules] = useState(q.rules);
+      const [confirmClose, setConfirmClose] = useState(false);
       const update = (key, value) => setDraft((old) => ({ ...old, [key]: value }));
       const updateConf = (key, value) => setConf((old) => ({ ...old, [key]: value }));
       const updateUn = (key, value) => setUn((old) => ({ ...old, [key]: value }));
       const toggle = (key, label) =>
         h(
           'label',
-          { className: 'fq-formRow' },
+          { key, className: 'fq-formRow' },
           h('input', { type: 'checkbox', checked: draft[key], onChange: (e) => update(key, e.target.checked) }),
           t(label),
         );
@@ -1768,8 +2500,35 @@ window.__ModuleLoader__.load({
         setUn((oldState) => ({ ...oldState, fallbacks: oldState.fallbacks.filter((_, i) => i !== index) }));
       }
 
-      function save(e) {
+      const dirty =
+        JSON.stringify(draft) !== JSON.stringify(q.retry) ||
+        JSON.stringify(conf) !== JSON.stringify(q.confirmation || q.confirmationDefaults) ||
+        JSON.stringify(un) !== JSON.stringify(q.unattended || q.unattendedDefaults) ||
+        rules !== q.rules;
+      function requestClose() {
+        if (pending) return;
+        if (dirty) setConfirmClose(true);
+        else if (onClose) onClose();
+      }
+      function discardAndClose() {
+        setConfirmClose(false);
+        if (onClose) onClose();
+      }
+      useEffect(() => {
+        if (!onClose || typeof window === 'undefined') return undefined;
+        function onKey(event) {
+          if (event.key !== 'Escape') return;
+          if (confirmClose) setConfirmClose(false);
+          else if (dirty) setConfirmClose(true);
+          else onClose();
+        }
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [dirty, confirmClose, onClose]);
+
+      async function save(e) {
         e.preventDefault();
+        if (pending) return;
         const retry = draft.enabled
           ? {
               ...draft,
@@ -1809,9 +2568,13 @@ window.__ModuleLoader__.load({
           dailyCloudLimit: Number(un.dailyCloudLimit),
           consecutiveFailures: Number(un.consecutiveFailures),
         };
-        run('settings', undefined, t('settingsSaved'), {
+        const ok = await run('settings', undefined, t('settingsSaved'), {
           settings: { retry, rules, confirmation, unattended },
         });
+        if (ok) {
+          setConfirmClose(false);
+          if (onClose) onClose();
+        }
       }
 
       const onFailureText = (value) =>
@@ -1949,241 +2712,407 @@ window.__ModuleLoader__.load({
         ),
       );
 
-      return h(
-        'details',
-        { className: 'fq-card' },
+      const groups = [
+        ['execution', 'groupExecution'],
+        ['model', 'groupModel'],
+        ['retry', 'groupRetry'],
+        ['unattended', 'groupUnattended'],
+        ['takeover', 'groupTakeover'],
+        ['limits', 'groupLimits'],
+      ];
+      function jumpTo(id) {
+        try {
+          const target = document.getElementById('fq-set-' + id);
+          if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start' });
+        } catch {}
+      }
+      const group = (id, titleKey, children) =>
         h(
-          'summary',
-          { className: 'fq-summary' },
-          h('span', null, t('settingsTitle')),
-          h(
-            'span',
-            { className: 'fq-muted' },
-            (q.unattended?.enabled ? t('unattendedTitle') + ' · ' : '') +
-              (q.retry.enabled && q.retry.maxAttempts
-                ? t('maxAttempts') + ' · ' + q.retry.maxAttempts
-                : t('disabledRetry')) +
-              (q.confirmation?.enabled ? ' · ' + t('confirmationTitle') : ''),
-          ),
-          h(Icon, { name: 'chevron', className: 'fq-chev' }),
+          'section',
+          { key: id, id: 'fq-set-' + id, className: 'fq-setGroup' },
+          h('h4', { className: 'fq-setGroupTitle' }, t(titleKey)),
+          ...children,
+        );
+      const executionSection = group('execution', 'groupExecution', [
+        h(
+          'label',
+          { key: 'rules', className: 'fq-field' },
+          h('span', { className: 'fq-fieldLabel' }, t('rulesTitle')),
+          h('textarea', {
+            className: 'fq-textarea',
+            maxLength: 8000,
+            value: rules,
+            onChange: (e) => setRules(e.target.value),
+            placeholder: t('rulesHint'),
+          }),
+        ),
+        h('hr', { key: 'sep-conf', className: 'fq-sep' }),
+        h('strong', { key: 'conf-title', className: 'fq-subTitle' }, t('confirmationTitle')),
+        h(
+          'label',
+          { key: 'conf-enabled', className: 'fq-formRow' },
+          h('input', {
+            type: 'checkbox',
+            checked: Boolean(conf.enabled),
+            onChange: (e) => updateConf('enabled', e.target.checked),
+          }),
+          t('confirmationEnabled'),
         ),
         h(
-          'form',
-          { className: 'fq-form', style: { marginTop: '14px' }, onSubmit: save },
-          h(
-            'label',
-            { className: 'fq-field' },
-            h('span', { className: 'fq-fieldLabel' }, t('rulesTitle')),
-            h('textarea', {
-              className: 'fq-textarea',
-              maxLength: 8000,
-              value: rules,
-              onChange: (e) => setRules(e.target.value),
-              placeholder: t('rulesHint'),
-            }),
-          ),
-          h('strong', null, t('autoRetryLabel')),
-          toggle('enabled', 'autoRetryLabel'),
-          draft.enabled
-            ? h(
+          'label',
+          { key: 'conf-tolerance', className: 'fq-formRow' },
+          h('input', {
+            type: 'checkbox',
+            checked: Boolean(conf.formatTolerance),
+            onChange: (e) => updateConf('formatTolerance', e.target.checked),
+          }),
+          t('formatToleranceLabel'),
+        ),
+        h(
+          'div',
+          { key: 'conf-numbers', className: 'fq-fields' },
+          number(t('confirmationTimeout'), conf.timeoutSeconds, 0, 3600, (v) => updateConf('timeoutSeconds', v)),
+          number(t('confirmationMaxAttempts'), conf.maxAttempts, 0, 1, (v) => updateConf('maxAttempts', v)),
+        ),
+        h('span', { key: 'conf-max-hint', className: 'fq-fieldHint' }, t('confirmationMaxHint')),
+        h('span', { key: 'conf-frozen-hint', className: 'fq-fieldHint' }, t('confirmationFrozenHint')),
+        q.confirm?.status
+          ? h(
+              'div',
+              { key: 'conf-status', className: 'fq-notice fq-notice--info' },
+              h(
                 'div',
-                { className: 'fq-form' },
-                h('div', { className: 'fq-fields' }, field('maxAttempts'), field('maxSameSessionFailures')),
-                count
-                  ? h(
-                      'div',
-                      { className: 'fq-fields' },
-                      ...delays.map((value, i) =>
-                        number(t('delaySeconds').replace('#', String(i + 1)), value, 1, 86400, (v) => {
-                          const next = delays.slice();
-                          next[i] = v;
-                          update('delaysSeconds', next);
-                        }),
-                      ),
-                    )
-                  : null,
-                toggle('autoReplaceSession', 'autoReplaceLabel'),
-                draft.autoReplaceSession ? field('maxSessionReplacements') : null,
-              )
-            : null,
-          field('idleTimeoutMinutes', 0, 1440),
-          h('span', { className: 'fq-fieldHint' }, t('settingsHint')),
-
-          h('hr', { className: 'fq-sep' }),
-          h('strong', null, t('confirmationTitle')),
-          h(
-            'label',
-            { className: 'fq-formRow' },
-            h('input', {
-              type: 'checkbox',
-              checked: Boolean(conf.enabled),
-              onChange: (e) => updateConf('enabled', e.target.checked),
-            }),
-            t('confirmationEnabled'),
-          ),
-          h(
-            'label',
-            { className: 'fq-formRow' },
-            h('input', {
-              type: 'checkbox',
-              checked: Boolean(conf.formatTolerance),
-              onChange: (e) => updateConf('formatTolerance', e.target.checked),
-            }),
-            t('formatToleranceLabel'),
-          ),
-          h(
-            'div',
-            { className: 'fq-fields' },
-            number(t('confirmationTimeout'), conf.timeoutSeconds, 0, 3600, (v) => updateConf('timeoutSeconds', v)),
-            number(t('confirmationMaxAttempts'), conf.maxAttempts, 0, 1, (v) => updateConf('maxAttempts', v)),
-          ),
-          h('span', { className: 'fq-fieldHint' }, t('confirmationMaxHint')),
-          h('span', { className: 'fq-fieldHint' }, t('confirmationFrozenHint')),
-          q.confirm?.status
-            ? h(
+                { className: 'fq-noticeBody' },
+                h(
+                  'div',
+                  { className: 'fq-noticeText' },
+                  t('phaseConfirming') +
+                    ' · ' +
+                    t('confirmUsedLabel') +
+                    ' ' +
+                    q.confirm.used +
+                    '/' +
+                    q.confirm.maxAttempts +
+                    ' · ' +
+                    (q.confirm.toolsMode === 'enforced' ? t('confirmToolsEnforced') : t('confirmToolsPromptOnly')),
+                ),
+              ),
+            )
+          : null,
+        q.confirm?.toolsMode === 'prompt-only'
+          ? h('span', { key: 'conf-prompt-only', className: 'fq-fieldHint' }, t('confirmationPromptOnly'))
+          : null,
+      ]);
+      const modelSection = group('model', 'groupModel', [
+        h(
+          'label',
+          { key: 'queue-model-label', className: 'fq-field', htmlFor: 'fq-queue-default-model' },
+          h('span', { className: 'fq-fieldLabel' }, t('queueDefaultModel')),
+          h('span', { className: 'fq-fieldHint' }, t('queueModelHint')),
+        ),
+        onQueueModelChange
+          ? h(
+              'select',
+              {
+                key: 'queue-model-select',
+                id: 'fq-queue-default-model',
+                className: 'fq-select',
+                value: queueModelValue,
+                disabled: Boolean(pending),
+                onChange: (event) => onQueueModelChange(event.target.value),
+              },
+              h('option', { value: '' }, t('queueModelDefaultOption')),
+              ...queueModelChoices.map((choice) => h('option', { key: choice.key, value: choice.key }, choice.label)),
+            )
+          : h(
+              'div',
+              { key: 'queue-model-static', className: 'fq-muted' },
+              q.modelSelection
+                ? q.modelSelection.provider + ' / ' + q.modelSelection.model
+                : t('queueModelDefaultOption'),
+            ),
+        h('span', { key: 'queue-model-immediate', className: 'fq-fieldHint' }, t('queueModelImmediateHint')),
+      ]);
+      const retrySection = group('retry', 'groupRetry', [
+        toggle('enabled', 'autoRetryLabel'),
+        draft.enabled
+          ? h(
+              'div',
+              { key: 'retry-fields', className: 'fq-form' },
+              h('div', { className: 'fq-fields' }, field('maxAttempts'), field('maxSameSessionFailures')),
+              count
+                ? h(
+                    'div',
+                    { className: 'fq-fields' },
+                    ...delays.map((value, i) =>
+                      number(t('delaySeconds').replace('#', String(i + 1)), value, 1, 86400, (v) => {
+                        const next = delays.slice();
+                        next[i] = v;
+                        update('delaysSeconds', next);
+                      }),
+                    ),
+                  )
+                : null,
+              toggle('autoReplaceSession', 'autoReplaceLabel'),
+              draft.autoReplaceSession ? field('maxSessionReplacements') : null,
+            )
+          : null,
+        field('idleTimeoutMinutes', 0, 1440),
+        h('span', { key: 'settings-hint', className: 'fq-fieldHint' }, t('settingsHint')),
+      ]);
+      const unattendedSection = group('unattended', 'groupUnattended', [
+        h(
+          'label',
+          { key: 'un-enabled', className: 'fq-formRow' },
+          h('input', {
+            type: 'checkbox',
+            checked: Boolean(un.enabled),
+            onChange: (e) => updateUn('enabled', e.target.checked),
+          }),
+          t('unattendedEnabled'),
+        ),
+        h('span', { key: 'un-exclusive', className: 'fq-fieldHint' }, t('policyExclusive')),
+        un.enabled
+          ? h(
+              'div',
+              { key: 'un-body', className: 'fq-form' },
+              h(
                 'div',
                 { className: 'fq-notice fq-notice--info' },
                 h(
                   'div',
                   { className: 'fq-noticeBody' },
-                  h(
-                    'div',
-                    { className: 'fq-noticeText' },
-                    t('phaseConfirming') +
-                      ' · ' +
-                      t('confirmUsedLabel') +
-                      ' ' +
-                      q.confirm.used +
-                      '/' +
-                      q.confirm.maxAttempts +
-                      ' · ' +
-                      (q.confirm.toolsMode === 'enforced' ? t('confirmToolsEnforced') : t('confirmToolsPromptOnly')),
-                  ),
+                  h('strong', { className: 'fq-noticeText' }, t('dependsWarningTitle')),
+                  h('span', { className: 'fq-fieldHint' }, t('dependsWarningBody')),
                 ),
-              )
-            : null,
-          q.confirm?.toolsMode === 'prompt-only'
-            ? h('span', { className: 'fq-fieldHint' }, t('confirmationPromptOnly'))
-            : null,
-
-          h('hr', { className: 'fq-sep' }),
-          h('strong', null, t('unattendedTitle')),
-          h(
-            'label',
-            { className: 'fq-formRow' },
-            h('input', {
-              type: 'checkbox',
-              checked: Boolean(un.enabled),
-              onChange: (e) => updateUn('enabled', e.target.checked),
-            }),
-            t('unattendedEnabled'),
-          ),
-          h('span', { className: 'fq-fieldHint' }, t('policyExclusive')),
-          un.enabled
-            ? h(
+              ),
+              h(
+                'label',
+                { className: 'fq-field' },
+                h('span', { className: 'fq-fieldLabel' }, t('onFailureLabel')),
+                h(
+                  'select',
+                  {
+                    className: 'fq-select',
+                    value: un.onFailure,
+                    onChange: (e) => updateUn('onFailure', e.target.value),
+                  },
+                  h('option', { value: 'stop' }, t('onFailureStop')),
+                  h('option', { value: 'defer' }, t('onFailureDefer')),
+                  h('option', { value: 'fallback_then_defer' }, t('onFailureFallback')),
+                ),
+              ),
+              h('strong', { className: 'fq-subTitle' }, t('primaryTitle')),
+              h(
                 'div',
-                { className: 'fq-form' },
-                h(
-                  'div',
-                  { className: 'fq-notice fq-notice--info' },
-                  h(
-                    'div',
-                    { className: 'fq-noticeBody' },
-                    h('strong', { className: 'fq-noticeText' }, t('dependsWarningTitle')),
-                    h('span', { className: 'fq-fieldHint' }, t('dependsWarningBody')),
-                  ),
+                { className: 'fq-fields' },
+                number(t('primaryAttempts'), un.primary.attempts, 1, 50, (v) =>
+                  updateUn('primary', { ...un.primary, attempts: v }),
                 ),
-                h(
-                  'label',
-                  { className: 'fq-field' },
-                  h('span', { className: 'fq-fieldLabel' }, t('onFailureLabel')),
-                  h(
-                    'select',
-                    {
-                      className: 'fq-select',
-                      value: un.onFailure,
-                      onChange: (e) => updateUn('onFailure', e.target.value),
-                    },
-                    h('option', { value: 'stop' }, t('onFailureStop')),
-                    h('option', { value: 'defer' }, t('onFailureDefer')),
-                    h('option', { value: 'fallback_then_defer' }, t('onFailureFallback')),
-                  ),
+                number(t('primaryMinutes'), un.primary.minutes, 0, 10080, (v) =>
+                  updateUn('primary', { ...un.primary, minutes: v }),
                 ),
-                h(
-                  'div',
-                  { className: 'fq-fields' },
-                  number(t('sessionMinutes'), un.sessionMinutes, 0, 10080, (v) => updateUn('sessionMinutes', v)),
-                  number(t('taskMinutes'), un.taskMinutes, 0, 10080, (v) => updateUn('taskMinutes', v)),
-                  number(t('inputMinutes'), un.inputMinutes, 0, 10080, (v) => updateUn('inputMinutes', v)),
-                  number(t('sameErrorLimit'), un.sameErrorLimit, 1, 50, (v) => updateUn('sameErrorLimit', v)),
-                  number(t('consecutiveFailures'), un.consecutiveFailures, 1, 100, (v) =>
-                    updateUn('consecutiveFailures', v),
-                  ),
+              ),
+            )
+          : null,
+      ]);
+      const takeoverSection = group(
+        'takeover',
+        'groupTakeover',
+        un.enabled
+          ? [
+              h('strong', { key: 'fb-title', className: 'fq-subTitle' }, t('fallbacksTitle')),
+              ...fallbackRows,
+              (un.fallbacks || []).length
+                ? null
+                : h('span', { key: 'fb-empty', className: 'fq-fieldHint' }, t('fallbackEmpty')),
+              h(
+                Button,
+                { key: 'add-fallback', icon: 'plus', disabled: !!pending, onClick: addFallback },
+                t('addFallback'),
+              ),
+              h(
+                'label',
+                { key: 'allow-cloud', className: 'fq-formRow' },
+                h('input', {
+                  type: 'checkbox',
+                  checked: Boolean(un.allowCloud),
+                  onChange: (e) => updateUn('allowCloud', e.target.checked),
+                }),
+                t('allowCloudLabel'),
+              ),
+              h('span', { key: 'allow-cloud-hint', className: 'fq-fieldHint' }, t('allowCloudHint')),
+              h(
+                'div',
+                { key: 'daily-cloud', className: 'fq-fields' },
+                number(t('dailyCloudLimit'), un.dailyCloudLimit, 0, 100000, (v) => updateUn('dailyCloudLimit', v)),
+              ),
+              h('span', { key: 'daily-cloud-hint', className: 'fq-fieldHint' }, t('dailyCloudLimitHint')),
+            ]
+          : [h('span', { key: 'takeover-inactive', className: 'fq-fieldHint' }, t('takeoverInactiveHint'))],
+      );
+      const limitsSection = group(
+        'limits',
+        'groupLimits',
+        un.enabled
+          ? [
+              h(
+                'div',
+                { key: 'limit-fields', className: 'fq-fields' },
+                number(t('sessionMinutes'), un.sessionMinutes, 0, 10080, (v) => updateUn('sessionMinutes', v)),
+                number(t('taskMinutes'), un.taskMinutes, 0, 10080, (v) => updateUn('taskMinutes', v)),
+                number(t('inputMinutes'), un.inputMinutes, 0, 10080, (v) => updateUn('inputMinutes', v)),
+                number(t('sameErrorLimit'), un.sameErrorLimit, 1, 50, (v) => updateUn('sameErrorLimit', v)),
+                number(t('consecutiveFailures'), un.consecutiveFailures, 1, 100, (v) =>
+                  updateUn('consecutiveFailures', v),
                 ),
-                h('strong', null, t('primaryTitle')),
-                h(
-                  'div',
-                  { className: 'fq-fields' },
-                  number(t('primaryAttempts'), un.primary.attempts, 1, 50, (v) =>
-                    updateUn('primary', { ...un.primary, attempts: v }),
-                  ),
-                  number(t('primaryMinutes'), un.primary.minutes, 0, 10080, (v) =>
-                    updateUn('primary', { ...un.primary, minutes: v }),
-                  ),
-                ),
-                h('strong', null, t('fallbacksTitle')),
-                ...fallbackRows,
-                (un.fallbacks || []).length ? null : h('span', { className: 'fq-fieldHint' }, t('fallbackEmpty')),
-                h(Button, { icon: 'plus', disabled: !!pending, onClick: addFallback }, t('addFallback')),
-                h(
-                  'label',
-                  { className: 'fq-formRow' },
-                  h('input', {
-                    type: 'checkbox',
-                    checked: Boolean(un.allowCloud),
-                    onChange: (e) => updateUn('allowCloud', e.target.checked),
-                  }),
-                  t('allowCloudLabel'),
-                ),
-                h('span', { className: 'fq-fieldHint' }, t('allowCloudHint')),
-                h(
-                  'div',
-                  { className: 'fq-fields' },
-                  number(t('dailyCloudLimit'), un.dailyCloudLimit, 0, 100000, (v) => updateUn('dailyCloudLimit', v)),
-                ),
-                h('span', { className: 'fq-fieldHint' }, t('dailyCloudLimitHint')),
-              )
-            : null,
+              ),
+            ]
+          : [h('span', { key: 'limits-inactive', className: 'fq-fieldHint' }, t('limitsInactiveHint'))],
+      );
 
-          h('hr', { className: 'fq-sep' }),
+      return h(
+        'div',
+        { className: 'fq-drawerLayer' },
+        h('div', { className: 'fq-drawerBackdrop', 'aria-hidden': true, onClick: requestClose }),
+        h(
+          'aside',
+          {
+            className: 'fq-drawer',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': t('settingsTitle'),
+            tabIndex: -1,
+          },
           h(
-            'div',
-            { className: 'fq-scope' },
-            h('strong', null, t('effectiveScopeTitle')),
-            ...previewLines.map((line, i) => h('div', { key: i, className: 'fq-fieldHint' }, line)),
-            capLine ? h('div', { className: 'fq-fieldHint' }, capLine) : null,
+            'header',
+            { className: 'fq-drawerHead' },
+            h(
+              'div',
+              null,
+              h('h2', { className: 'fq-drawerTitle' }, t('settingsTitle')),
+              h('p', { className: 'fq-drawerSub' }, t('settingsDrawerHint')),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'fq-btn fq-btn--quiet fq-btn--icon',
+                onClick: requestClose,
+                disabled: Boolean(pending),
+                autoFocus: true,
+                'aria-label': t('closeSettings'),
+                title: t('closeSettings'),
+              },
+              h(Icon, { name: 'x', size: 16 }),
+            ),
           ),
           h(
-            'div',
-            { className: 'fq-formRow' },
-            h(Button, { type: 'submit', variant: 'primary', disabled: !!pending }, t('saveSettings')),
-            h(Button, { disabled: !!pending, onClick: () => setDraft(q.retryDefaults) }, t('resetRetry')),
-            h(
-              Button,
-              {
-                variant: 'quiet',
-                disabled: !!pending,
-                onClick: () => {
-                  setDraft(JSON.parse(JSON.stringify(q.retry)));
-                  setConf(JSON.parse(JSON.stringify(q.confirmation || q.confirmationDefaults)));
-                  setUn(JSON.parse(JSON.stringify(q.unattended || q.unattendedDefaults)));
-                  setRules(q.rules);
+            'nav',
+            { className: 'fq-setNav', 'aria-label': t('settingsNavLabel') },
+            ...groups.map(([id, key]) =>
+              h(
+                'button',
+                {
+                  key: id,
+                  type: 'button',
+                  className: 'fq-setNavBtn',
+                  onClick: () => jumpTo(id),
                 },
-              },
-              t('undoSettings'),
+                t(key),
+              ),
+            ),
+          ),
+          h(
+            'form',
+            { className: 'fq-drawerForm', onSubmit: save },
+            h(
+              'div',
+              { className: 'fq-drawerBody' },
+              notice
+                ? h(Notice, {
+                    kind: notice.kind,
+                    text: notice.text,
+                    detail: notice.detail,
+                    t,
+                    onDismiss: onDismissNotice,
+                  })
+                : null,
+              executionSection,
+              modelSection,
+              retrySection,
+              unattendedSection,
+              takeoverSection,
+              limitsSection,
+              h(
+                'div',
+                { className: 'fq-scope' },
+                h('strong', null, t('effectiveScopeTitle')),
+                ...previewLines.map((line, i) => h('div', { key: i, className: 'fq-fieldHint' }, line)),
+                capLine ? h('div', { className: 'fq-fieldHint' }, capLine) : null,
+              ),
+            ),
+            h(
+              'footer',
+              { className: 'fq-drawerFoot' },
+              h(
+                Button,
+                { type: 'submit', variant: 'primary', disabled: Boolean(pending) },
+                pending === 'settings' ? t('needing') : t('saveSettings'),
+              ),
+              h(
+                Button,
+                {
+                  disabled: Boolean(pending),
+                  onClick: () => setDraft(JSON.parse(JSON.stringify(q.retryDefaults))),
+                },
+                t('resetRetry'),
+              ),
+              h(
+                Button,
+                {
+                  variant: 'quiet',
+                  disabled: Boolean(pending),
+                  onClick: () => {
+                    setDraft(JSON.parse(JSON.stringify(q.retry)));
+                    setConf(JSON.parse(JSON.stringify(q.confirmation || q.confirmationDefaults)));
+                    setUn(JSON.parse(JSON.stringify(q.unattended || q.unattendedDefaults)));
+                    setRules(q.rules);
+                  },
+                },
+                t('undoSettings'),
+              ),
+              dirty ? h('span', { className: 'fq-dirtyHint' }, t('unsavedTitle')) : null,
             ),
           ),
         ),
+        confirmClose
+          ? h(
+              'div',
+              { className: 'fq-confirmLayer' },
+              h(
+                'div',
+                {
+                  className: 'fq-confirmBox',
+                  role: 'alertdialog',
+                  'aria-modal': 'true',
+                  'aria-label': t('unsavedTitle'),
+                },
+                h('h4', null, t('unsavedTitle')),
+                h('p', null, t('unsavedBody')),
+                h(
+                  'div',
+                  { className: 'fq-formRow' },
+                  h(
+                    Button,
+                    { variant: 'primary', autoFocus: true, onClick: () => setConfirmClose(false) },
+                    t('unsavedKeep'),
+                  ),
+                  h(Button, { onClick: discardAndClose }, t('unsavedDiscard')),
+                ),
+              ),
+            )
+          : null,
       );
     }
 
@@ -2254,7 +3183,14 @@ window.__ModuleLoader__.load({
       return h(
         'form',
         { className: 'fq-form', onSubmit: submit },
-        afterId ? h('strong', null, t('insertAfter') + ' · ' + afterId) : null,
+        afterId
+          ? h(
+              'div',
+              { className: 'fq-insertPosition' },
+              h(Icon, { name: 'plus', size: 13 }),
+              t('insertPosition').replace('{id}', afterId),
+            )
+          : null,
         h(
           'div',
           { className: 'fq-fields' },
@@ -2349,23 +3285,7 @@ window.__ModuleLoader__.load({
       retryPending,
     }) {
       const stateName = task.state || state || (history ? 'done' : 'pending');
-      const label = t(
-        {
-          done: 'taskStateDone',
-          running: 'taskStateRunning',
-          confirming: 'taskStateConfirming',
-          recovering: 'taskStateRecovering',
-          deferred: 'taskStateDeferred',
-          waiting_dependency: 'taskStateWaiting',
-          pending: 'taskStatePending',
-        }[stateName] || 'taskStatePending',
-      );
-      const rowState =
-        stateName === 'done'
-          ? 'done'
-          : ['running', 'confirming', 'recovering'].includes(stateName)
-            ? 'active'
-            : 'upcoming';
+      const { label, rowState } = taskStateMeta(stateName, t);
       const editable =
         !q.legacy &&
         (stateName === 'deferred' ||
@@ -2377,7 +3297,7 @@ window.__ModuleLoader__.load({
       else if (history) session = history.session;
       else if (task.suspend?.session) session = task.suspend.session;
       const stage = task.plan?.stage;
-      const subParts = [task.id];
+      const subParts = [];
       if (task.evidence) subParts.push(task.evidence);
       if (task.dependsOn?.length) subParts.push(t('dependenciesLabel') + ': ' + task.dependsOn.join(','));
       const metaParts = [];
@@ -2404,9 +3324,14 @@ window.__ModuleLoader__.load({
       if (stateName === 'running' && task.nextAction) metaParts.push(t('nextActionLabel') + ': ' + task.nextAction);
       if (task.takeovers) metaParts.push(t('takeoversLabel') + ': ' + task.takeovers);
       const canSelect = stateName === 'deferred' && Boolean(onSelectRetry);
+      const isCurrent = index === q.cursor;
+      const metaLine = [...subParts, ...metaParts].join(' · ');
       return h(
         'li',
-        { className: 'fq-task fq-task--' + rowState },
+        {
+          className: 'fq-task fq-task--' + rowState + (isCurrent ? ' fq-task--current' : ''),
+          'data-fq-current': isCurrent ? 'true' : undefined,
+        },
         h(
           'div',
           { className: 'fq-taskRow' },
@@ -2434,27 +3359,52 @@ window.__ModuleLoader__.load({
             h(
               'span',
               { className: 'fq-taskText' },
-              h('span', { className: 'fq-taskTitle' }, task.title || task.id),
-              h('span', { className: 'fq-taskSub' }, subParts.join(' · ')),
-              metaParts.length ? h('span', { className: 'fq-taskSub' }, metaParts.join(' · ')) : null,
+              h(
+                'span',
+                { className: 'fq-taskTitleLine' },
+                h('code', { className: 'fq-taskId' }, task.id),
+                task.title && task.title !== task.id
+                  ? h('span', { className: 'fq-taskTitle', title: task.title }, task.title)
+                  : null,
+                isCurrent ? h('span', { className: 'fq-taskCurrentTag' }, t('taskCurrent')) : null,
+              ),
+              metaLine ? h('span', { className: 'fq-taskSub' }, metaLine) : null,
               task.suspend?.question
-                ? h('span', { className: 'fq-taskSub' }, t('suspendQuestionLabel') + ': ' + task.suspend.question)
+                ? h(
+                    'span',
+                    { className: 'fq-taskSub fq-taskNote' },
+                    t('suspendQuestionLabel') + ': ' + task.suspend.question,
+                  )
                 : null,
               task.conflict ? h('span', { className: 'fq-taskSub fq-errorText' }, t('taskConflictLabel')) : null,
             ),
-            h('span', { className: 'fq-taskState' }, label),
+            h('span', { className: 'fq-taskState fq-taskState--' + rowState }, label),
             h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
           ),
           onInsert
             ? h(
                 Button,
-                { icon: 'plus', variant: 'quiet', onClick: onInsert, 'aria-label': t('insertAfter') + ' ' + task.id },
+                {
+                  icon: 'plus',
+                  variant: 'quiet',
+                  className: 'fq-taskAction',
+                  title: t('insertTask'),
+                  onClick: onInsert,
+                  'aria-label': t('insertAfter') + ' ' + task.id,
+                },
                 t('insertTask'),
               )
             : null,
         ),
         insertForm,
-        expanded && history ? recoveryLog(history.log, t, onOpenSession) : null,
+        expanded && history && history.log?.length
+          ? h(
+              'div',
+              { className: 'fq-taskTimeline' },
+              timelineNode(history.log, t, onOpenSession),
+              recoveryLog(history.log, t, onOpenSession),
+            )
+          : null,
         expanded
           ? h(TaskDetail, {
               workspaceId,
@@ -2498,6 +3448,12 @@ window.__ModuleLoader__.load({
       const [expandedTask, setExpandedTask] = useState(null);
       const [modelCatalog, setModelCatalog] = useState(null);
       const [permissionCatalog, setPermissionCatalog] = useState(null);
+      const [settingsOpen, setSettingsOpen] = useState(false);
+      const [helpOpen, setHelpOpen] = useState(false);
+      const [sideSearch, setSideSearch] = useState('');
+      const [copiedSession, setCopiedSession] = useState(null);
+      const [locatedFor, setLocatedFor] = useState(null);
+      const [nameExpanded, setNameExpanded] = useState(false);
 
       useEffect(() => {
         let alive = true;
@@ -2578,7 +3534,39 @@ window.__ModuleLoader__.load({
         setPlanText('');
         setTaskFilter('all');
         setSelectedRetry([]);
+        setSettingsOpen(false);
+        setNameExpanded(false);
+        setCopiedSession(null);
       }, [selected && selected.id]);
+
+      useEffect(() => {
+        if (!copiedSession) return undefined;
+        const timer = setTimeout(() => setCopiedSession(null), 1500);
+        return () => clearTimeout(timer);
+      }, [copiedSession]);
+
+      useEffect(() => {
+        if (!snapshot || !selected || locatedFor === selected.id) return;
+        if (typeof document === 'undefined') return;
+        const list = document.querySelector('.fq-taskList');
+        const node = list ? list.querySelector('[data-fq-current="true"]') : null;
+        if (list && node) {
+          const listRect = list.getBoundingClientRect();
+          const nodeRect = node.getBoundingClientRect();
+          const target = list.scrollTop + (nodeRect.top - listRect.top) - (list.clientHeight - nodeRect.height) / 2;
+          list.scrollTop = Math.max(0, target);
+        }
+        setLocatedFor(selected.id);
+      }, [snapshot, selected && selected.id, locatedFor]);
+
+      useEffect(() => {
+        if (!helpOpen || typeof window === 'undefined') return undefined;
+        function onKey(event) {
+          if (event.key === 'Escape') setHelpOpen(false);
+        }
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [helpOpen]);
 
       useEffect(() => {
         const currentTask = q && q.cursor < q.total ? q.tasks[q.cursor] : null;
@@ -2594,7 +3582,7 @@ window.__ModuleLoader__.load({
       }, [confirm, q && q.phase, q && q.enabled, canReset, q]);
 
       async function run(key, input, successText, extra) {
-        if (!selected || pending) return;
+        if (!selected || pending) return false;
         setPending(key);
         setNotice(null);
         try {
@@ -2611,6 +3599,7 @@ window.__ModuleLoader__.load({
           return true;
         } catch (error) {
           setNotice({ kind: 'error', text: String(error && error.message ? error.message : error) });
+          return false;
         } finally {
           setPending(null);
           setRefreshTick((value) => value + 1);
@@ -2682,6 +3671,32 @@ window.__ModuleLoader__.load({
         if (!opened) setNotice({ kind: 'error', text: t('openSessionFailed') });
       }
 
+      async function copySession(sessionId) {
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(sessionId);
+          } else if (typeof document !== 'undefined') {
+            const area = document.createElement('textarea');
+            area.value = sessionId;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(area);
+            if (!ok) throw new Error('copy failed');
+          } else {
+            throw new Error('copy unavailable');
+          }
+          setCopiedSession(sessionId);
+          return true;
+        } catch {
+          setNotice({ kind: 'error', text: t('copyFailed') });
+          return false;
+        }
+      }
+
       function submitPlan() {
         if (pending) return;
         const text = planText.trim();
@@ -2702,50 +3717,96 @@ window.__ModuleLoader__.load({
       }
 
       const taskFormProps = { t, modelChoices, permissionOptions, pending, run };
-      const sideItems = workspaces.map((workspace) => {
+      const failureText = failure ? String(failure) : '';
+      const stale = Boolean(failureText && snapshot);
+      const offline = stale && /failed to fetch|networkerror|load failed|fetch failed|network/i.test(failureText);
+      const staleExpired = Boolean(stale && snapshot.now && Date.now() - snapshot.now > 10000);
+      const searchTerm = sideSearch.trim().toLowerCase();
+      const visibleWorkspaces = workspaces.filter((workspace) => {
+        if (!searchTerm) return true;
+        return [workspace.title, workspace.path, workspace.id].some((value) =>
+          String(value || '')
+            .toLowerCase()
+            .includes(searchTerm),
+        );
+      });
+      const sideItems = visibleWorkspaces.map((workspace) => {
         const isActive = Boolean(selected && workspace.id === selected.id);
         const qq = workspace.queue;
-        let meta;
-        if (workspace.isExternal) meta = t('externalBadge');
-        else if (!qq) meta = t('noQueue');
-        else meta = qq.completed + '/' + qq.total;
+        const stateText = phaseLabel(workspace, t);
+        const meta = !workspace.isExternal && qq ? qq.completed + '/' + qq.total : null;
+        const pct = qq && qq.total ? Math.round((qq.completed / qq.total) * 100) : 0;
+        const tone = phaseTone(workspace);
+        const name = workspace.title || workspace.path;
         return h(
           'button',
           {
             key: workspace.id,
             type: 'button',
-            className: 'fq-ws',
+            className: 'fq-ws ' + workspaceStateClass(workspace),
             'aria-current': isActive ? 'page' : undefined,
-            'aria-label': (workspace.title || workspace.path) + ' — ' + phaseLabel(workspace, t),
+            'aria-label': name + ' — ' + stateText + (workspace.path ? ' — ' + workspace.path : ''),
             disabled: Boolean(pending),
-            title: workspace.path,
+            title: workspace.path || name,
             onClick: () => chooseWorkspace(workspace.id),
           },
-          h('span', { className: 'fq-wsDot', 'data-tone': phaseTone(workspace), 'aria-hidden': true }),
+          h('span', { className: 'fq-wsDot', 'data-tone': tone, 'aria-hidden': true }),
           h(
             'span',
             { className: 'fq-wsCopy' },
-            h('span', { className: 'fq-wsTitle' }, workspace.title || workspace.path),
-            h('span', { className: 'fq-wsPath' }, workspace.path),
+            h(
+              'span',
+              { className: 'fq-wsTop' },
+              h('span', { className: 'fq-wsTitle' }, name),
+              meta ? h('span', { className: 'fq-wsMeta' }, meta) : null,
+            ),
+            h(
+              'span',
+              { className: 'fq-wsStateRow' },
+              h('span', { className: 'fq-wsState', title: stateText }, stateText),
+              meta
+                ? h(
+                    'span',
+                    { className: 'fq-wsBar', 'aria-hidden': true },
+                    h('span', { className: 'fq-wsBarFill', 'data-tone': tone, style: { width: pct + '%' } }),
+                  )
+                : null,
+            ),
           ),
-          h('span', { className: 'fq-wsMeta' }, meta),
         );
       });
 
       let mainContent = null;
       if (!snapshot) {
-        mainContent = h(
-          'section',
-          { className: 'fq-card fq-workspaceEmpty' },
-          h('div', null, loading ? t('refreshing') : t('loadFailed') + (failure || '')),
-        );
+        mainContent = failureText
+          ? h(
+              'section',
+              { className: 'fq-panel fq-emptyPanel' },
+              h(
+                'div',
+                { className: 'fq-badges' },
+                h('span', { className: 'fq-badge fq-badge--error' }, t('loadErrorTitle')),
+              ),
+              h('pre', { className: 'fq-errorText' }, failureText),
+              h(
+                'div',
+                { className: 'fq-formRow' },
+                h(Button, { icon: 'refresh', onClick: () => setRefreshTick((value) => value + 1) }, t('retryLoad')),
+              ),
+            )
+          : h(
+              'section',
+              { className: 'fq-panel fq-loadingState', role: 'status' },
+              h(Icon, { name: 'refresh', size: 16, className: 'fq-spin' }),
+              h('span', null, t('loadingState')),
+            );
       } else if (!selected) {
         mainContent = h('section', { className: 'fq-card fq-workspaceEmpty' }, h('p', null, t('noWorkspaces')));
       } else if (selected.isExternal) {
         const ext = selected.external || {};
         mainContent = h(
           'section',
-          { className: 'fq-card' },
+          { className: 'fq-panel' },
           h(
             'div',
             { className: 'fq-badges' },
@@ -2785,7 +3846,7 @@ window.__ModuleLoader__.load({
       } else if (selected.readError) {
         mainContent = h(
           'section',
-          { className: 'fq-card' },
+          { className: 'fq-panel fq-emptyPanel' },
           h('h2', { className: 'fq-headline' }, t('readErrorTitle')),
           h('pre', { className: 'fq-errorText' }, selected.readError),
           h('p', { className: 'fq-muted' }, '~/.dsh/flow-queue'),
@@ -2793,7 +3854,7 @@ window.__ModuleLoader__.load({
       } else if (!q) {
         mainContent = h(
           'section',
-          { className: 'fq-card' },
+          { className: 'fq-panel fq-emptyPanel' },
           h('div', { className: 'fq-emptyIcon', 'aria-hidden': true }, h(Icon, { name: 'queue', size: 24 })),
           h('h2', { className: 'fq-headline' }, t('headlineEmpty')),
           h('p', { className: 'fq-sub' }, t('emptyHint')),
@@ -2861,6 +3922,7 @@ window.__ModuleLoader__.load({
       }
 
       if (selected && q) {
+        const workStarted = q.tasks.some((task) => task.state !== 'pending' && task.state !== 'done');
         const actions = [];
         if (q.enabled) {
           actions.push(
@@ -2870,6 +3932,7 @@ window.__ModuleLoader__.load({
                 key: 'pause',
                 icon: 'pause',
                 disabled: Boolean(pending),
+                title: t('pauseHint'),
                 onClick: () => run('pause', 'pause', t('pauseSuccess')),
               },
               pending === 'pause' ? t('needing') : t('pause'),
@@ -2891,19 +3954,12 @@ window.__ModuleLoader__.load({
                   run(
                     'start',
                     'start',
-                    q.completed === 0 && q.phase !== 'halted' ? t('startSuccess') : t('resumeSuccess'),
+                    q.completed === 0 && q.phase !== 'halted' && !workStarted ? t('startSuccess') : t('resumeSuccess'),
                   ),
               },
               pending === 'start'
                 ? t('needing')
-                : q.completed === 0 &&
-                    q.phase !== 'halted' &&
-                    q.phase !== 'retry_wait' &&
-                    !(
-                      q.phase === 'ready' &&
-                      q.enabled === false &&
-                      q.tasks.some((task) => task.state !== 'pending' && task.state !== 'done')
-                    )
+                : q.completed === 0 && q.phase !== 'halted' && q.phase !== 'retry_wait' && !workStarted
                   ? t('start')
                   : t('resume'),
             ),
@@ -2951,6 +4007,20 @@ window.__ModuleLoader__.load({
             ),
           );
         }
+        if (!q.legacy) {
+          actions.push(
+            h(
+              Button,
+              {
+                key: 'settings',
+                icon: 'settings',
+                disabled: Boolean(pending),
+                onClick: () => setSettingsOpen(true),
+              },
+              t('settingsTitle'),
+            ),
+          );
+        }
         if (canReset) {
           actions.push(
             h(
@@ -2981,45 +4051,57 @@ window.__ModuleLoader__.load({
                     ? t('waitingHint')
                     : '';
         const history = new Map(q.history.map((item) => [item.id, item]));
-        const taskRows = q.tasks
-          .map((task, index) => ({ task, index }))
-          .filter(({ task }) => {
-            const isDone = (task.state || (history.has(task.id) ? 'done' : 'pending')) === 'done';
-            return taskFilter === 'all' || isDone === (taskFilter === 'done');
-          })
-          .map(({ task, index }) =>
-            h(TaskRow, {
-              key: selected.id + ':' + task.id,
-              onInsert: canAdd ? () => setInsertId(insertId === task.id ? null : task.id) : null,
-              insertForm:
-                insertId === task.id
-                  ? h(TaskForm, { ...taskFormProps, afterId: task.id, onClose: () => setInsertId(null) })
-                  : null,
-              task,
-              index,
-              state:
-                task.state ||
-                (history.has(task.id) ? 'done' : index === q.cursor && q.phase !== 'done' ? 'active' : 'upcoming'),
-              history: history.get(task.id),
-              q,
-              workspaceId: selected.id,
-              t,
-              expanded: expandedTask === task.id,
-              onToggle: (id) => setExpandedTask((value) => (value === id ? null : id)),
-              onOpenSession: tryOpenSession,
-              modelChoices,
-              permissionOptions,
-              selectedForRetry: selectedRetry.includes(task.id),
-              onSelectRetry: (id, checked) =>
-                setSelectedRetry((old) => (checked ? [...new Set([...old, id])] : old.filter((item) => item !== id))),
-              onRetry: (id, selection) => retrySelected([id], selection),
-              retryPending: pending === 'retry-batch',
-              onChanged: (message) => {
-                setRefreshTick((value) => value + 1);
-                if (message) setNotice({ kind: 'success', text: message });
-              },
-            }),
-          );
+        const taskEntries = q.tasks.map((task, index) => ({
+          task,
+          index,
+          state:
+            task.state ||
+            (history.has(task.id) ? 'done' : index === q.cursor && q.phase !== 'done' ? 'active' : 'upcoming'),
+          history: history.get(task.id),
+        }));
+        const filterCounts = {
+          all: taskEntries.length,
+          open: taskEntries.filter((entry) => entry.state !== 'done').length,
+          done: taskEntries.filter((entry) => entry.state === 'done').length,
+          deferred: taskEntries.filter((entry) => entry.state === 'deferred').length,
+        };
+        const matchesFilter = (entry) => {
+          if (taskFilter === 'open') return entry.state !== 'done';
+          if (taskFilter === 'done') return entry.state === 'done';
+          if (taskFilter === 'deferred') return entry.state === 'deferred';
+          return true;
+        };
+        const taskRows = taskEntries.filter(matchesFilter).map(({ task, index, state, history: taskHistory }) =>
+          h(TaskRow, {
+            key: selected.id + ':' + task.id,
+            onInsert: canAdd ? () => setInsertId(insertId === task.id ? null : task.id) : null,
+            insertForm:
+              insertId === task.id
+                ? h(TaskForm, { ...taskFormProps, afterId: task.id, onClose: () => setInsertId(null) })
+                : null,
+            task,
+            index,
+            state,
+            history: taskHistory,
+            q,
+            workspaceId: selected.id,
+            t,
+            expanded: expandedTask === task.id,
+            onToggle: (id) => setExpandedTask((value) => (value === id ? null : id)),
+            onOpenSession: tryOpenSession,
+            modelChoices,
+            permissionOptions,
+            selectedForRetry: selectedRetry.includes(task.id),
+            onSelectRetry: (id, checked) =>
+              setSelectedRetry((old) => (checked ? [...new Set([...old, id])] : old.filter((item) => item !== id))),
+            onRetry: (id, selection) => retrySelected([id], selection),
+            retryPending: pending === 'retry-batch',
+            onChanged: (message) => {
+              setRefreshTick((value) => value + 1);
+              if (message) setNotice({ kind: 'success', text: message });
+            },
+          }),
+        );
         const statusTone = phaseTone(selected);
         const resetConfirm = confirm === 'reset' && canReset;
         const retryConfirm =
@@ -3031,45 +4113,199 @@ window.__ModuleLoader__.load({
         const showAppend = canAdd;
         const summary = q.summary || null;
         const activeSession = q.session || current?.suspend?.session || null;
+        const interventions = interventionsFor(q, summary, t);
+        const defaultModel = resolveDefaultModel(current, q);
+        const currentFullName = current ? current.title || current.id : '';
+        const currentLongTitle = Boolean(current && isLongTitle(currentFullName));
+        const currentState = taskStateMeta(current?.state || 'pending', t);
+        const currentBadgeTone =
+          { active: 'brand', done: 'success', deferred: 'warn', waiting: 'idle', upcoming: 'idle' }[
+            currentState.rowState
+          ] || 'idle';
+        const modelText = (selection) => selection.provider + ' / ' + selection.model;
+        const nowMs = Number.isFinite(snapshot?.now) ? snapshot.now : null;
+        const retryPlan = retryPlanFor(q, current, nowMs, t);
+        const efficiency = efficiencyFor(q, summary, current, nowMs);
+        const timelineList = currentTimeline(q, current);
+        const latestEvent = timelineList.length ? timelineList[timelineList.length - 1] : null;
 
+        const efficiencyItems = [];
+        if (efficiency) {
+          if (efficiency.avgMs !== null) {
+            efficiencyItems.push({
+              key: 'avg',
+              label: t('effAvg'),
+              value: formatDuration(efficiency.avgMs),
+              sub: t('effAvgSample').replace('{n}', String(efficiency.avgSamples)),
+              title: t('effAvgHint'),
+            });
+          }
+          if (efficiency.recentHour !== null) {
+            efficiencyItems.push({
+              key: 'hour',
+              label: t('effRecentHour'),
+              value: t('effRecentHourValue').replace('{n}', String(efficiency.recentHour)),
+              title: t('effRecentHourHint'),
+            });
+          }
+          if (efficiency.rates) {
+            const { n, firstPass, retried, local } = efficiency.rates;
+            const pct = (ok) => (n ? Math.round((ok / n) * 100) + '%' : '—');
+            for (const [key, label, ok] of [
+              ['first', t('effFirstPass'), firstPass],
+              ['retry', t('effRetryRate'), retried],
+              ['local', t('effLocalRate'), local],
+            ]) {
+              efficiencyItems.push({
+                key,
+                label,
+                value: pct(ok),
+                sub: t('effRateSample').replace('{ok}', String(ok)).replace('{n}', String(n)),
+                title: t('effRatesHint'),
+              });
+            }
+          }
+          if (efficiency.estimate) {
+            efficiencyItems.push({
+              key: 'eta',
+              label: t('effEstimate'),
+              value: t('effEstimateValue').replace(
+                '{value}',
+                efficiency.estimate.ms > 0 ? formatDuration(efficiency.estimate.ms) : t('effEstimateSoon'),
+              ),
+              sub: t('effEstimateSample').replace('{n}', String(efficiency.estimate.samples)),
+              title: t('effEstimateHint').replace('{remaining}', String(efficiency.estimate.remaining)),
+            });
+          }
+        }
+        const efficiencyNode = efficiencyItems.length
+          ? h(
+              'div',
+              { className: 'fq-efficiency' },
+              h(
+                'div',
+                { className: 'fq-effTitle' },
+                h('span', null, t('efficiencyTitle')),
+                h('span', { className: 'fq-fieldHint' }, t('efficiencyHint')),
+              ),
+              h(
+                'dl',
+                { className: 'fq-effList' },
+                ...efficiencyItems.map((item) =>
+                  h(
+                    'div',
+                    { key: item.key, className: 'fq-eff', title: item.title },
+                    h('dt', null, item.label),
+                    h('dd', null, item.value, item.sub ? h('span', { className: 'fq-effSub' }, item.sub) : null),
+                  ),
+                ),
+              ),
+            )
+          : null;
+
+        const metric = (label, value, sub) =>
+          h(
+            'div',
+            { className: 'fq-metric', key: label + ':' + value },
+            h('dt', null, label),
+            h(
+              'dd',
+              null,
+              value,
+              ...(Array.isArray(sub) ? sub : sub ? [sub] : []).map((line, index) =>
+                h('span', { key: index, className: 'fq-metricSub' }, line),
+              ),
+            ),
+          );
         mainContent = [
           h(
             'section',
-            { key: 'summary', className: 'fq-card' },
+            { key: 'overview', className: 'fq-panel fq-headPanel' },
             h(
               'div',
-              { className: 'fq-summaryHead' },
+              { className: 'fq-headRow' },
               h(
                 'div',
-                null,
+                { className: 'fq-headMain' },
                 h(
                   'div',
-                  { className: 'fq-badges' },
+                  { className: 'fq-titleLine' },
+                  h('h2', { className: 'fq-wsHeading' }, selected.title || selected.path),
                   h('span', { className: 'fq-badge fq-badge--' + statusTone }, phaseLabel(selected, t)),
                 ),
-                h('h2', { className: 'fq-headline' }, headlineFor(selected, t)),
+                h('div', { className: 'fq-wsPathLine' }, selected.path),
+                h('p', { className: 'fq-headline' }, headlineFor(selected, t)),
                 sub ? h('p', { className: 'fq-sub' }, sub) : null,
+                interventions.length
+                  ? h(
+                      'div',
+                      { className: 'fq-needHuman', role: 'status' },
+                      h(Icon, { name: 'alert', size: 14 }),
+                      h('span', null, t('needHumanLabel') + '：' + interventions.join('；')),
+                    )
+                  : null,
               ),
               h('div', { className: 'fq-actions' }, ...actions),
             ),
             h(
               'div',
-              {
-                className: 'fq-progress',
-                role: 'progressbar',
-                'aria-label': t('progressLabel'),
-                'aria-valuemin': 0,
-                'aria-valuemax': q.total,
-                'aria-valuenow': q.completed,
-              },
-              h('div', { className: 'fq-progressFill', style: { width: pct + '%' } }),
+              { className: 'fq-progressBlock' },
+              h(
+                'div',
+                { className: 'fq-progressTop' },
+                h(
+                  'div',
+                  { className: 'fq-progressNums' },
+                  h('strong', { className: 'fq-bigNum' }, String(q.completed)),
+                  h('span', { className: 'fq-bigDenom' }, '/ ' + q.total + ' ' + t('completedSuffix')),
+                ),
+                h('strong', { className: 'fq-bigPct' }, pct + '%'),
+              ),
+              h(
+                'div',
+                {
+                  className: 'fq-progress',
+                  role: 'progressbar',
+                  'aria-label': t('progressLabel'),
+                  'aria-valuemin': 0,
+                  'aria-valuemax': q.total,
+                  'aria-valuenow': q.completed,
+                },
+                h('div', { className: 'fq-progressFill fq-progressFill--' + statusTone, style: { width: pct + '%' } }),
+              ),
             ),
-            h(
-              'div',
-              { className: 'fq-progressMeta' },
-              h('span', null, q.completed + ' / ' + q.total + ' ' + t('completedSuffix')),
-              h('span', null, pct + '%'),
-            ),
+            summary
+              ? h(
+                  'div',
+                  { key: 'summary', className: 'fq-summaryBlock' },
+                  h('h3', { className: 'fq-h3' }, t('nightSummaryTitle')),
+                  h(
+                    'dl',
+                    { className: 'fq-metrics' },
+                    metric(t('summaryTotal'), String(summary.total)),
+                    metric(t('summaryDone'), String(summary.done), [
+                      t('summaryLocal') + ' ' + summary.doneLocal,
+                      t('summaryRemote') + ' ' + summary.doneRemote,
+                    ]),
+                    metric(t('summaryRunning'), String(summary.running)),
+                    metric(t('summaryPending'), String(summary.pending)),
+                    metric(t('summaryDeferred'), String(summary.deferred)),
+                    metric(t('summaryWaitingDependency'), String(summary.waitingDependency)),
+                    metric(t('summaryElapsed'), formatDuration(summary.elapsedMs)),
+                    metric(t('summaryTakeovers'), String(summary.takeovers)),
+                    selected.budget
+                      ? metric(
+                          t('dailyCloudLimit'),
+                          selected.budget.used + ' / ' + selected.budget.limit,
+                          selected.budget.limit > 0
+                            ? selected.budget.day
+                            : selected.budget.day + ' · ' + t('budgetDisabled'),
+                        )
+                      : null,
+                  ),
+                  efficiencyNode,
+                )
+              : null,
             q.migratedFrom || q.upgradedFrom
               ? h(
                   'div',
@@ -3077,84 +4313,6 @@ window.__ModuleLoader__.load({
                   t('migratedNotice')
                     .replace('{completed}', String((q.migratedFrom || q.upgradedFrom).completed ?? q.completed))
                     .replace('{total}', String((q.migratedFrom || q.upgradedFrom).total ?? q.total)),
-                )
-              : null,
-            !q.legacy &&
-              h(
-                'div',
-                { className: 'fq-modelSetting' },
-                h('label', { className: 'fq-fieldLabel', htmlFor: 'fq-queue-default-model' }, t('queueDefaultModel')),
-                h(
-                  'select',
-                  {
-                    id: 'fq-queue-default-model',
-                    className: 'fq-select fq-queueSelect',
-                    value: queueModelValue,
-                    disabled: Boolean(pending),
-                    onChange: (event) => changeQueueModel(event.target.value),
-                  },
-                  h('option', { value: '' }, t('queueModelDefaultOption')),
-                  ...queueModelChoices.map((choice) =>
-                    h('option', { key: choice.key, value: choice.key }, choice.label),
-                  ),
-                ),
-                h('span', { className: 'fq-fieldHint' }, t('queueModelHint')),
-              ),
-            h(
-              'dl',
-              { className: 'fq-facts' },
-              h(
-                'div',
-                { className: 'fq-fact' },
-                h('dt', null, t('currentTask')),
-                h('dd', null, current ? current.id + ' · ' + (current.title || current.id) : t('noCurrentTask')),
-              ),
-              h(
-                'div',
-                { className: 'fq-fact' },
-                h('dt', null, t('currentSession')),
-                h(
-                  'dd',
-                  null,
-                  activeSession
-                    ? h(
-                        'span',
-                        { className: 'fq-sessionRow' },
-                        h('span', { className: 'fq-mono' }, activeSession),
-                        h(
-                          'button',
-                          { type: 'button', className: 'fq-link', onClick: () => tryOpenSession(activeSession) },
-                          t('openSession'),
-                        ),
-                      )
-                    : t('noSession'),
-                ),
-              ),
-              h(
-                'div',
-                { className: 'fq-fact' },
-                h('dt', null, t('stateUpdatedAt')),
-                h('dd', null, selected.updatedAt ? formatDate(selected.updatedAt) : '—'),
-              ),
-            ),
-            q.recovery
-              ? h(
-                  'div',
-                  { className: 'fq-fact' },
-                  h('strong', null, t('recoveryLog') + ' · ' + q.recovery.attempts + ' / ' + q.recovery.maxAttempts),
-                  q.phase === 'retry_wait'
-                    ? h(
-                        'p',
-                        null,
-                        t(
-                          { replace: 'replaceSession', resume: 'recovering', inspect: 'inspect', create: 'create' }[
-                            q.recovery.strategy
-                          ],
-                        ) + (q.enabled ? ' · ' + t('nextRetry') + ' ' + formatClock(q.recovery.at) : ''),
-                      )
-                    : null,
-                  q.phase === 'retry_wait' ? h('pre', { className: 'fq-errorText' }, q.error) : null,
-                  recoveryLog(q.recovery.log, t, tryOpenSession),
                 )
               : null,
             q.phase === 'blocked'
@@ -3311,109 +4469,230 @@ window.__ModuleLoader__.load({
                 )
               : null,
           ),
-          !q.legacy
-            ? h(QueueSettings, {
-                q,
-                t,
-                run,
-                pending,
-                modelChoices,
-                capabilities: snapshot?.capabilities,
-                key: selected.id + JSON.stringify([q.retry, q.confirmation, q.unattended, q.rules]),
-              })
-            : null,
-          summary
-            ? h(
-                'section',
-                { key: 'summary-card', className: 'fq-card' },
-                h('h3', { className: 'fq-h3' }, t('nightSummaryTitle')),
-                h(
-                  'dl',
-                  { className: 'fq-facts fq-summaryGrid' },
+          h(
+            'section',
+            { key: 'current', className: 'fq-panel fq-currentPanel' },
+            h(
+              'div',
+              { className: 'fq-panelHead' },
+              h('h3', { className: 'fq-h3' }, t('currentTask')),
+              current ? h('span', { className: 'fq-badge fq-badge--' + currentBadgeTone }, currentState.label) : null,
+            ),
+            current
+              ? h(
+                  'div',
+                  { className: 'fq-currentTitleBlock' },
                   h(
                     'div',
-                    { className: 'fq-fact' },
-                    h('dt', null, t('summaryTotal')),
-                    h('dd', null, String(summary.total)),
+                    { className: 'fq-currentIdLine' },
+                    h('code', { className: 'fq-currentId' }, current.id),
+                    currentLongTitle
+                      ? h(
+                          'button',
+                          {
+                            type: 'button',
+                            className: 'fq-link fq-currentToggle',
+                            'aria-expanded': nameExpanded ? 'true' : 'false',
+                            onClick: () => setNameExpanded((value) => !value),
+                          },
+                          nameExpanded ? t('collapseTitle') : t('viewFullTitle'),
+                        )
+                      : null,
                   ),
                   h(
                     'div',
-                    { className: 'fq-fact' },
-                    h('dt', null, t('summaryDone')),
+                    {
+                      className:
+                        'fq-currentName' + (!nameExpanded && currentLongTitle ? ' fq-currentName--clamped' : ''),
+                      title: currentFullName,
+                    },
+                    currentFullName,
+                  ),
+                  current.nextAction
+                    ? h('span', { className: 'fq-muted' }, t('nextActionLabel') + ' · ' + current.nextAction)
+                    : null,
+                )
+              : h('div', { className: 'fq-currentName fq-currentEmpty' }, t('noCurrentTask')),
+            current
+              ? h(
+                  'div',
+                  { className: 'fq-currentMetaBlock' },
+                  h(
+                    'dl',
+                    { className: 'fq-currentMetaGrid' },
                     h(
-                      'dd',
-                      null,
-                      String(summary.done) +
-                        ' · ' +
-                        t('summaryLocal') +
-                        ' ' +
-                        summary.doneLocal +
-                        ' / ' +
-                        t('summaryRemote') +
-                        ' ' +
-                        summary.doneRemote,
+                      'div',
+                      { className: 'fq-currentCell' },
+                      h('dt', { title: t('elapsedHint') }, t('currentElapsed')),
+                      h('dd', { title: t('elapsedHint') }, formatDuration(current.elapsedMs || 0)),
+                    ),
+                    current.actualModel
+                      ? h(
+                          'div',
+                          { className: 'fq-currentCell' },
+                          h('dt', null, t('actualModelLabel')),
+                          h('dd', null, modelText(current.actualModel)),
+                        )
+                      : null,
+                    h(
+                      'div',
+                      { className: 'fq-currentCell' },
+                      h('dt', null, t('defaultModelLabel')),
+                      h(
+                        'dd',
+                        null,
+                        defaultModel.selection
+                          ? modelText(defaultModel.selection) + ' · ' + t(defaultModel.sourceKey)
+                          : t(defaultModel.sourceKey),
+                      ),
+                    ),
+                    h(
+                      'div',
+                      { className: 'fq-currentCell' },
+                      h('dt', null, t('currentRecoveries')),
+                      h('dd', null, q.recovery ? q.recovery.attempts + ' / ' + q.recovery.maxAttempts : '0'),
+                    ),
+                    h(
+                      'div',
+                      { className: 'fq-currentCell' },
+                      h('dt', { title: t('queueFileHint') }, t('stateUpdatedAt')),
+                      h('dd', { title: t('queueFileHint') }, selected.updatedAt ? formatDate(selected.updatedAt) : '—'),
+                    ),
+                    h(
+                      'div',
+                      { className: 'fq-currentCell' },
+                      h('dt', { title: t('lastEventHint') }, t('currentLastEvent')),
+                      h(
+                        'dd',
+                        { title: t('lastEventHint') },
+                        latestEvent
+                          ? formatDate(latestEvent.time) + ' · ' + latestEvent.action
+                          : h('span', { className: 'fq-fieldHint' }, t('noEventData') + ' · ' + t('noEventHint')),
+                      ),
+                    ),
+                    h(
+                      'div',
+                      { className: 'fq-currentCell fq-currentCell--wide' },
+                      h('dt', null, t('currentSession')),
+                      h(
+                        'dd',
+                        null,
+                        activeSession
+                          ? h(
+                              'span',
+                              { className: 'fq-sessionRow' },
+                              h(
+                                'code',
+                                { className: 'fq-sessionId', title: activeSession },
+                                shortenSession(activeSession),
+                              ),
+                              h(
+                                'button',
+                                {
+                                  type: 'button',
+                                  className: 'fq-btn fq-btn--quiet fq-btn--icon fq-copyBtn',
+                                  onClick: () => copySession(activeSession),
+                                  'aria-label': t('copySession'),
+                                  title: t('copySession'),
+                                },
+                                h(Icon, { name: copiedSession === activeSession ? 'check' : 'copy', size: 13 }),
+                              ),
+                              copiedSession === activeSession
+                                ? h('span', { className: 'fq-copied', role: 'status' }, t('copied'))
+                                : null,
+                              h(
+                                'button',
+                                { type: 'button', className: 'fq-link', onClick: () => tryOpenSession(activeSession) },
+                                t('openSession'),
+                              ),
+                            )
+                          : t('noSession'),
+                      ),
                     ),
                   ),
+                  h('p', { className: 'fq-currentHint' }, t('elapsedHint')),
+                )
+              : null,
+            current && (current.conflict || current.suspend)
+              ? h(
+                  'div',
+                  {
+                    className: 'fq-currentIssue' + (current.conflict ? ' fq-currentIssue--error' : ''),
+                    role: 'alert',
+                  },
                   h(
-                    'div',
-                    { className: 'fq-fact' },
-                    h('dt', null, t('summaryRunning')),
-                    h('dd', null, String(summary.running)),
+                    'strong',
+                    null,
+                    current.conflict
+                      ? t('taskConflictLabel')
+                      : t('suspendReasonLabel') + ' · ' + (current.suspend?.reason || '—'),
                   ),
-                  h(
-                    'div',
-                    { className: 'fq-fact' },
-                    h('dt', null, t('summaryDeferred')),
-                    h('dd', null, String(summary.deferred)),
-                  ),
-                  h(
-                    'div',
-                    { className: 'fq-fact' },
-                    h('dt', null, t('summaryWaitingDependency')),
-                    h('dd', null, String(summary.waitingDependency)),
-                  ),
-                  h(
-                    'div',
-                    { className: 'fq-fact' },
-                    h('dt', null, t('summaryPending')),
-                    h('dd', null, String(summary.pending)),
-                  ),
-                  h(
-                    'div',
-                    { className: 'fq-fact' },
-                    h('dt', null, t('summaryElapsed')),
-                    h('dd', null, formatDuration(summary.elapsedMs)),
-                  ),
-                  h(
-                    'div',
-                    { className: 'fq-fact' },
-                    h('dt', null, t('summaryTakeovers')),
-                    h('dd', null, String(summary.takeovers)),
-                  ),
-                  h(
-                    'div',
-                    { className: 'fq-fact' },
-                    h('dt', null, t('queueDefaultModel')),
-                    h('dd', null, q.modelSelection ? q.modelSelection.provider + ' / ' + q.modelSelection.model : '—'),
-                  ),
-                  selected.budget
+                  current.conflict ? h('pre', { className: 'fq-errorText' }, current.conflict) : null,
+                  current.suspend?.message ? h('p', { className: 'fq-pre' }, current.suspend.message) : null,
+                  current.suspend?.question
                     ? h(
                         'div',
-                        { className: 'fq-fact' },
-                        h('dt', null, t('dailyCloudLimit')),
-                        h(
-                          'dd',
-                          null,
-                          selected.budget.used + ' / ' + selected.budget.limit + ' · ' + selected.budget.day,
+                        null,
+                        h('div', { className: 'fq-detailLabel' }, t('suspendQuestionLabel')),
+                        h('pre', { className: 'fq-pre' }, current.suspend.question),
+                      )
+                    : null,
+                  current.suspend?.files?.length
+                    ? h('p', { className: 'fq-muted' }, t('residueFiles') + '：' + current.suspend.files.join(', '))
+                    : null,
+                )
+              : null,
+            retryPlan
+              ? h(
+                  'div',
+                  { className: 'fq-retryPlan', role: 'status', 'aria-label': t('retryPlanTitle') },
+                  h('strong', null, t('retryPlanTitle')),
+                  retryPlan.paused
+                    ? h('span', null, t('retryPlanPaused'))
+                    : h(
+                        'span',
+                        null,
+                        [retryPlan.strategyLabel, retryPlan.attemptText, retryPlan.countText]
+                          .filter(Boolean)
+                          .join(' · '),
+                      ),
+                )
+              : null,
+            q.recovery
+              ? h(
+                  'div',
+                  { className: 'fq-recoveryBlock' },
+                  h(
+                    'strong',
+                    { className: 'fq-recoveryHead' },
+                    t('recoveryLog') + ' · ' + q.recovery.attempts + ' / ' + q.recovery.maxAttempts,
+                  ),
+                  q.phase === 'retry_wait'
+                    ? h(
+                        'p',
+                        { className: 'fq-muted' },
+                        t(
+                          { replace: 'replaceSession', resume: 'recovering', inspect: 'inspect', create: 'create' }[
+                            q.recovery.strategy
+                          ] || 'recovering',
                         ),
                       )
                     : null,
-                ),
-              )
-            : null,
+                  q.phase === 'retry_wait' ? h('pre', { className: 'fq-errorText' }, q.error) : null,
+                )
+              : null,
+            timelineList.length || q.recovery?.log?.length
+              ? h(
+                  'div',
+                  { className: 'fq-timelineSection' },
+                  timelineNode(timelineList, t, tryOpenSession),
+                  recoveryLog(timelineList.length ? timelineList : q.recovery?.log, t, tryOpenSession),
+                )
+              : null,
+          ),
           h(
             'section',
-            { key: 'tasks', className: 'fq-card' },
+            { key: 'tasks', className: 'fq-panel fq-queuePanel' },
             h(
               'div',
               { className: 'fq-cardHeader' },
@@ -3451,6 +4730,7 @@ window.__ModuleLoader__.load({
                 ['all', 'filterAll'],
                 ['open', 'filterOpen'],
                 ['done', 'filterDone'],
+                ['deferred', 'filterDeferred'],
               ].map(([value, key]) =>
                 h(
                   'button',
@@ -3462,6 +4742,7 @@ window.__ModuleLoader__.load({
                     onClick: () => setTaskFilter(value),
                   },
                   t(key),
+                  h('span', { className: 'fq-filterCount' }, ' ' + filterCounts[value]),
                 ),
               ),
             ),
@@ -3474,7 +4755,7 @@ window.__ModuleLoader__.load({
           !q.legacy &&
             h(
               'section',
-              { key: 'add', className: 'fq-card fq-fold', style: { padding: 0 } },
+              { key: 'add', className: 'fq-panel fq-fold' },
               h(
                 'details',
                 null,
@@ -3483,7 +4764,7 @@ window.__ModuleLoader__.load({
                   { className: 'fq-summary fq-foldHead' },
                   h(
                     'span',
-                    { className: 'fq-inline', style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } },
+                    { className: 'fq-inline', style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } },
                     h(Icon, { name: 'plus', size: 14 }),
                     t('addSection'),
                   ),
@@ -3501,40 +4782,35 @@ window.__ModuleLoader__.load({
 
       const header = h(
         'header',
-        { className: 'fq-top' },
+        { className: 'fq-topbar' },
         h(
           'div',
-          null,
-          h('div', { className: 'fq-kicker' }, 'DSH Flow Queue'),
-          h('h1', { className: 'fq-title' }, t('pageTitle')),
-          h('p', { className: 'fq-lead' }, t('pageLead')),
+          { className: 'fq-topbarLeft' },
+          h(
+            'div',
+            { className: 'fq-titleGroup' },
+            h('h1', { className: 'fq-title' }, t('pageTitle')),
+            h('p', { className: 'fq-lead' }, t('pageLead')),
+          ),
         ),
         h(
           'div',
-          { className: 'fq-topRight' },
-          h(
-            Button,
-            {
-              icon: 'info',
-              variant: 'quiet',
-              onClick: () => {
-                const help = document.getElementById('fq-help');
-                if (help) {
-                  help.open = true;
-                  help.scrollIntoView({ block: 'start' });
-                }
-              },
-            },
-            t('helpTitle'),
-          ),
+          { className: 'fq-topbarRight' },
           h(
             'span',
-            { className: 'fq-statusText' },
+            { className: 'fq-statusText' + (stale ? ' fq-statusText--warn' : '') },
             loading
               ? t('refreshing')
-              : snapshot && snapshot.now
-                ? t('refreshedAt') + ' ' + formatClock(snapshot.now)
-                : '',
+              : stale
+                ? t('updatedAtFailed').replace('{time}', formatClock(snapshot.now))
+                : snapshot && snapshot.now
+                  ? t('refreshedAt') + ' ' + formatClock(snapshot.now)
+                  : '',
+          ),
+          h(
+            Button,
+            { icon: 'info', variant: 'quiet', onClick: () => setHelpOpen(true), 'aria-haspopup': 'dialog' },
+            t('helpTitle'),
           ),
           h(
             Button,
@@ -3556,82 +4832,163 @@ window.__ModuleLoader__.load({
           'div',
           { className: 'fq-sideHead' },
           h('span', { className: 'fq-sideTitle' }, t('workspaces')),
-          h('span', { className: 'fq-sideCount' }, String(workspaces.length)),
+          h(
+            'span',
+            { className: 'fq-sideCount' },
+            searchTerm ? visibleWorkspaces.length + '/' + workspaces.length : String(workspaces.length),
+          ),
         ),
-        h('div', { className: 'fq-workspaceList', role: 'navigation', 'aria-label': t('workspaces') }, ...sideItems),
+        h(
+          'div',
+          { className: 'fq-searchWrap' },
+          h(Icon, { name: 'search', size: 14, className: 'fq-searchIcon' }),
+          h('input', {
+            type: 'search',
+            className: 'fq-searchInput',
+            value: sideSearch,
+            placeholder: t('workspaceSearch'),
+            'aria-label': t('workspaceSearch'),
+            onChange: (event) => setSideSearch(event.target.value),
+            onKeyDown: (event) => {
+              if (event.key === 'Escape' && sideSearch) {
+                event.stopPropagation();
+                setSideSearch('');
+              }
+            },
+          }),
+          sideSearch
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fq-searchClear',
+                  'aria-label': t('clearSearch'),
+                  title: t('clearSearch'),
+                  onClick: () => setSideSearch(''),
+                },
+                h(Icon, { name: 'x', size: 12 }),
+              )
+            : null,
+        ),
+        visibleWorkspaces.length
+          ? h('div', { className: 'fq-workspaceList', role: 'navigation', 'aria-label': t('workspaces') }, ...sideItems)
+          : h('p', { className: 'fq-sideEmpty', role: 'status' }, t('workspaceNoMatch')),
         h('p', { className: 'fq-sideNote' }, t('workspaceNote')),
+        h('div', { className: 'fq-footer' }, t('footer')),
+      );
+
+      const settingsDrawer =
+        settingsOpen && selected && q && !selected.isExternal && !selected.readError && !q.legacy
+          ? h(QueueSettings, {
+              key: selected.id + JSON.stringify([q.retry, q.confirmation, q.unattended, q.rules]),
+              q,
+              t,
+              run,
+              pending,
+              modelChoices,
+              capabilities: snapshot?.capabilities,
+              onClose: () => setSettingsOpen(false),
+              queueModelValue,
+              queueModelChoices,
+              onQueueModelChange: changeQueueModel,
+              notice,
+              onDismissNotice: () => setNotice(null),
+            })
+          : null;
+
+      const helpDialog = helpOpen
+        ? h(
+            'div',
+            { className: 'fq-drawerLayer' },
+            h('div', { className: 'fq-drawerBackdrop', 'aria-hidden': true, onClick: () => setHelpOpen(false) }),
+            h(
+              'aside',
+              {
+                className: 'fq-drawer fq-helpDrawer',
+                role: 'dialog',
+                'aria-modal': 'true',
+                'aria-label': t('helpTitle'),
+                id: 'fq-help',
+                tabIndex: -1,
+              },
+              h(
+                'header',
+                { className: 'fq-drawerHead' },
+                h('h2', { className: 'fq-drawerTitle' }, t('helpTitle')),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'fq-btn fq-btn--quiet fq-btn--icon',
+                    onClick: () => setHelpOpen(false),
+                    autoFocus: true,
+                    'aria-label': t('closeHelp'),
+                    title: t('closeHelp'),
+                  },
+                  h(Icon, { name: 'x', size: 16 }),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'fq-drawerBody fq-helpBody' },
+                h('p', null, t('helpHow')),
+                h(
+                  'ul',
+                  null,
+                  h('li', null, t('helpFields')),
+                  h('li', null, t('helpComplete')),
+                  h('li', null, t('helpBoundary')),
+                  h('li', null, t('helpState')),
+                  h('li', null, t('helpExternal')),
+                ),
+                h('p', null, t('helpCommands')),
+                h('pre', { className: 'fq-pre fq-code' }, COMMANDS),
+              ),
+            ),
+          )
+        : null;
+
+      const mainNode = h(
+        'main',
+        { className: 'fq-main' },
+        failure && snapshot
+          ? h(
+              Notice,
+              {
+                kind: 'error',
+                text: (offline ? t('offlineBanner') : t('staleBanner'))
+                  .replace('{time}', formatClock(snapshot.now))
+                  .replace('{error}', failureText),
+                t,
+              },
+              h(
+                'div',
+                { className: 'fq-formRow' },
+                h(Button, { icon: 'refresh', onClick: () => setRefreshTick((value) => value + 1) }, t('retryLoad')),
+                staleExpired ? h('span', { className: 'fq-fieldHint' }, t('staleExpired')) : null,
+              ),
+            )
+          : null,
+        notice && !settingsOpen
+          ? h(Notice, {
+              kind: notice.kind,
+              text: notice.text,
+              detail: notice.detail,
+              t,
+              onDismiss: () => setNotice(null),
+            })
+          : null,
+        Array.isArray(mainContent) ? mainContent : mainContent,
       );
 
       return h(
         'div',
         { className: 'fq-page' },
         h('style', null, CSS),
-        h(
-          'div',
-          { className: 'fq-shell' },
-          header,
-          failure && snapshot
-            ? h(
-                'div',
-                { style: { marginTop: '14px' } },
-                h(
-                  Notice,
-                  { kind: 'error', text: t('loadFailed') + failure, t },
-                  h(
-                    'button',
-                    { type: 'button', className: 'fq-btn', onClick: () => setRefreshTick((value) => value + 1) },
-                    t('retryLoad'),
-                  ),
-                ),
-              )
-            : null,
-          notice
-            ? h(
-                'div',
-                { style: { marginTop: '14px' } },
-                h(Notice, {
-                  kind: notice.kind,
-                  text: notice.text,
-                  detail: notice.detail,
-                  t,
-                  onDismiss: () => setNotice(null),
-                }),
-              )
-            : null,
-          h(
-            'div',
-            { className: 'fq-grid' },
-            sidebar,
-            h('main', { className: 'fq-main' }, Array.isArray(mainContent) ? mainContent : mainContent),
-          ),
-          h(
-            'details',
-            { className: 'fq-help', id: 'fq-help' },
-            h(
-              'summary',
-              { className: 'fq-helpSummary' },
-              h('span', null, h(Icon, { name: 'info', size: 15 }), t('helpTitle')),
-              h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
-            ),
-            h(
-              'div',
-              { className: 'fq-helpBody' },
-              h('p', null, t('helpHow')),
-              h(
-                'ul',
-                null,
-                h('li', null, t('helpFields')),
-                h('li', null, t('helpComplete')),
-                h('li', null, t('helpBoundary')),
-                h('li', null, t('helpState')),
-                h('li', null, t('helpExternal')),
-              ),
-              h('p', null, t('helpCommands')),
-              h('pre', { className: 'fq-pre fq-code' }, COMMANDS),
-            ),
-          ),
-          h('div', { className: 'fq-footer' }, t('footer')),
-        ),
+        header,
+        h('div', { className: 'fq-shell' }, h('div', { className: 'fq-grid' }, sidebar, mainNode)),
+        settingsDrawer,
+        helpDialog,
       );
     }
 
