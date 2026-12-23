@@ -1,0 +1,28 @@
+name: 功能建议
+description: 提出任务队列或 AgentBridge 的改进建议
+title: '[Feature] '
+labels: ['enhancement']
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: 所属插件
+      options:
+        - dsh-flow-queue
+        - agent-bridge
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与问题
+      description: 说明当前流程中遇到的具体限制。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 描述希望增加的行为，以及是否影响现有队列状态或安装方式。
+    validations:
+      required: true

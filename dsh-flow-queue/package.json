@@ -1,6 +1,6 @@
 {
   "name": "dsh-flow-queue",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,11 +20,13 @@
   "files": [
     "src",
     "locale",
-    "docs",
     "examples",
     "README.md",
     "cordis.patch.yml",
-    "icon.svg"
+    "icon.svg",
+    "icon-180.png",
+    "docs/*.md",
+    "docs/2026-12-23 ui 升级方案/screenshots-v1.2/*.png"
   ],
   "engines": {
     "node": ">=22"

@@ -1,0 +1,41 @@
+name: 缺陷反馈
+description: 报告任务队列或 AgentBridge 的可复现问题
+title: '[Bug] '
+labels: ['bug']
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: 所属插件
+      options:
+        - dsh-flow-queue
+        - agent-bridge
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 插件版本
+      placeholder: '例如 0.7.0（npm / 本地源码 / 自定义索引）'
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请写清使用的界面入口、任务配置与操作步骤，移除敏感内容。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为与日志
+      description: 可附脱敏后的错误提示或队列状态文件摘要。
+    validations:
+      required: true
