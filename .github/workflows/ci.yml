@@ -19,7 +19,9 @@ jobs:
         run: node --test
 
   agent-bridge:
-    runs-on: macos-latest
+    # The macos-latest arm64 pool can be cancelled before acquiring a runner.
+    # Pin the x64 image while keeping the same macOS job coverage.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
