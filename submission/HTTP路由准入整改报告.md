@@ -52,8 +52,8 @@
 | npm 发布准备           | 0.7.2 打包 28 文件 / 1.07MB，无测试文件与密钥；发布说明已备                                                        | `npm pack --dry-run --json`；`submission/发布说明-0.7.2.md`；未执行 `npm publish`                                                                 |
 | 收录附注移除材料       | 已备更新说明与无附注 YAML 文本                                                                                     | `submission/收录附注移除申请.md`；未修改对方仓库附注                                                                                              |
 
-## 四、未完成/待确认事项
+## 四、发布执行与未覆盖项
 
-- 未执行本地提交、`git push`、`npm publish`、GitHub Release 或向 awesome-dsh-plugin 提更新 PR（按任务要求等待确认）。
+- 已提交并推送 GitHub/Gitee `main`（源码 `eaa87e935f08`，索引 `e798485`），已发布 `dsh-flow-queue@0.7.2`，未创建 GitHub Release。
 - 未在独立 DSH 0.2.3 干净 Profile 中做安装实测（本机仅安装 0.3.0-rc.4）；`engines.dsh` 版本求值已按宿主同源 semver 规则验证。
 - 未用脚本模拟已登录浏览器会话的授权 HTTP 请求（需读取本机私有会话 Cookie）；授权路径由 `test/routes.test.js` 的 owner Peer 模拟与用户本机实际使用共同验证。
