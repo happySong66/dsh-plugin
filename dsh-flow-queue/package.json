@@ -1,6 +1,6 @@
 {
   "name": "dsh-flow-queue",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -29,7 +29,8 @@
     "docs/2026-12-23 ui 升级方案/screenshots-v1.2/*.png"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": ">=0.2.3"
   },
   "scripts": {
     "test": "node --test"

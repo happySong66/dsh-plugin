@@ -19,7 +19,7 @@ export function registerSwitchRoutes(ctx, call, switchToCodex, switchToWorkbuddy
   return ctx.webServer.register({
     kind: 'exact',
     path,
-    // DSH 0.3 起路由准入由 WebServer 统一处理：required 要求登录后的桌面会话。
+    // DSH 0.2.3 起路由准入由 WebServer 统一处理：required 要求登录后的所有者会话。
     auth: 'required',
     handler: async (request, response) => {
       if (!localAddresses.has(request.socket.remoteAddress)) {

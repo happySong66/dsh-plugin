@@ -44,6 +44,22 @@ function checkBundle(rel) {
       fail(`${rel}: dsh.client is declared but exports["./client"] is missing`);
     }
   }
+  if (pkg.engines?.dsh !== '>=0.2.3') {
+    fail(`${rel}: engines.dsh must be ">=0.2.3" for HTTP route admission`);
+  }
+}
+
+function checkRouteAdmission(rel, text) {
+  let count = 0;
+  for (const match of text.matchAll(/webServer\.register\(\{/g)) {
+    count += 1;
+    const tail = text.slice(match.index, text.indexOf('});', match.index) + 3);
+    if (!/auth:\s*['"]required['"]/.test(tail)) {
+      const line = text.slice(0, match.index).split('\n').length;
+      fail(`${rel}:${line}: webServer.register must declare auth: 'required'`);
+    }
+  }
+  if (count === 0) fail(`${rel}: no webServer.register route found`);
 }
 
 const manifests = ['dsh-flow-queue/package.json', 'agent-bridge/plugin/dsh/package.json'];
@@ -55,6 +71,15 @@ for (const rel of manifests) {
   }
   checkBundle(rel);
 }
+
+checkRouteAdmission(
+  'dsh-flow-queue/src/index.js',
+  readFileSync(path.join(root, 'dsh-flow-queue/src/index.js'), 'utf8'),
+);
+checkRouteAdmission(
+  'agent-bridge/plugin/dsh/switch-routes.js',
+  readFileSync(path.join(root, 'agent-bridge/plugin/dsh/switch-routes.js'), 'utf8'),
+);
 
 const pluginDir = 'dsh-flow-queue';
 const shotsRel = path.join(pluginDir, 'screenshots.json');
