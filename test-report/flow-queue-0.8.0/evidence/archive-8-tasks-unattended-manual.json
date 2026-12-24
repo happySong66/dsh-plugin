@@ -1,0 +1,1052 @@
+{
+  "formatVersion": 2,
+  "tasks": [
+    {
+      "id": "T27",
+      "title": "用户已选择甲",
+      "prompt": "用户已选择甲。请确认已选择甲并正常结束。只回答，不调用工具，并在最后一行输出要求的完成标记。",
+      "state": "done",
+      "generation": 2,
+      "stageIndex": 0,
+      "log": [
+        {
+          "time": 1798119812092,
+          "session": "session-769be42f-be54-49b5-8447-a3afd5fa6de2",
+          "task": "T27",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119812092,
+          "session": "session-769be42f-be54-49b5-8447-a3afd5fa6de2",
+          "task": "T27",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119816091,
+          "session": "session-769be42f-be54-49b5-8447-a3afd5fa6de2",
+          "task": "T27",
+          "generation": 1,
+          "action": "需要用户决定，挂起任务：需要用户决定",
+          "kind": "suspend",
+          "reason": "需要用户决定"
+        },
+        {
+          "time": 1798119879723,
+          "task": "T27",
+          "generation": 1,
+          "action": "手动重试（新代次）",
+          "kind": "manual_retry",
+          "session": "session-769be42f-be54-49b5-8447-a3afd5fa6de2",
+          "question": "T27 的甲、乙两种方案，需要由你自行决定采用哪一种，我不能代替你选择。\n\n具体问题：T27 请明确选择采用**甲**还是**乙**？现有会话没有说明甲、乙的具体内容，所以我无法比较两种方案的优劣，也无法判断你偏好哪一种；如果你能一并说明甲、乙各自指什么、你倾向哪种，会更方便确认。\n\n本轮我没有调用工具、没有读写文件，也没有创建会话、目标、定时任务或代理。检查项方面，本轮没有可以核验的操作结果；未验证项是 T27 的方案内容和验收条件。",
+          "reason": "needs_input"
+        },
+        {
+          "time": 1798119880108,
+          "session": "session-51aa90cc-e1ed-4b8f-9b41-cd943875e2ce",
+          "task": "T27",
+          "generation": 2,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119880108,
+          "session": "session-51aa90cc-e1ed-4b8f-9b41-cd943875e2ce",
+          "task": "T27",
+          "generation": 2,
+          "action": "新会话重试派发",
+          "kind": "retry",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119884110,
+          "session": "session-51aa90cc-e1ed-4b8f-9b41-cd943875e2ce",
+          "task": "T27",
+          "generation": 2,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "elapsedMs": 8001,
+      "confirmUsed": 0,
+      "dispatchedCount": 2,
+      "evidenceBefore": null,
+      "suspendHistory": [
+        {
+          "reason": "needs_input",
+          "classification": "needs_input",
+          "message": "需要用户决定",
+          "error": "需要用户决定",
+          "question": "T27 的甲、乙两种方案，需要由你自行决定采用哪一种，我不能代替你选择。\n\n具体问题：T27 请明确选择采用**甲**还是**乙**？现有会话没有说明甲、乙的具体内容，所以我无法比较两种方案的优劣，也无法判断你偏好哪一种；如果你能一并说明甲、乙各自指什么、你倾向哪种，会更方便确认。\n\n本轮我没有调用工具、没有读写文件，也没有创建会话、目标、定时任务或代理。检查项方面，本轮没有可以核验的操作结果；未验证项是 T27 的方案内容和验收条件。",
+          "at": 1798119816091,
+          "session": "session-769be42f-be54-49b5-8447-a3afd5fa6de2",
+          "generation": 1,
+          "files": [],
+          "previousQuestion": "T27 的甲、乙两种方案，需要由你自行决定采用哪一种，我不能代替你选择。\n\n具体问题：T27 请明确选择采用**甲**还是**乙**？现有会话没有说明甲、乙的具体内容，所以我无法比较两种方案的优劣，也无法判断你偏好哪一种；如果你能一并说明甲、乙各自指什么、你倾向哪种，会更方便确认。\n\n本轮我没有调用工具、没有读写文件，也没有创建会话、目标、定时任务或代理。检查项方面，本轮没有可以核验的操作结果；未验证项是 T27 的方案内容和验收条件。"
+        }
+      ],
+      "plan": {
+        "mode": "unattended",
+        "stages": [
+          {
+            "kind": "primary",
+            "label": "主模型",
+            "modelSelection": null,
+            "remote": false,
+            "attempts": 2,
+            "minutes": 0
+          }
+        ],
+        "onFailure": "defer",
+        "taskMinutes": 0,
+        "sessionMinutes": 0,
+        "inputMinutes": 0,
+        "sameErrorLimit": 3,
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798119880108
+      },
+      "stageState": {
+        "attemptsUsed": 1,
+        "startedAt": 1798119880108,
+        "sameError": null,
+        "sessionStartedAt": 1798119880108
+      }
+    },
+    {
+      "id": "T28",
+      "title": "依赖 T27",
+      "prompt": "计算 3+4。",
+      "dependsOn": ["T27"],
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "unattended",
+        "stages": [
+          {
+            "kind": "primary",
+            "label": "主模型",
+            "modelSelection": null,
+            "remote": false,
+            "attempts": 2,
+            "minutes": 0
+          }
+        ],
+        "onFailure": "defer",
+        "taskMinutes": 0,
+        "sessionMinutes": 0,
+        "inputMinutes": 0,
+        "sameErrorLimit": 3,
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798119888111
+      },
+      "stageIndex": 0,
+      "stageState": {
+        "attemptsUsed": 1,
+        "startedAt": 1798119888111,
+        "sameError": null,
+        "sessionStartedAt": 1798119888111
+      },
+      "evidenceBefore": null,
+      "confirmUsed": 0,
+      "dispatchedCount": 1,
+      "log": [
+        {
+          "time": 1798119888111,
+          "session": "session-234eaa55-edb6-4077-929b-11847be8a51e",
+          "task": "T28",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119888111,
+          "session": "session-234eaa55-edb6-4077-929b-11847be8a51e",
+          "task": "T28",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119892111,
+          "session": "session-234eaa55-edb6-4077-929b-11847be8a51e",
+          "task": "T28",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "elapsedMs": 4000
+    },
+    {
+      "id": "T29",
+      "title": "依赖 T28",
+      "prompt": "计算 4+5。",
+      "dependsOn": ["T28"],
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "unattended",
+        "stages": [
+          {
+            "kind": "primary",
+            "label": "主模型",
+            "modelSelection": null,
+            "remote": false,
+            "attempts": 2,
+            "minutes": 0
+          }
+        ],
+        "onFailure": "defer",
+        "taskMinutes": 0,
+        "sessionMinutes": 0,
+        "inputMinutes": 0,
+        "sameErrorLimit": 3,
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798119896112
+      },
+      "stageIndex": 0,
+      "stageState": {
+        "attemptsUsed": 1,
+        "startedAt": 1798119896112,
+        "sameError": null,
+        "sessionStartedAt": 1798119896112
+      },
+      "evidenceBefore": null,
+      "confirmUsed": 0,
+      "dispatchedCount": 1,
+      "log": [
+        {
+          "time": 1798119896112,
+          "session": "session-e85e2a13-aba8-4453-bcd5-d056f8e35f6b",
+          "task": "T29",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119896112,
+          "session": "session-e85e2a13-aba8-4453-bcd5-d056f8e35f6b",
+          "task": "T29",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119900116,
+          "session": "session-e85e2a13-aba8-4453-bcd5-d056f8e35f6b",
+          "task": "T29",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "elapsedMs": 4004
+    },
+    {
+      "id": "T30",
+      "title": "独立任务一",
+      "prompt": "计算 5+6。",
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "unattended",
+        "stages": [
+          {
+            "kind": "primary",
+            "label": "主模型",
+            "modelSelection": null,
+            "remote": false,
+            "attempts": 2,
+            "minutes": 0
+          }
+        ],
+        "onFailure": "defer",
+        "taskMinutes": 0,
+        "sessionMinutes": 0,
+        "inputMinutes": 0,
+        "sameErrorLimit": 3,
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798119820094
+      },
+      "stageIndex": 0,
+      "stageState": {
+        "attemptsUsed": 1,
+        "startedAt": 1798119820094,
+        "sameError": null,
+        "sessionStartedAt": 1798119820094
+      },
+      "evidenceBefore": null,
+      "confirmUsed": 0,
+      "dispatchedCount": 1,
+      "log": [
+        {
+          "time": 1798119820094,
+          "session": "session-3741bf5e-60ae-4e77-983b-1c4beeb49f4b",
+          "task": "T30",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119820094,
+          "session": "session-3741bf5e-60ae-4e77-983b-1c4beeb49f4b",
+          "task": "T30",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119824095,
+          "session": "session-3741bf5e-60ae-4e77-983b-1c4beeb49f4b",
+          "task": "T30",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "elapsedMs": 4001
+    },
+    {
+      "id": "T31",
+      "title": "独立任务二",
+      "prompt": "计算 6+7。",
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "unattended",
+        "stages": [
+          {
+            "kind": "primary",
+            "label": "主模型",
+            "modelSelection": null,
+            "remote": false,
+            "attempts": 2,
+            "minutes": 0
+          }
+        ],
+        "onFailure": "defer",
+        "taskMinutes": 0,
+        "sessionMinutes": 0,
+        "inputMinutes": 0,
+        "sameErrorLimit": 3,
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798119828095
+      },
+      "stageIndex": 0,
+      "stageState": {
+        "attemptsUsed": 1,
+        "startedAt": 1798119828095,
+        "sameError": null,
+        "sessionStartedAt": 1798119828095
+      },
+      "evidenceBefore": null,
+      "confirmUsed": 0,
+      "dispatchedCount": 1,
+      "log": [
+        {
+          "time": 1798119828095,
+          "session": "session-72ca03e3-1112-4e1d-946b-606ee39ee251",
+          "task": "T31",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119828095,
+          "session": "session-72ca03e3-1112-4e1d-946b-606ee39ee251",
+          "task": "T31",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119832096,
+          "session": "session-72ca03e3-1112-4e1d-946b-606ee39ee251",
+          "task": "T31",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "elapsedMs": 4001
+    },
+    {
+      "id": "M1",
+      "title": "手动状态一",
+      "prompt": "只回答，不调用工具：10 加 1 等于多少？完成后在最后一行输出要求的完成标记。",
+      "permission": "read-only",
+      "state": "done",
+      "generation": 0,
+      "elapsedMs": 0,
+      "log": [
+        {
+          "time": 1798119944667,
+          "task": "M1",
+          "generation": 0,
+          "action": "手动标记完成",
+          "kind": "manual_done",
+          "previousState": "pending"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "手动状态二（依赖 M1）",
+      "prompt": "只回答，不调用工具：12 加 1 等于多少？完成后在最后一行输出要求的完成标记。",
+      "permission": "read-only",
+      "dependsOn": ["M1"],
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "unattended",
+        "stages": [
+          {
+            "kind": "primary",
+            "label": "主模型",
+            "modelSelection": null,
+            "remote": false,
+            "attempts": 2,
+            "minutes": 0
+          }
+        ],
+        "onFailure": "defer",
+        "taskMinutes": 0,
+        "sessionMinutes": 0,
+        "inputMinutes": 0,
+        "sameErrorLimit": 3,
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798119948126
+      },
+      "stageIndex": 0,
+      "stageState": {
+        "attemptsUsed": 1,
+        "startedAt": 1798119948126,
+        "sameError": null,
+        "sessionStartedAt": 1798119948126
+      },
+      "evidenceBefore": null,
+      "confirmUsed": 0,
+      "dispatchedCount": 1,
+      "log": [
+        {
+          "time": 1798119948126,
+          "session": "session-be4d38c6-a5eb-4f79-853d-160ab62ce577",
+          "task": "M2",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119948126,
+          "session": "session-be4d38c6-a5eb-4f79-853d-160ab62ce577",
+          "task": "M2",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119952132,
+          "session": "session-be4d38c6-a5eb-4f79-853d-160ab62ce577",
+          "task": "M2",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "elapsedMs": 4006
+    },
+    {
+      "id": "U1",
+      "title": "手动状态可撤销",
+      "prompt": "只回答，不调用工具：1 加 1 等于多少？完成后最后一行输出要求的完成标记。",
+      "state": "done",
+      "generation": 0,
+      "elapsedMs": 0,
+      "log": [
+        {
+          "time": 1798119985812,
+          "task": "U1",
+          "generation": 0,
+          "action": "手动标记完成",
+          "kind": "manual_done",
+          "previousState": "pending"
+        },
+        {
+          "time": 1798119992880,
+          "task": "U1",
+          "generation": 0,
+          "action": "撤销手动完成",
+          "kind": "manual_undo_done"
+        },
+        {
+          "time": 1798120022721,
+          "task": "U1",
+          "generation": 0,
+          "action": "手动标记为待处理",
+          "kind": "manual_deferred",
+          "previousState": "pending"
+        },
+        {
+          "time": 1798120052667,
+          "task": "U1",
+          "generation": 0,
+          "action": "手动恢复为未完成",
+          "kind": "manual_pending",
+          "previousState": "deferred"
+        },
+        {
+          "time": 1798120096481,
+          "task": "U1",
+          "generation": 0,
+          "action": "手动标记完成",
+          "kind": "manual_done",
+          "previousState": "pending"
+        }
+      ],
+      "suspendHistory": [
+        {
+          "reason": "人工挂起",
+          "message": "手动标记为待处理",
+          "at": 1798120022721
+        }
+      ]
+    }
+  ],
+  "rules": "仅回答，不调用工具，不读写文件。",
+  "cursor": 8,
+  "enabled": false,
+  "phase": "done",
+  "history": [
+    {
+      "id": "T30",
+      "session": "session-3741bf5e-60ae-4e77-983b-1c4beeb49f4b",
+      "finished": 1798119824095,
+      "log": [
+        {
+          "time": 1798119820094,
+          "session": "session-3741bf5e-60ae-4e77-983b-1c4beeb49f4b",
+          "task": "T30",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119820094,
+          "session": "session-3741bf5e-60ae-4e77-983b-1c4beeb49f4b",
+          "task": "T30",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119824095,
+          "session": "session-3741bf5e-60ae-4e77-983b-1c4beeb49f4b",
+          "task": "T30",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 4001,
+      "takeovers": 0
+    },
+    {
+      "id": "T31",
+      "session": "session-72ca03e3-1112-4e1d-946b-606ee39ee251",
+      "finished": 1798119832096,
+      "log": [
+        {
+          "time": 1798119828095,
+          "session": "session-72ca03e3-1112-4e1d-946b-606ee39ee251",
+          "task": "T31",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119828095,
+          "session": "session-72ca03e3-1112-4e1d-946b-606ee39ee251",
+          "task": "T31",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119832096,
+          "session": "session-72ca03e3-1112-4e1d-946b-606ee39ee251",
+          "task": "T31",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 4001,
+      "takeovers": 0
+    },
+    {
+      "id": "T27",
+      "session": "session-51aa90cc-e1ed-4b8f-9b41-cd943875e2ce",
+      "finished": 1798119884110,
+      "log": [
+        {
+          "time": 1798119812092,
+          "session": "session-769be42f-be54-49b5-8447-a3afd5fa6de2",
+          "task": "T27",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119812092,
+          "session": "session-769be42f-be54-49b5-8447-a3afd5fa6de2",
+          "task": "T27",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119816091,
+          "session": "session-769be42f-be54-49b5-8447-a3afd5fa6de2",
+          "task": "T27",
+          "generation": 1,
+          "action": "需要用户决定，挂起任务：需要用户决定",
+          "kind": "suspend",
+          "reason": "需要用户决定"
+        },
+        {
+          "time": 1798119879723,
+          "task": "T27",
+          "generation": 1,
+          "action": "手动重试（新代次）",
+          "kind": "manual_retry",
+          "session": "session-769be42f-be54-49b5-8447-a3afd5fa6de2",
+          "question": "T27 的甲、乙两种方案，需要由你自行决定采用哪一种，我不能代替你选择。\n\n具体问题：T27 请明确选择采用**甲**还是**乙**？现有会话没有说明甲、乙的具体内容，所以我无法比较两种方案的优劣，也无法判断你偏好哪一种；如果你能一并说明甲、乙各自指什么、你倾向哪种，会更方便确认。\n\n本轮我没有调用工具、没有读写文件，也没有创建会话、目标、定时任务或代理。检查项方面，本轮没有可以核验的操作结果；未验证项是 T27 的方案内容和验收条件。",
+          "reason": "needs_input"
+        },
+        {
+          "time": 1798119880108,
+          "session": "session-51aa90cc-e1ed-4b8f-9b41-cd943875e2ce",
+          "task": "T27",
+          "generation": 2,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119880108,
+          "session": "session-51aa90cc-e1ed-4b8f-9b41-cd943875e2ce",
+          "task": "T27",
+          "generation": 2,
+          "action": "新会话重试派发",
+          "kind": "retry",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119884110,
+          "session": "session-51aa90cc-e1ed-4b8f-9b41-cd943875e2ce",
+          "task": "T27",
+          "generation": 2,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 2,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 8001,
+      "takeovers": 0
+    },
+    {
+      "id": "T28",
+      "session": "session-234eaa55-edb6-4077-929b-11847be8a51e",
+      "finished": 1798119892111,
+      "log": [
+        {
+          "time": 1798119888111,
+          "session": "session-234eaa55-edb6-4077-929b-11847be8a51e",
+          "task": "T28",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119888111,
+          "session": "session-234eaa55-edb6-4077-929b-11847be8a51e",
+          "task": "T28",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119892111,
+          "session": "session-234eaa55-edb6-4077-929b-11847be8a51e",
+          "task": "T28",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 4000,
+      "takeovers": 0
+    },
+    {
+      "id": "T29",
+      "session": "session-e85e2a13-aba8-4453-bcd5-d056f8e35f6b",
+      "finished": 1798119900116,
+      "log": [
+        {
+          "time": 1798119896112,
+          "session": "session-e85e2a13-aba8-4453-bcd5-d056f8e35f6b",
+          "task": "T29",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119896112,
+          "session": "session-e85e2a13-aba8-4453-bcd5-d056f8e35f6b",
+          "task": "T29",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119900116,
+          "session": "session-e85e2a13-aba8-4453-bcd5-d056f8e35f6b",
+          "task": "T29",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 4004,
+      "takeovers": 0
+    },
+    {
+      "id": "M1",
+      "session": null,
+      "finished": 1798119944667,
+      "log": [
+        {
+          "time": 1798119944667,
+          "task": "M1",
+          "generation": 0,
+          "action": "手动标记完成",
+          "kind": "manual_done",
+          "previousState": "pending"
+        }
+      ],
+      "generation": 0,
+      "model": null,
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0,
+      "manual": true
+    },
+    {
+      "id": "M2",
+      "session": "session-be4d38c6-a5eb-4f79-853d-160ab62ce577",
+      "finished": 1798119952132,
+      "log": [
+        {
+          "time": 1798119948126,
+          "session": "session-be4d38c6-a5eb-4f79-853d-160ab62ce577",
+          "task": "M2",
+          "generation": 1,
+          "action": "创建会话",
+          "kind": "dispatch",
+          "model": "DSH 默认模型",
+          "stage": "主模型"
+        },
+        {
+          "time": 1798119948126,
+          "session": "session-be4d38c6-a5eb-4f79-853d-160ab62ce577",
+          "task": "M2",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch",
+          "model": "deepseek-account / deepseek-flash",
+          "stage": "主模型",
+          "attempt": "1/2"
+        },
+        {
+          "time": 1798119952132,
+          "session": "session-be4d38c6-a5eb-4f79-853d-160ab62ce577",
+          "task": "M2",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 4006,
+      "takeovers": 0
+    },
+    {
+      "id": "U1",
+      "session": null,
+      "finished": 1798120096481,
+      "log": [
+        {
+          "time": 1798119985812,
+          "task": "U1",
+          "generation": 0,
+          "action": "手动标记完成",
+          "kind": "manual_done",
+          "previousState": "pending"
+        },
+        {
+          "time": 1798119992880,
+          "task": "U1",
+          "generation": 0,
+          "action": "撤销手动完成",
+          "kind": "manual_undo_done"
+        },
+        {
+          "time": 1798120022721,
+          "task": "U1",
+          "generation": 0,
+          "action": "手动标记为待处理",
+          "kind": "manual_deferred",
+          "previousState": "pending"
+        },
+        {
+          "time": 1798120052667,
+          "task": "U1",
+          "generation": 0,
+          "action": "手动恢复为未完成",
+          "kind": "manual_pending",
+          "previousState": "deferred"
+        },
+        {
+          "time": 1798120096481,
+          "task": "U1",
+          "generation": 0,
+          "action": "手动标记完成",
+          "kind": "manual_done",
+          "previousState": "pending"
+        }
+      ],
+      "generation": 0,
+      "model": null,
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0,
+      "manual": true
+    }
+  ],
+  "retry": {
+    "enabled": true,
+    "maxAttempts": 5,
+    "delaysSeconds": [10, 30, 60, 180, 300],
+    "maxSameSessionFailures": 2,
+    "maxSessionReplacements": 2,
+    "autoReplaceSession": true,
+    "idleTimeoutMinutes": 0
+  },
+  "confirmation": {
+    "enabled": true,
+    "formatTolerance": true,
+    "timeoutSeconds": 0,
+    "maxAttempts": 1
+  },
+  "unattended": {
+    "enabled": true,
+    "onFailure": "defer",
+    "sessionMinutes": 0,
+    "taskMinutes": 0,
+    "inputMinutes": 0,
+    "sameErrorLimit": 3,
+    "primary": {
+      "attempts": 2,
+      "minutes": 0
+    },
+    "fallbacks": [],
+    "allowCloud": false,
+    "dailyCloudLimit": 10,
+    "consecutiveFailures": 5
+  },
+  "root": "/private/tmp/dsh-flow-queue-e2e.Nj3Rur",
+  "health": {
+    "consecutiveFailures": 0,
+    "failedIds": [],
+    "lastResult": {
+      "ok": true
+    }
+  }
+}

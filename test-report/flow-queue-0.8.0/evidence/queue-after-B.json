@@ -1,0 +1,59 @@
+{
+  "formatVersion": 2,
+  "tasks": [
+    {
+      "id": "A",
+      "title": "只回答，不调用工具：2 加 3 等于多少？请在最后一行输出要求的完成标记。",
+      "prompt": "只回答，不调用工具：2 加 3 等于多少？请在最后一行输出要求的完成标记。",
+      "permission": "read-only",
+      "state": "pending",
+      "generation": 0
+    },
+    {
+      "id": "B",
+      "title": "计算 4 加 5",
+      "prompt": "只回答，不调用工具：4 加 5 等于多少？请直接给出结果，并在最后一行输出要求的完成标记。",
+      "permission": "read-only",
+      "dependsOn": ["A"],
+      "state": "waiting_dependency",
+      "generation": 0
+    }
+  ],
+  "rules": "",
+  "cursor": 0,
+  "enabled": false,
+  "phase": "ready",
+  "history": [],
+  "retry": {
+    "enabled": true,
+    "maxAttempts": 5,
+    "delaysSeconds": [10, 30, 60, 180, 300],
+    "maxSameSessionFailures": 2,
+    "maxSessionReplacements": 2,
+    "autoReplaceSession": true,
+    "idleTimeoutMinutes": 0
+  },
+  "confirmation": {
+    "enabled": true,
+    "formatTolerance": true,
+    "timeoutSeconds": 0,
+    "maxAttempts": 1
+  },
+  "unattended": {
+    "enabled": false,
+    "onFailure": "fallback_then_defer",
+    "sessionMinutes": 0,
+    "taskMinutes": 0,
+    "inputMinutes": 0,
+    "sameErrorLimit": 3,
+    "primary": {
+      "attempts": 2,
+      "minutes": 0
+    },
+    "fallbacks": [],
+    "allowCloud": false,
+    "dailyCloudLimit": 10,
+    "consecutiveFailures": 5
+  },
+  "root": "/private/tmp/dsh-flow-queue-e2e.Nj3Rur"
+}

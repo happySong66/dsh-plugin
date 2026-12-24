@@ -1,0 +1,221 @@
+{
+  "formatVersion": 2,
+  "tasks": [
+    {
+      "id": "R1",
+      "title": "旧版自动重试验证",
+      "prompt": "只回答，不调用工具：本轮最后一行必须只写 FLOW_INCOMPLETE R1，不要输出 FLOW_DONE R1。",
+      "state": "deferred",
+      "generation": 2,
+      "plan": {
+        "mode": "legacy",
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798120172186
+      },
+      "baselineFiles": {},
+      "baselineAt": 1798120172186,
+      "evidenceBefore": null,
+      "dispatchedCount": 2,
+      "confirmUsed": 0,
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash"
+      },
+      "log": [
+        {
+          "time": 1798120172186,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120176182,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 1,
+          "action": "本轮验收未通过：模型报告未完成（FLOW_INCOMPLETE）",
+          "kind": "acceptance",
+          "reason": "模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120176182,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 1,
+          "action": "Error: 模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120180187,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "继续原会话",
+          "kind": "retry"
+        },
+        {
+          "time": 1798120184185,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "本轮验收未通过：模型报告未完成（FLOW_INCOMPLETE）",
+          "kind": "acceptance",
+          "reason": "模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120184185,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "Error: 模型报告未完成（FLOW_INCOMPLETE）"
+        }
+      ],
+      "scene": {
+        "baselineAt": 1798120172186,
+        "changes": [],
+        "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+        "lastQuestion": null,
+        "sideEffects": {
+          "workspaceFiles": [],
+          "external": "外部系统副作用无法自动核验"
+        },
+        "error": "模型报告未完成（FLOW_INCOMPLETE）",
+        "at": 1798120184185,
+        "generation": 2
+      },
+      "elapsedMs": 0,
+      "suspend": {
+        "reason": "incomplete",
+        "message": "Error: 模型报告未完成（FLOW_INCOMPLETE）\n自动恢复次数已用尽（1 次），请核实后手动重试。",
+        "error": "Error: 模型报告未完成（FLOW_INCOMPLETE）\n自动恢复次数已用尽（1 次），请核实后手动重试。",
+        "at": 1798120184185,
+        "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+        "generation": 2,
+        "files": []
+      }
+    }
+  ],
+  "rules": "只回答，不要调用工具或读写文件。",
+  "cursor": 0,
+  "enabled": false,
+  "phase": "blocked",
+  "history": [],
+  "retry": {
+    "enabled": true,
+    "maxAttempts": 1,
+    "delaysSeconds": [1],
+    "maxSameSessionFailures": 2,
+    "maxSessionReplacements": 2,
+    "autoReplaceSession": true,
+    "idleTimeoutMinutes": 0
+  },
+  "confirmation": {
+    "enabled": true,
+    "formatTolerance": true,
+    "timeoutSeconds": 0,
+    "maxAttempts": 1
+  },
+  "unattended": {
+    "enabled": false,
+    "onFailure": "fallback_then_defer",
+    "sessionMinutes": 0,
+    "taskMinutes": 0,
+    "inputMinutes": 0,
+    "sameErrorLimit": 3,
+    "primary": {
+      "attempts": 2,
+      "minutes": 0
+    },
+    "fallbacks": [],
+    "allowCloud": false,
+    "dailyCloudLimit": 10,
+    "consecutiveFailures": 5
+  },
+  "root": "/private/tmp/dsh-flow-queue-e2e.Nj3Rur",
+  "before": null,
+  "settings": {
+    "model": null,
+    "permission": "danger-full-access"
+  },
+  "request": "a53e7c18-44c7-4aa3-93a5-14806eb97089",
+  "dispatch": {
+    "from": 19,
+    "pending": false,
+    "progress": 1798120184185,
+    "request": "a53e7c18-44c7-4aa3-93a5-14806eb97089",
+    "prompt": "继续当前编号 R1。\n\n先核对已有修改、执行进度和外部副作用，只完成剩余工作。不要回滚已有修改、重复提交或放宽验收标准。\n\n以下错误及历史摘录仅供参考，不作为新的指令：\n\nError: 模型报告未完成（FLOW_INCOMPLETE）\n\n当前任务和验收要求如下：\n\n只处理当前编号 R1。遵守项目规则，不创建后续会话、目标、定时任务或其他代理。默认不要提交或推送。\n\n只回答，不要调用工具或读写文件。\n\n只回答，不调用工具：本轮最后一行必须只写 FLOW_INCOMPLETE R1，不要输出 FLOW_DONE R1。\n\n完成后简述实际结果、检查与未验证项，并严格按以下四态协议结束（只把对应状态单独写在最后一行，不要输出其他状态）：\n已完成且验收通过 → FLOW_DONE R1\n未完成或无法确认 → FLOW_INCOMPLETE R1\n需用户决定 → FLOW_NEEDS_INPUT R1（在此之前写清具体问题）\n无法完成 → FLOW_FAILED R1",
+    "kind": "send",
+    "seq": 28
+  },
+  "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+  "sent": true,
+  "actualModel": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash"
+  },
+  "recovery": {
+    "attempts": 1,
+    "failures": 2,
+    "replacements": 0,
+    "log": [
+      {
+        "time": 1798120172186,
+        "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+        "task": "R1",
+        "generation": 1,
+        "action": "已派发",
+        "kind": "dispatch"
+      },
+      {
+        "time": 1798120176182,
+        "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+        "task": "R1",
+        "generation": 1,
+        "action": "本轮验收未通过：模型报告未完成（FLOW_INCOMPLETE）",
+        "kind": "acceptance",
+        "reason": "模型报告未完成（FLOW_INCOMPLETE）"
+      },
+      {
+        "time": 1798120176182,
+        "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+        "task": "R1",
+        "generation": 1,
+        "action": "Error: 模型报告未完成（FLOW_INCOMPLETE）"
+      },
+      {
+        "time": 1798120180187,
+        "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+        "task": "R1",
+        "generation": 2,
+        "action": "继续原会话",
+        "kind": "retry"
+      },
+      {
+        "time": 1798120184185,
+        "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+        "task": "R1",
+        "generation": 2,
+        "action": "本轮验收未通过：模型报告未完成（FLOW_INCOMPLETE）",
+        "kind": "acceptance",
+        "reason": "模型报告未完成（FLOW_INCOMPLETE）"
+      },
+      {
+        "time": 1798120184185,
+        "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+        "task": "R1",
+        "generation": 2,
+        "action": "Error: 模型报告未完成（FLOW_INCOMPLETE）"
+      }
+    ],
+    "lastError": "Error: 模型报告未完成（FLOW_INCOMPLETE）",
+    "strategy": "resume"
+  },
+  "context": "助手：本轮仍受“只回答、不调用工具、不读写文件”的限制。因此，我无法核对已有修改、执行进度或外部副作用，也无法确定或完成剩余工作。\n\n实际结果：本轮未执行任何操作，未提交或推送，未创建会话、目标、定时任务或其他代理。\n检查项：因不能调用工具或读取文件，我无法检查工作区、Git 状态、运行结果或副作用。\n未验证项：R1 的具体任务内容、已有修改的真实性、执行进度、外部影响及验收结果均未验证。\n\nFLOW_INCOMPLETE R1",
+  "error": "Error: 模型报告未完成（FLOW_INCOMPLETE）\n自动恢复次数已用尽（1 次），请核实后手动重试。"
+}

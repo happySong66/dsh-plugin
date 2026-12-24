@@ -126,7 +126,7 @@ window.__ModuleLoader__.load({
       headlineBlocked: '队列已在当前任务处停下',
       headlineDone: '全部任务已完成',
       emptyHint: '先添加一项任务，再设置公共规则和自动重试。',
-      tabPlan: '批量导入',
+      tabImport: '批量导入',
       tabAdd: '添加一项任务',
       filterAll: '全部',
       filterOpen: '未完成',
@@ -177,9 +177,36 @@ window.__ModuleLoader__.load({
       retrySuccess: '已安排恢复当前任务。',
       archive: '归档队列',
       confirmResetTitle: '归档这个队列？',
-      confirmResetBody: '队列状态将从列表移除，已完成的会话与项目文件都会保留。归档后可重新加载新计划。',
+      confirmResetBody:
+        '队列状态将从列表移除，已完成的会话与项目文件都会保留。归档后可在「已归档」中查看任务，也可以重新加载新计划。',
       confirmReset: '确认归档',
-      resetSuccess: '队列已归档，会话和项目文件保留。',
+      resetSuccess: '队列已归档，可在「已归档」中查看任务。会话和项目文件保留。',
+      archivesButton: '已归档队列',
+      archivesTitle: '已归档队列',
+      archivesHint: '这里保留已归档队列的快照。可以查看归档时的任务、完成情况与会话；归档的队列不会自动重新执行。',
+      archivesEmpty: '还没有已归档队列。归档一个已停止的队列后，会出现在这里。',
+      archivesWorkspaceEmpty: '这个工作区没有已归档队列。',
+      archivesFilterAll: '全部工作区',
+      archivesFilterWorkspace: '当前工作区',
+      archivesWorkspaceHint: '这个工作区有 {n} 个已归档队列，仍可查看任务和会话。',
+      archivesOpenWorkspace: '查看已归档队列',
+      archivesArchivedAt: '归档于',
+      archivesProgress: '已完成 {done} / {total}',
+      archivesTaskSessionArchived: '该会话已在 DSH 侧栏归档，先在侧栏取消归档后即可打开。',
+      archivesTaskSearch: '搜索归档任务（编号、标题或说明）',
+      archivesSearchSummary: '显示 {shown} / {total} 项',
+      archivesPhaseAt: '归档时状态',
+      archivesUnknownWorkspace: '未知工作区',
+      archivesUnreadable: '无法读取',
+      archivesBack: '返回归档列表',
+      archivesLoading: '正在读取归档…',
+      archivesLoadFailed: '无法读取归档：',
+      archivesTaskPrompt: '任务说明',
+      archivesTaskSession: '会话',
+      archivesTaskNoSession: '无会话记录',
+      archivesTaskRemote: '远程阶段',
+      archivesTaskManual: '手动标记',
+      archivesClose: '关闭已归档队列',
       addBlockedHint: '当前无法追加任务；请刷新状态或稍后重试。',
       addSection: '追加任务',
       rulesTitle: '公共规则',
@@ -235,8 +262,9 @@ window.__ModuleLoader__.load({
       confirmationTimeout: '补询等待时间（秒，0 表示不限制）',
       confirmationMaxAttempts: '每次开发尝试最多补询（次）',
       confirmationMaxHint: '最多一次；0 表示不补询。补询独立于普通重试，不扣开发尝试或接管次数，但耗时计入阶段与任务。',
-      confirmationPromptOnly: '当前宿主无法按轮强制禁用工具，补询将以“仅提示约束”发送；可在此关闭补询。',
-      confirmationEnforced: '宿主支持会话级工具限制，补询期间会强制禁用工具。',
+      confirmationPromptOnly: '当前宿主无法按轮限制工具，补询将以“仅提示约束”发送；可在此关闭补询。',
+      confirmationEnforced:
+        '宿主支持会话级工具限制，补询期间会禁用可限制的工具；run_code/cua_run_code 等宿主保留工具仍可能可用。',
       confirmationFrozenHint: '运行中的任务冻结执行计划；保存后对之后开始或手动重试的任务生效。',
       unattendedTitle: '无人值守与模型接管',
       unattendedEnabled: '启用无人值守阶段策略',
@@ -330,16 +358,16 @@ window.__ModuleLoader__.load({
       capabilityCancel: '停止当前会话',
       capabilityState: '等待输入/审批状态',
       capabilityEvents: '会话事件读取',
-      capabilityTools: '补询按轮禁用工具',
+      capabilityTools: '补询按轮限制工具（保留工具除外）',
       capabilityProtocol: '压缩后持久短协议',
       capabilityBilling: '费用预算',
       capabilityAvailable: '可用',
       capabilityDegraded: '降级/不可用',
-      capabilityPromptOnly: '仅提示约束（运行中会话无法强制禁用工具）',
+      capabilityPromptOnly: '仅提示约束（运行中会话无法限制工具）',
       capabilityCountOnly: '仅计数，不承诺金额封顶',
       phaseConfirming: '补询确认中',
       phaseRecovering: '恢复/重试中',
-      confirmToolsEnforced: '已强制禁用工具',
+      confirmToolsEnforced: '已限制可禁用工具',
       confirmToolsPromptOnly: '仅提示约束',
       confirmUsedLabel: '补询已用',
       taskStatePending: '未开始',
@@ -576,7 +604,7 @@ window.__ModuleLoader__.load({
       headlineBlocked: 'Queue stopped at the current task',
       headlineDone: 'All tasks are done',
       emptyHint: 'Import a complete plan or add a single task. Every task runs in a fresh session.',
-      tabPlan: 'Bulk import',
+      tabImport: 'Bulk import',
       tabAdd: 'Add one task',
       filterAll: 'All',
       filterOpen: 'Open',
@@ -631,9 +659,36 @@ window.__ModuleLoader__.load({
       archive: 'Archive queue',
       confirmResetTitle: 'Archive this queue?',
       confirmResetBody:
-        'The queue state will be removed from the list; its sessions and project files stay. You can load a new plan afterwards.',
+        'The queue state will be removed from the list; its sessions and project files stay. You can view its tasks in Archived, or load a new plan afterwards.',
       confirmReset: 'Confirm archive',
-      resetSuccess: 'Queue archived. Sessions and project files were kept.',
+      resetSuccess: 'Queue archived. View it in Archived. Sessions and project files were kept.',
+      archivesButton: 'Archived queues',
+      archivesTitle: 'Archived queues',
+      archivesHint:
+        'Snapshots of archived queues stay here. You can review their tasks, completion, and sessions; archived queues never run again automatically.',
+      archivesEmpty: 'No archived queues yet. Archive a stopped queue and it will appear here.',
+      archivesWorkspaceEmpty: 'This workspace has no archived queues.',
+      archivesFilterAll: 'All workspaces',
+      archivesFilterWorkspace: 'This workspace',
+      archivesWorkspaceHint: 'This workspace has {n} archived queue(s); their tasks and sessions are still available.',
+      archivesOpenWorkspace: 'View archived queues',
+      archivesArchivedAt: 'Archived',
+      archivesProgress: '{done} / {total} completed',
+      archivesTaskSessionArchived: 'This session is archived in the DSH sidebar. Unarchive it there to open it.',
+      archivesTaskSearch: 'Search archived tasks by ID, title, or prompt',
+      archivesSearchSummary: 'Showing {shown} / {total}',
+      archivesPhaseAt: 'Status when archived',
+      archivesUnknownWorkspace: 'Unknown workspace',
+      archivesUnreadable: 'Unreadable',
+      archivesBack: 'Back to archives',
+      archivesLoading: 'Loading archive…',
+      archivesLoadFailed: 'Could not load archive: ',
+      archivesTaskPrompt: 'Task prompt',
+      archivesTaskSession: 'Session',
+      archivesTaskNoSession: 'No session recorded',
+      archivesTaskRemote: 'Remote stage',
+      archivesTaskManual: 'Marked manually',
+      archivesClose: 'Close archived queues',
       addBlockedHint: 'Tasks cannot be added right now. Refresh the status or try again later.',
       addSection: 'Add a task',
       rulesTitle: 'Shared rules',
@@ -693,9 +748,9 @@ window.__ModuleLoader__.load({
       confirmationMaxHint:
         'At most one; 0 disables confirmation. Confirmation is independent of ordinary retries and does not consume attempts or takeovers, but its time counts toward stage and task limits.',
       confirmationPromptOnly:
-        'This host cannot force-disable tools per turn; confirmation falls back to prompt-only wording. You can turn confirmation off here.',
+        'This host cannot restrict tools per turn; confirmation falls back to prompt-only wording. You can turn confirmation off here.',
       confirmationEnforced:
-        'The host supports session-scoped tool restrictions; tools are force-disabled during confirmation.',
+        'The host supports session-scoped tool restrictions. Restrictable tools are denied during confirmation, but host-reserved tools such as run_code/cua_run_code may remain available.',
       confirmationFrozenHint:
         'Running tasks keep a frozen plan; saved changes apply to tasks started or manually retried later.',
       unattendedTitle: 'Unattended execution and model takeover',
@@ -801,11 +856,11 @@ window.__ModuleLoader__.load({
       capabilityBilling: 'Cost budget',
       capabilityAvailable: 'Available',
       capabilityDegraded: 'Degraded/unavailable',
-      capabilityPromptOnly: 'Prompt-only constraint (cannot force-disable tools on live sessions)',
+      capabilityPromptOnly: 'Prompt-only constraint (cannot restrict tools on live sessions)',
       capabilityCountOnly: 'Count-only; no monetary cap promised',
       phaseConfirming: 'Confirming',
       phaseRecovering: 'Recovering/retrying',
-      confirmToolsEnforced: 'Tools force-disabled',
+      confirmToolsEnforced: 'Restrictable tools disabled',
       confirmToolsPromptOnly: 'Prompt-only constraint',
       confirmUsedLabel: 'Confirmations used',
       taskStatePending: 'Not started',
@@ -1332,6 +1387,50 @@ window.__ModuleLoader__.load({
 .fq-confirmBox h4{margin:0;font-size:15px;line-height:22px;font-weight:600}
 .fq-confirmBox p{margin:0;font-size:13px;line-height:1.6;color:var(--fq-text-2)}
 .fq-helpDrawer{width:min(560px,100vw)}
+.fq-archiveTrigger{padding:0 8px 0 10px;background:color-mix(in srgb,var(--fq-running) 10%,var(--fq-panel));border-color:color-mix(in srgb,var(--fq-running) 35%,var(--fq-border-control));font-weight:600}
+.fq-archiveTrigger:hover:not(:disabled){background:color-mix(in srgb,var(--fq-running) 16%,var(--fq-panel));border-color:var(--fq-running)}
+.fq-archiveBtnCount{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--fq-primary-bg);color:var(--fq-primary-fg);font-size:11px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.fq-archiveDrawer{width:min(640px,100vw)}
+.fq-archiveBody{gap:12px}
+.fq-archiveFilters{margin-bottom:2px}
+.fq-archiveList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fq-archiveItem{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:var(--fq-hairline) solid var(--fq-border);border-radius:var(--fq-radius-sm);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.fq-archiveItem:hover:not(:disabled){background:var(--fq-hover);border-color:var(--fq-border-control)}
+.fq-archiveItem:disabled{cursor:default;opacity:.78}
+.fq-archiveItem>.fq-chev{transform:rotate(-90deg)}
+.fq-archiveItemMain{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.fq-archiveItemTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.fq-archiveWorkspace{font-size:13px;line-height:20px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fq-archivePath{font-size:11px;line-height:16px;color:var(--fq-text-3);overflow-wrap:anywhere}
+.fq-archiveMeta{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--fq-text-2)}
+.fq-archiveEmpty{margin:0;padding:20px 0;text-align:center;font-size:13px;line-height:1.6;color:var(--fq-text-3)}
+.fq-archiveHeadTitle{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.fq-archiveBack{align-self:flex-start}
+.fq-archiveBack .fq-chev{transform:rotate(90deg)}
+.fq-archiveDetail{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fq-archiveDetailHead{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fq-archiveDetailTitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-size:16px;line-height:24px;font-weight:600;overflow-wrap:anywhere}
+.fq-archiveDetailStats{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--fq-text-2)}
+.fq-archiveSearchRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.fq-archiveTaskSearch{width:min(280px,65vw)}
+.fq-archiveRules summary{cursor:pointer;font-size:12px;line-height:20px;color:var(--fq-text-2)}
+.fq-archiveRules pre{margin:4px 0 0;padding:8px 10px;border:var(--fq-hairline) solid var(--fq-border-soft);border-radius:var(--fq-radius-sm);background:var(--fq-subtle)}
+.fq-archiveTasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.fq-archiveTask{display:block;min-width:0;padding:0;border:var(--fq-hairline) solid var(--fq-border);border-radius:var(--fq-radius-sm);background:var(--fq-panel);overflow:hidden}
+.fq-archiveTaskHead{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;min-width:0;padding:10px 12px;cursor:pointer;list-style:none}
+.fq-archiveTaskHead::-webkit-details-marker{display:none}
+.fq-archiveTaskHead:hover{background:var(--fq-hover)}
+.fq-archiveTask[open] .fq-archiveTaskHead .fq-chev{transform:rotate(180deg)}
+.fq-archiveTaskBody{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0 12px 10px}
+.fq-archiveTaskHead .fq-taskIndex{flex:none;width:auto;padding:0;justify-content:flex-start}
+.fq-archiveTaskTitle{font-size:13px;line-height:18px;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.fq-archiveTaskHead .fq-taskState{margin-left:auto}
+.fq-archivePromptBlock{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fq-archiveTaskPrompt{margin:2px 0 0;font-size:13px;line-height:1.6}
+.fq-archiveTask .fq-taskFoot{margin-top:2px}
+.fq-archiveCallout{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px;padding-top:12px;border-top:var(--fq-hairline) solid var(--fq-border-soft)}
+.fq-archiveCalloutText{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fq-archiveCalloutTitle{font-size:13px;line-height:20px;font-weight:500}
 @media (max-width:900px){
   .fq-currentMetaGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .fq-lead{display:none}
@@ -1816,6 +1915,39 @@ window.__ModuleLoader__.load({
       } catch {
         return '';
       }
+    }
+
+    function formatArchiveDate(ms) {
+      if (!ms) return '';
+      try {
+        return new Date(ms).toLocaleString([], {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    function archiveWorkspaceName(archive, t) {
+      if (archive.workspaceTitle) return archive.workspaceTitle;
+      const value = String(archive.workspacePath || '').replace(/[\\/]+$/, '');
+      const base = value.slice(Math.max(value.lastIndexOf('/'), value.lastIndexOf('\\')) + 1);
+      return base || t('archivesUnknownWorkspace');
+    }
+
+    function archiveMatchesWorkspace(archive, workspace) {
+      return Boolean(
+        workspace &&
+          (archive.workspaceId === workspace.id || (archive.workspacePath && archive.workspacePath === workspace.path)),
+      );
+    }
+
+    function useFallbackWorkspaces(selector) {
+      return selector({ archivedSessionIds: [] });
     }
 
     function formatDuration(ms) {
@@ -3828,6 +3960,15 @@ window.__ModuleLoader__.load({
       const [locatedTaskId, setLocatedTaskId] = useState(null);
       const [taskSearch, setTaskSearch] = useState('');
       const [taskAddOpen, setTaskAddOpen] = useState(false);
+      const [archiveOpen, setArchiveOpen] = useState(false);
+      const [archiveScope, setArchiveScope] = useState('all');
+      const [archiveSelected, setArchiveSelected] = useState(null);
+      const [archiveDetail, setArchiveDetail] = useState(null);
+      const [archiveError, setArchiveError] = useState(null);
+      const [archiveLoading, setArchiveLoading] = useState(null);
+      const [archiveTaskSearch, setArchiveTaskSearch] = useState('');
+      const [archiveListScroll, setArchiveListScroll] = useState(0);
+      const [archiveReturnId, setArchiveReturnId] = useState(null);
 
       const activeTab = uiPrefs.activeTab === 'plan' ? 'plan' : 'overview';
       const sideCollapsed = Boolean(uiPrefs.sideCollapsed);
@@ -3953,6 +4094,15 @@ window.__ModuleLoader__.load({
         workspaces[0] ||
         null;
       const q = selected && selected.queue ? selected.queue : null;
+      const archives = snapshot && Array.isArray(snapshot.archives) ? snapshot.archives : [];
+      const currentWorkspaceArchives = selected
+        ? archives.filter((archive) => archiveMatchesWorkspace(archive, selected))
+        : [];
+      // The standard main-slot prop is absent in lightweight component tests, so use a pure
+      // fallback there. In the running Client the slot passes its stable standard hook.
+      const useWorkspaces = props.useWorkspaces || useFallbackWorkspaces;
+      const dshArchivedSessionIds = useWorkspaces((state) => state.archivedSessionIds);
+      const dshArchivedSessionSet = new Set(Array.isArray(dshArchivedSessionIds) ? dshArchivedSessionIds : []);
       const current = q && q.cursor < q.total ? q.tasks[q.cursor] : null;
       const canReset = Boolean(
         q && !q.enabled && !['creating', 'running', 'recovering', 'replacing'].includes(q.phase),
@@ -3982,6 +4132,14 @@ window.__ModuleLoader__.load({
         setTaskFilter(prefs.filter ?? null);
         setTaskSearch(prefs.search || '');
         setTaskAddOpen(false);
+        setArchiveOpen(false);
+        setArchiveSelected(null);
+        setArchiveDetail(null);
+        setArchiveError(null);
+        setArchiveLoading(null);
+        setArchiveTaskSearch('');
+        setArchiveListScroll(0);
+        setArchiveReturnId(null);
         setManualStateDraft(null);
         setSelectedRetry([]);
         setSettingsOpen(false);
@@ -4014,6 +4172,27 @@ window.__ModuleLoader__.load({
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
       }, [helpOpen]);
+
+      useEffect(() => {
+        if (!archiveOpen || typeof window === 'undefined') return undefined;
+        function onKey(event) {
+          if (event.key === 'Escape') closeArchiveList();
+        }
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [archiveOpen]);
+
+      useEffect(() => {
+        if (!archiveOpen || archiveSelected || typeof document === 'undefined') return;
+        const body = document.querySelector('.fq-archiveBody');
+        if (body) body.scrollTop = archiveListScroll;
+        if (!archiveReturnId) return;
+        const item = [...document.querySelectorAll('.fq-archiveItem')].find(
+          (node) => node.getAttribute('data-fq-archive-id') === archiveReturnId,
+        );
+        setArchiveReturnId(null);
+        if (item) item.focus();
+      }, [archiveOpen, archiveSelected, archiveListScroll, archiveReturnId]);
 
       useEffect(() => {
         const currentTask = q && q.cursor < q.total ? q.tasks[q.cursor] : null;
@@ -4109,6 +4288,57 @@ window.__ModuleLoader__.load({
         } catch {}
       }
 
+      function showArchiveList(scope) {
+        setArchiveScope(scope === 'workspace' && selected ? 'workspace' : 'all');
+        setArchiveSelected(null);
+        setArchiveDetail(null);
+        setArchiveError(null);
+        setArchiveLoading(null);
+        setArchiveTaskSearch('');
+        setArchiveListScroll(0);
+        setArchiveReturnId(null);
+        setArchiveOpen(true);
+      }
+
+      function closeArchiveList() {
+        setArchiveOpen(false);
+        setArchiveSelected(null);
+        setArchiveDetail(null);
+        setArchiveError(null);
+        setArchiveLoading(null);
+        setArchiveTaskSearch('');
+        setArchiveListScroll(0);
+        setArchiveReturnId(null);
+      }
+
+      async function openArchive(id) {
+        if (typeof document !== 'undefined') {
+          const body = document.querySelector('.fq-archiveBody');
+          if (body) setArchiveListScroll(body.scrollTop);
+        }
+        setArchiveSelected(id);
+        setArchiveDetail(null);
+        setArchiveError(null);
+        setArchiveLoading(id);
+        setArchiveTaskSearch('');
+        setArchiveReturnId(id);
+        try {
+          const body = await requestJson(apiPath('archive') + '?id=' + encodeURIComponent(id));
+          setArchiveDetail({ id, archive: body.archive });
+        } catch (error) {
+          setArchiveError({ id, message: String(error && error.message ? error.message : error) });
+        } finally {
+          setArchiveLoading((current) => (current === id ? null : current));
+        }
+      }
+
+      function backToArchiveList() {
+        setArchiveSelected(null);
+        setArchiveDetail(null);
+        setArchiveError(null);
+        setArchiveLoading(null);
+      }
+
       function locateCurrent(rows) {
         const target = q && q.cursor < q.total ? q.tasks[q.cursor] : null;
         if (!target) {
@@ -4145,6 +4375,10 @@ window.__ModuleLoader__.load({
 
       function tryOpenSession(sessionId) {
         if (!sessionId) return;
+        if (dshArchivedSessionSet.has(sessionId)) {
+          setNotice({ kind: 'info', text: t('archivesTaskSessionArchived') });
+          return;
+        }
         let opened = false;
         try {
           opened = props.openSession(sessionId);
@@ -4364,7 +4598,7 @@ window.__ModuleLoader__.load({
                 'aria-selected': entryTab === 'plan' ? 'true' : 'false',
                 onClick: () => setEntryTab('plan'),
               },
-              t('tabPlan'),
+              t('tabImport'),
             ),
           ),
           entryTab === 'plan'
@@ -4401,11 +4635,27 @@ window.__ModuleLoader__.load({
                 ),
               )
             : h(TaskForm, { ...taskFormProps, key: selected.id }),
+          currentWorkspaceArchives.length
+            ? h(
+                'div',
+                { key: 'archives', className: 'fq-archiveCallout' },
+                h(
+                  'div',
+                  { className: 'fq-archiveCalloutText' },
+                  h(
+                    'span',
+                    { className: 'fq-archiveCalloutTitle' },
+                    t('archivesWorkspaceHint').replace('{n}', String(currentWorkspaceArchives.length)),
+                  ),
+                ),
+                h(Button, { icon: 'archive', onClick: () => showArchiveList('workspace') }, t('archivesOpenWorkspace')),
+              )
+            : null,
         );
       }
 
       if (selected && q) {
-        const workStarted = q.tasks.some((task) => task.state !== 'pending' && task.state !== 'done');
+        const workStarted = q.tasks.some((task) => !['pending', 'done', 'waiting_dependency'].includes(task.state));
         const actions = [];
         if (q.enabled) {
           actions.push(
@@ -4598,8 +4848,8 @@ window.__ModuleLoader__.load({
             retryPending: pending === 'retry-batch',
             located: locatedTaskId === task.id,
             onChanged: (message) => {
+              setNotice(message ? { kind: 'success', text: message } : null);
               setRefreshTick((value) => value + 1);
-              if (message) setNotice({ kind: 'success', text: message });
             },
           }),
         );
@@ -5515,6 +5765,18 @@ window.__ModuleLoader__.load({
           ),
           h(
             Button,
+            {
+              icon: 'archive',
+              className: 'fq-archiveTrigger',
+              onClick: () => showArchiveList('all'),
+              'aria-haspopup': 'dialog',
+            },
+            t('archivesButton'),
+            archives.length ? ' ' : null,
+            archives.length ? h('span', { className: 'fq-archiveBtnCount' }, String(archives.length)) : null,
+          ),
+          h(
+            Button,
             { icon: 'info', variant: 'quiet', onClick: () => setHelpOpen(true), 'aria-haspopup': 'dialog' },
             t('helpTitle'),
           ),
@@ -5655,6 +5917,435 @@ window.__ModuleLoader__.load({
           )
         : null;
 
+      const archiveListScope = archiveScope === 'workspace' && selected ? 'workspace' : 'all';
+      const visibleArchives = archiveListScope === 'workspace' ? currentWorkspaceArchives : archives;
+      const archiveDetailCurrent =
+        archiveDetail && archiveSelected && archiveDetail.id === archiveSelected ? archiveDetail.archive : null;
+      const archiveTaskTerm = archiveTaskSearch.trim().toLowerCase();
+      const archiveTasks = archiveDetailCurrent
+        ? (archiveDetailCurrent.tasks || []).filter(
+            (task) =>
+              !archiveTaskTerm ||
+              [task.id, task.title, task.prompt, task.evidence].some((value) =>
+                String(value || '')
+                  .toLowerCase()
+                  .includes(archiveTaskTerm),
+              ),
+          )
+        : [];
+      const archiveErrorCurrent =
+        archiveError && archiveSelected && archiveError.id === archiveSelected ? archiveError.message : null;
+      const archiveLoadingCurrent = Boolean(archiveSelected && archiveLoading === archiveSelected);
+      const archiveEmptyText = !snapshot
+        ? failure
+          ? t('archivesLoadFailed') + failure
+          : t('loadingState')
+        : archiveListScope === 'workspace' && archives.length
+          ? t('archivesWorkspaceEmpty')
+          : t('archivesEmpty');
+
+      const archiveListPanel = [
+        selected
+          ? h(
+              'div',
+              {
+                key: 'filters',
+                className: 'fq-filterRow fq-archiveFilters',
+                role: 'group',
+                'aria-label': t('archivesTitle'),
+              },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fq-filter',
+                  'aria-pressed': archiveListScope === 'all' ? 'true' : 'false',
+                  onClick: () => {
+                    setArchiveScope('all');
+                    setArchiveListScroll(0);
+                  },
+                },
+                t('archivesFilterAll'),
+                h('span', { className: 'fq-filterCount' }, String(archives.length)),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'fq-filter',
+                  'aria-pressed': archiveListScope === 'workspace' ? 'true' : 'false',
+                  onClick: () => {
+                    setArchiveScope('workspace');
+                    setArchiveListScroll(0);
+                  },
+                },
+                t('archivesFilterWorkspace'),
+                h('span', { className: 'fq-filterCount' }, String(currentWorkspaceArchives.length)),
+              ),
+            )
+          : null,
+        visibleArchives.length
+          ? h(
+              'ul',
+              { key: 'list', className: 'fq-archiveList' },
+              visibleArchives.map((archive) => {
+                const tone = badgeTone(archive.phase, archive.enabled, false);
+                const phaseText = phaseLabel({ queue: archive, isExternal: false, waiting: false }, t);
+                return h(
+                  'li',
+                  { key: archive.id },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'fq-archiveItem',
+                      'data-fq-archive-id': archive.id,
+                      disabled: Boolean(archive.error),
+                      onClick: () => openArchive(archive.id),
+                      title: archive.workspacePath || undefined,
+                    },
+                    h(
+                      'span',
+                      { className: 'fq-archiveItemMain' },
+                      h(
+                        'span',
+                        { className: 'fq-archiveItemTop' },
+                        h('strong', { className: 'fq-archiveWorkspace' }, archiveWorkspaceName(archive, t)),
+                        archive.error
+                          ? h('span', { className: 'fq-badge fq-badge--error' }, t('archivesUnreadable'))
+                          : h(
+                              'span',
+                              {
+                                className: 'fq-badge fq-badge--' + tone,
+                                title: t('archivesPhaseAt') + ' · ' + phaseText,
+                              },
+                              phaseText,
+                            ),
+                      ),
+                      archive.workspacePath ? h('span', { className: 'fq-archivePath' }, archive.workspacePath) : null,
+                      archive.error
+                        ? h('span', { className: 'fq-errorText' }, archive.error)
+                        : h(
+                            'span',
+                            { className: 'fq-archiveMeta' },
+                            h('span', null, t('archivesArchivedAt') + ' ' + formatArchiveDate(archive.archivedAt)),
+                            h(
+                              'span',
+                              null,
+                              t('archivesProgress')
+                                .replace('{done}', String(archive.completed))
+                                .replace('{total}', String(archive.total)),
+                            ),
+                          ),
+                    ),
+                    h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
+                  ),
+                );
+              }),
+            )
+          : h('p', { key: 'empty', className: 'fq-archiveEmpty' }, archiveEmptyText),
+      ].filter(Boolean);
+
+      const archiveDetailPanel = archiveDetailCurrent
+        ? h(
+            'div',
+            { className: 'fq-archiveDetail' },
+            h(
+              'div',
+              { className: 'fq-archiveDetailHead' },
+              h(
+                'h3',
+                { className: 'fq-archiveDetailTitle' },
+                h('span', null, archiveWorkspaceName(archiveDetailCurrent, t)),
+                h(
+                  'span',
+                  {
+                    className:
+                      'fq-badge fq-badge--' +
+                      badgeTone(archiveDetailCurrent.phase, archiveDetailCurrent.enabled, false),
+                    title:
+                      t('archivesPhaseAt') +
+                      ' · ' +
+                      phaseLabel({ queue: archiveDetailCurrent, isExternal: false, waiting: false }, t),
+                  },
+                  phaseLabel({ queue: archiveDetailCurrent, isExternal: false, waiting: false }, t),
+                ),
+              ),
+              archiveDetailCurrent.workspacePath
+                ? h('p', { className: 'fq-muted' }, archiveDetailCurrent.workspacePath)
+                : null,
+              h(
+                'div',
+                { className: 'fq-archiveDetailStats' },
+                h('span', null, t('archivesArchivedAt') + ' ' + formatArchiveDate(archiveDetailCurrent.archivedAt)),
+                h(
+                  'span',
+                  null,
+                  t('archivesProgress')
+                    .replace('{done}', String(archiveDetailCurrent.completed))
+                    .replace('{total}', String(archiveDetailCurrent.total)),
+                ),
+                h(
+                  'span',
+                  null,
+                  t('archivesPhaseAt') +
+                    ' · ' +
+                    phaseLabel({ queue: archiveDetailCurrent, isExternal: false, waiting: false }, t),
+                ),
+              ),
+            ),
+            archiveDetailCurrent.rules
+              ? h(
+                  'details',
+                  { className: 'fq-archiveRules' },
+                  h('summary', null, t('rulesTitle')),
+                  h('pre', { className: 'fq-pre' }, archiveDetailCurrent.rules),
+                )
+              : null,
+            h(
+              'div',
+              { className: 'fq-archiveSearchRow' },
+              h(
+                'div',
+                { className: 'fq-taskSearchWrap' },
+                h(Icon, { name: 'search', size: 14, className: 'fq-searchIcon' }),
+                h('input', {
+                  type: 'search',
+                  className: 'fq-taskSearch fq-archiveTaskSearch',
+                  value: archiveTaskSearch,
+                  placeholder: t('archivesTaskSearch'),
+                  'aria-label': t('archivesTaskSearch'),
+                  onChange: (event) => setArchiveTaskSearch(event.target.value),
+                  onKeyDown: (event) => {
+                    if (event.key === 'Escape' && archiveTaskSearch) {
+                      event.stopPropagation();
+                      setArchiveTaskSearch('');
+                    }
+                  },
+                }),
+                archiveTaskSearch
+                  ? h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'fq-searchClear',
+                        'aria-label': t('clearTaskSearch'),
+                        title: t('clearTaskSearch'),
+                        onClick: () => setArchiveTaskSearch(''),
+                      },
+                      h(Icon, { name: 'x', size: 12 }),
+                    )
+                  : null,
+              ),
+              h(
+                'span',
+                { className: 'fq-count' },
+                t('archivesSearchSummary')
+                  .replace('{shown}', String(archiveTasks.length))
+                  .replace('{total}', String(archiveDetailCurrent.tasks?.length || 0)),
+              ),
+            ),
+            archiveTasks.length
+              ? h(
+                  'ol',
+                  { className: 'fq-archiveTasks' },
+                  archiveTasks.map((task, index) => {
+                    const stateInfo = taskStateMeta(task.state, t);
+                    const duration = task.durationMs ?? task.elapsedMs;
+                    return h(
+                      'li',
+                      { key: task.id + ':' + index },
+                      h(
+                        'details',
+                        { className: 'fq-archiveTask' },
+                        h(
+                          'summary',
+                          { className: 'fq-archiveTaskHead' },
+                          h(
+                            'span',
+                            { className: 'fq-taskIndex', 'aria-hidden': true },
+                            String(index + 1).padStart(2, '0'),
+                          ),
+                          task.title && task.title !== task.id
+                            ? h('code', { className: 'fq-taskId', title: task.id }, task.id)
+                            : null,
+                          h('span', { className: 'fq-archiveTaskTitle' }, task.title || task.id),
+                          h('span', { className: 'fq-taskState fq-taskState--' + stateInfo.rowState }, stateInfo.label),
+                          h(Icon, { name: 'chevron', size: 14, className: 'fq-chev' }),
+                        ),
+                        h(
+                          'div',
+                          { className: 'fq-archiveTaskBody' },
+                          task.prompt
+                            ? h(
+                                'div',
+                                { className: 'fq-archivePromptBlock' },
+                                h('span', { className: 'fq-detailLabel' }, t('archivesTaskPrompt')),
+                                h('pre', { className: 'fq-pre fq-archiveTaskPrompt' }, task.prompt),
+                              )
+                            : null,
+                          task.evidence || task.dependsOn?.length || task.actualModel
+                            ? h(
+                                'div',
+                                { className: 'fq-taskFoot' },
+                                task.dependsOn?.length
+                                  ? h('span', null, t('dependsLabel') + ': ' + task.dependsOn.join(', '))
+                                  : null,
+                                task.evidence ? h('span', null, t('evidence') + ': ' + task.evidence) : null,
+                                task.actualModel
+                                  ? h(
+                                      'span',
+                                      null,
+                                      t('modelLabel') +
+                                        ': ' +
+                                        task.actualModel.provider +
+                                        ' / ' +
+                                        task.actualModel.model,
+                                    )
+                                  : null,
+                              )
+                            : null,
+                          h(
+                            'div',
+                            { className: 'fq-taskFoot' },
+                            task.finished
+                              ? h('span', null, t('finishedAt') + ' ' + formatArchiveDate(task.finished))
+                              : null,
+                            duration > 0 ? h('span', null, formatDuration(duration)) : null,
+                            task.remote ? h('span', { className: 'fq-badge' }, t('archivesTaskRemote')) : null,
+                            task.manual ? h('span', { className: 'fq-badge' }, t('archivesTaskManual')) : null,
+                            task.session
+                              ? h(
+                                  'span',
+                                  { className: 'fq-sessionRow' },
+                                  h('span', { className: 'fq-muted' }, t('archivesTaskSession')),
+                                  h(
+                                    'code',
+                                    { className: 'fq-sessionId', title: task.session },
+                                    shortenSession(task.session),
+                                  ),
+                                  h(
+                                    'button',
+                                    {
+                                      type: 'button',
+                                      className: 'fq-btn fq-btn--quiet fq-btn--icon fq-copyBtn',
+                                      onClick: () => copySession(task.session),
+                                      'aria-label': t('copySession'),
+                                      title: t('copySession'),
+                                    },
+                                    h(Icon, {
+                                      name: copiedSession === task.session ? 'check' : 'copy',
+                                      size: 13,
+                                    }),
+                                  ),
+                                  copiedSession === task.session
+                                    ? h('span', { className: 'fq-copied', role: 'status' }, t('copied'))
+                                    : null,
+                                  dshArchivedSessionSet.has(task.session)
+                                    ? h('span', { className: 'fq-muted' }, t('archivesTaskSessionArchived'))
+                                    : h(
+                                        'button',
+                                        {
+                                          type: 'button',
+                                          className: 'fq-link',
+                                          onClick: () => tryOpenSession(task.session),
+                                        },
+                                        t('openSession'),
+                                      ),
+                                )
+                              : h('span', { className: 'fq-muted' }, t('archivesTaskNoSession')),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                )
+              : h('p', { className: 'fq-archiveEmpty' }, archiveTaskTerm ? t('noTaskMatch') : t('noTasks')),
+          )
+        : null;
+
+      const archiveDrawer = archiveOpen
+        ? h(
+            'div',
+            { className: 'fq-drawerLayer' },
+            h('div', { className: 'fq-drawerBackdrop', 'aria-hidden': true, onClick: closeArchiveList }),
+            h(
+              'aside',
+              {
+                className: 'fq-drawer fq-archiveDrawer',
+                role: 'dialog',
+                'aria-modal': 'true',
+                'aria-label': t('archivesTitle'),
+                id: 'fq-archives',
+                tabIndex: -1,
+              },
+              h(
+                'header',
+                { className: 'fq-drawerHead' },
+                h(
+                  'div',
+                  { className: 'fq-archiveHeadTitle' },
+                  archiveSelected
+                    ? h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'fq-btn fq-btn--quiet fq-archiveBack',
+                          onClick: backToArchiveList,
+                          autoFocus: true,
+                        },
+                        h(Icon, { name: 'chevron', size: 14 }),
+                        t('archivesBack'),
+                      )
+                    : null,
+                  h('h2', { className: 'fq-drawerTitle' }, t('archivesTitle')),
+                  archiveSelected ? null : h('p', { className: 'fq-drawerSub' }, t('archivesHint')),
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'fq-btn fq-btn--quiet fq-btn--icon',
+                    onClick: closeArchiveList,
+                    'aria-label': t('archivesClose'),
+                    title: t('archivesClose'),
+                    autoFocus: !archiveSelected,
+                  },
+                  h(Icon, { name: 'x', size: 16 }),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'fq-drawerBody fq-archiveBody' },
+                archiveSelected
+                  ? [
+                      archiveLoadingCurrent
+                        ? h(
+                            'div',
+                            { key: 'loading', className: 'fq-loadingState', role: 'status' },
+                            h(Icon, { name: 'refresh', size: 16, className: 'fq-spin' }),
+                            h('span', null, t('archivesLoading')),
+                          )
+                        : archiveErrorCurrent
+                          ? h(
+                              'div',
+                              { key: 'error', className: 'fq-emptyPanel' },
+                              h('p', { className: 'fq-errorText' }, t('archivesLoadFailed') + archiveErrorCurrent),
+                              h(
+                                Button,
+                                { icon: 'refresh', onClick: () => openArchive(archiveSelected) },
+                                t('retryLoad'),
+                              ),
+                            )
+                          : archiveDetailPanel ||
+                            h('p', { key: 'empty', className: 'fq-archiveEmpty' }, t('archivesEmpty')),
+                    ]
+                  : archiveListPanel,
+              ),
+            ),
+          )
+        : null;
+
       const mainNode = h(
         'main',
         { className: 'fq-main' },
@@ -5704,6 +6395,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         settingsDrawer,
+        archiveDrawer,
         helpDialog,
       );
     }

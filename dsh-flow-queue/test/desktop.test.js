@@ -123,7 +123,7 @@ test('读取宿主状态、停止会话与当前实际模型能力', async () =>
   assert.equal(currentModel({ agents: { get: () => ({ model: { current: () => null } }) } }, 'x'), null);
 });
 
-test('按轮禁用工具：优先会话级 restrict，过滤 run_code，不可用时降级仅提示约束', async () => {
+test('按轮限制工具：优先会话级 restrict，过滤 run_code/cua_run_code，不可用时降级仅提示约束', async () => {
   const { restrictTools } = await import('../src/desktop.js');
   const calls = [];
   let released = 0;
@@ -132,7 +132,10 @@ test('按轮禁用工具：优先会话级 restrict，过滤 run_code，不可�
       tools: {
         names: (scope) => {
           assert.equal(scope, agent);
-          return { restrictable: new Set(['bash', 'write_file', 'run_code', 'bash']), known: new Set() };
+          return {
+            restrictable: new Set(['bash', 'write_file', 'run_code', 'cua_run_code', 'bash']),
+            known: new Set(),
+          };
         },
         restrict: (filter) => {
           calls.push(filter);

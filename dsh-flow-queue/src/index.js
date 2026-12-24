@@ -94,6 +94,115 @@ const read = (file) => {
 const key = (ws) => createHash('sha256').update(ws.path).digest('hex');
 const store = (ws) => path.join(home, key(ws) + '.json');
 const budgetStore = (ws) => path.join(home, key(ws) + '.budget.json');
+const archiveFile = /^([0-9a-f]{64})\.json\.(\d{10,16})\.bak$/;
+const archiveSummaries = new Map();
+
+function archiveSummary(id, archivedAt, q) {
+  if (!q || typeof q !== 'object' || !Array.isArray(q.tasks)) throw Error('归档文件缺少任务列表');
+  const view = publicQueue(q, false, archivedAt);
+  if (!view) throw Error('归档文件缺少任务列表');
+  return {
+    id,
+    archivedAt,
+    workspacePath: typeof q.root === 'string' && q.root ? q.root : null,
+    phase: view.phase || null,
+    enabled: Boolean(view.enabled),
+    total: view.total,
+    completed: view.completed,
+    ...(view.legacy ? { legacy: true } : {}),
+  };
+}
+
+function attachArchiveWorkspace(summary, hash, workspaces) {
+  const ws =
+    workspaces.find((item) => item.path === summary.workspacePath) || workspaces.find((item) => key(item) === hash);
+  return {
+    ...summary,
+    workspacePath: summary.workspacePath || ws?.path || null,
+    workspaceId: ws?.id ?? null,
+    workspaceTitle: ws?.title || null,
+  };
+}
+
+function listArchives(workspaces) {
+  let names;
+  try {
+    names = fs.readdirSync(home);
+  } catch {
+    return [];
+  }
+  const kept = new Set();
+  const list = [];
+  for (const name of names) {
+    const match = archiveFile.exec(name);
+    if (!match) continue;
+    const file = path.join(home, name);
+    let stat;
+    try {
+      stat = fs.statSync(file);
+    } catch {
+      continue;
+    }
+    if (!stat.isFile()) continue;
+    const cacheKey = [stat.size, stat.mtimeMs, stat.ino].join(':');
+    const archivedAt = Number(match[2]);
+    let cached = archiveSummaries.get(name);
+    if (!cached || cached.key !== cacheKey) {
+      let summary;
+      try {
+        summary = archiveSummary(name, archivedAt, JSON.parse(fs.readFileSync(file, 'utf8')));
+      } catch (error) {
+        summary = {
+          id: name,
+          archivedAt,
+          error: String(error?.message ?? error).slice(0, 200),
+        };
+      }
+      cached = { key: cacheKey, summary };
+      archiveSummaries.set(name, cached);
+    }
+    kept.add(name);
+    list.push(attachArchiveWorkspace(cached.summary, match[1], workspaces));
+  }
+  for (const name of archiveSummaries.keys()) if (!kept.has(name)) archiveSummaries.delete(name);
+  list.sort((a, b) => b.archivedAt - a.archivedAt || String(a.id).localeCompare(String(b.id)));
+  return list;
+}
+
+function readArchive(id, workspaces) {
+  const match = archiveFile.exec(String(id || ''));
+  if (!match) throw Object.assign(Error('归档编号无效'), { statusCode: 400 });
+  let q;
+  try {
+    q = JSON.parse(fs.readFileSync(path.join(home, id), 'utf8'));
+  } catch (error) {
+    if (error?.code === 'ENOENT') throw Object.assign(Error('找不到该归档'), { statusCode: 404 });
+    throw error;
+  }
+  const archivedAt = Number(match[2]);
+  const summary = archiveSummary(id, archivedAt, q);
+  const view = publicQueue(q, false, archivedAt);
+  const historyById = new Map((Array.isArray(q.history) ? q.history : []).map((item) => [item?.id, item]));
+  const tasks = view.tasks.map((task, index) => {
+    const raw = Array.isArray(q.tasks) ? q.tasks[index] : {};
+    const history = historyById.get(task.id);
+    const session = history?.session || raw?.suspend?.session || (index === view.cursor ? view.session : null) || null;
+    return {
+      ...task,
+      prompt: typeof raw?.prompt === 'string' ? raw.prompt : '',
+      ...(session ? { session } : {}),
+      ...(history?.finished !== undefined ? { finished: history.finished } : {}),
+      ...(history?.durationMs !== undefined ? { durationMs: history.durationMs } : {}),
+      ...(history?.remote !== undefined ? { remote: Boolean(history.remote) } : {}),
+      ...(history?.manual ? { manual: true } : {}),
+    };
+  });
+  return {
+    ...attachArchiveWorkspace(summary, match[1], workspaces),
+    rules: view.rules || '',
+    tasks,
+  };
+}
 const help =
   '/flow add 编号 任务说明 ｜ /flow load JSON ｜ /flow start ｜ /flow status ｜ /flow pause ｜ /flow retry 编号 ｜ /flow replace 编号 ｜ /flow state 编号 done|deferred|pending ｜ /flow ack ｜ /flow reset CONFIRM';
 
@@ -1100,7 +1209,8 @@ export function apply(ctx, config = {}) {
     async function snapshot() {
       const now = Date.now();
       const items = [];
-      for (const ws of ctx.workspaceRegistry.list()) {
+      const workspaceList = ctx.workspaceRegistry.list();
+      for (const ws of workspaceList) {
         const file = store(ws);
         let q = null;
         let readError = null;
@@ -1154,7 +1264,15 @@ export function apply(ctx, config = {}) {
       try {
         heartbeat = read(path.join(home, 'host.json')).time || null;
       } catch {}
-      return { ok: true, now, busy: locks.size > 0, heartbeat, capabilities, workspaces: items };
+      return {
+        ok: true,
+        now,
+        busy: locks.size > 0,
+        heartbeat,
+        capabilities,
+        workspaces: items,
+        archives: listArchives(workspaceList),
+      };
     }
 
     const unregisterState = ctx.webServer.register({
@@ -1168,6 +1286,24 @@ export function apply(ctx, config = {}) {
           sendJson(res, 200, await snapshot());
         } catch (e) {
           sendJson(res, 500, { ok: false, error: String(e?.message ?? e).slice(0, 300) });
+        }
+      },
+    });
+    const unregisterArchive = ctx.webServer.register({
+      kind: 'exact',
+      path: API_BASE + '/archive',
+      auth: 'required',
+      handler: async (req, res, peer) => {
+        if (peer?.principal.kind !== 'owner') return sendJson(res, 403, { ok: false, error: '仅限本机所有者查看归档' });
+        if (req.method !== 'GET') return sendJson(res, 405, { ok: false, error: '仅支持 GET' }, { allow: 'GET' });
+        try {
+          const url = new URL(req.url || '/', 'http://flow-queue.invalid');
+          const id = url.searchParams.get('id');
+          if (!id) return sendJson(res, 400, { ok: false, error: '缺少归档编号' });
+          sendJson(res, 200, { ok: true, archive: readArchive(id, ctx.workspaceRegistry.list()) });
+        } catch (e) {
+          const status = Number.isInteger(e?.statusCode) ? e.statusCode : 200;
+          sendJson(res, status, { ok: false, error: String(e?.message ?? e).slice(0, 300) });
         }
       },
     });
@@ -1547,6 +1683,7 @@ export function apply(ctx, config = {}) {
       resetConfirmMasks();
       unregister();
       unregisterState();
+      unregisterArchive();
       unregisterTask();
       unregisterEdit();
       unregisterQueueModel();

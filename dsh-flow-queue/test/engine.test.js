@@ -245,6 +245,23 @@ test('旧版默认队列：正确标记零补询完成，B 在新会话执行一
   assert.equal(H.prompts.length, 2);
 });
 
+test('旧版默认模式：任务耗时从首次派发累计并在完成时冻结到历史', async () => {
+  const H = createHost({ start: 1000 });
+  const q = initial({ tasks: [{ id: 'A', prompt: '检查' }] });
+  control(q, 'start');
+  await tick(q, H);
+  assert.equal(q.tasks[0].state, 'running');
+  assert.equal(q.tasks[0].firstStartedAt, 1000);
+  H.advance(4000);
+  H.finishTurn(q.session, 'FLOW_DONE A');
+  await tick(q, H);
+  assert.equal(q.tasks[0].state, 'done');
+  assert.equal(q.tasks[0].elapsedMs, 4000);
+  assert.equal(q.history[0].durationMs, 4000);
+  assert.equal(publicQueue(q).summary.elapsedMs, 4000);
+  assert.equal(Object.hasOwn(q.tasks[0], 'firstStartedAt'), false);
+});
+
 test('C02/C03：漏标仅原会话补询一次，正文精确且不含任务/规则；容错三种格式直接通过', async () => {
   for (const variant of ['plain', 'bold', 'check', 'fence']) {
     const H = createHost();
@@ -262,6 +279,7 @@ test('C02/C03：漏标仅原会话补询一次，正文精确且不含任务/规
       assert.equal(H.prompts[1].prompt, confirmationPrompt('A'));
       assert.doesNotMatch(H.prompts[1].prompt, /公共规则|计算|检查|FLOW_INCOMPLETE B/);
       assert.equal(q.confirm.toolsMode, 'enforced');
+      assert.ok(q.tasks[0].log.some((entry) => entry.action === '发送补询（已限制可禁用工具）'));
       assert.equal(q.confirm.used, 1);
       // Persisted original reply reference and baseline before sending.
       assert.equal(q.confirm.originalReply.turn, 1);

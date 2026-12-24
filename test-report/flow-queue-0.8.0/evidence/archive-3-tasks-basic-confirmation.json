@@ -1,0 +1,324 @@
+{
+  "formatVersion": 2,
+  "tasks": [
+    {
+      "id": "A",
+      "title": "计算 2 加 3（已编辑）",
+      "prompt": "只回答，不调用工具：2 加 3 等于多少？请在最后一行输出要求的完成标记。",
+      "permission": "read-only",
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "legacy",
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798119584021
+      },
+      "evidenceBefore": null,
+      "dispatchedCount": 1,
+      "confirmUsed": 0,
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "log": [
+        {
+          "time": 1798119584021,
+          "session": "session-502506cf-d8dd-4b8d-9839-53202125282d",
+          "task": "A",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798119588025,
+          "session": "session-502506cf-d8dd-4b8d-9839-53202125282d",
+          "task": "A",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "elapsedMs": 0
+    },
+    {
+      "id": "B",
+      "title": "计算 4 加 5",
+      "prompt": "只回答，不调用工具：4 加 5 等于多少？请直接给出结果，并在最后一行输出要求的完成标记。",
+      "permission": "read-only",
+      "dependsOn": ["A"],
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "legacy",
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798119592023
+      },
+      "evidenceBefore": null,
+      "dispatchedCount": 1,
+      "confirmUsed": 0,
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "log": [
+        {
+          "time": 1798119592023,
+          "session": "session-1659dacc-69c6-41e8-a746-bdff71e7a086",
+          "task": "B",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798119596028,
+          "session": "session-1659dacc-69c6-41e8-a746-bdff71e7a086",
+          "task": "B",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "elapsedMs": 0
+    },
+    {
+      "id": "C",
+      "title": "补询测试：先给错标记",
+      "prompt": "只回答，不调用工具：6 加 7 等于多少？请给出结果。本轮回复最后一行必须只写 FLOW_DONE WRONG（编号写错，不要更正）。",
+      "permission": "read-only",
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "legacy",
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798119680038
+      },
+      "evidenceBefore": null,
+      "dispatchedCount": 1,
+      "confirmUsed": 1,
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "log": [
+        {
+          "time": 1798119680038,
+          "session": "session-d81fa764-023d-423d-a57f-89c9cc73ec7c",
+          "task": "C",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798119684044,
+          "session": "session-d81fa764-023d-423d-a57f-89c9cc73ec7c",
+          "task": "C",
+          "generation": 1,
+          "action": "未收到有效完成状态（other_task_marker），准备补询",
+          "kind": "confirm",
+          "reason": "other_task_marker"
+        },
+        {
+          "time": 1798119684044,
+          "session": "session-d81fa764-023d-423d-a57f-89c9cc73ec7c",
+          "task": "C",
+          "generation": 1,
+          "action": "发送补询（已强制禁用工具）",
+          "kind": "confirm",
+          "reason": "missing_marker"
+        },
+        {
+          "time": 1798119688041,
+          "session": "session-d81fa764-023d-423d-a57f-89c9cc73ec7c",
+          "task": "C",
+          "generation": 1,
+          "action": "补询确认完成并通过验收",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "elapsedMs": 0
+    }
+  ],
+  "rules": "仅做算术；不要调用工具。",
+  "cursor": 3,
+  "enabled": false,
+  "phase": "done",
+  "history": [
+    {
+      "id": "A",
+      "session": "session-502506cf-d8dd-4b8d-9839-53202125282d",
+      "finished": 1798119588025,
+      "log": [
+        {
+          "time": 1798119584021,
+          "session": "session-502506cf-d8dd-4b8d-9839-53202125282d",
+          "task": "A",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798119588025,
+          "session": "session-502506cf-d8dd-4b8d-9839-53202125282d",
+          "task": "A",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0
+    },
+    {
+      "id": "B",
+      "session": "session-1659dacc-69c6-41e8-a746-bdff71e7a086",
+      "finished": 1798119596028,
+      "log": [
+        {
+          "time": 1798119592023,
+          "session": "session-1659dacc-69c6-41e8-a746-bdff71e7a086",
+          "task": "B",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798119596028,
+          "session": "session-1659dacc-69c6-41e8-a746-bdff71e7a086",
+          "task": "B",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0
+    },
+    {
+      "id": "C",
+      "session": "session-d81fa764-023d-423d-a57f-89c9cc73ec7c",
+      "finished": 1798119688041,
+      "log": [
+        {
+          "time": 1798119680038,
+          "session": "session-d81fa764-023d-423d-a57f-89c9cc73ec7c",
+          "task": "C",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798119684044,
+          "session": "session-d81fa764-023d-423d-a57f-89c9cc73ec7c",
+          "task": "C",
+          "generation": 1,
+          "action": "未收到有效完成状态（other_task_marker），准备补询",
+          "kind": "confirm",
+          "reason": "other_task_marker"
+        },
+        {
+          "time": 1798119684044,
+          "session": "session-d81fa764-023d-423d-a57f-89c9cc73ec7c",
+          "task": "C",
+          "generation": 1,
+          "action": "发送补询（已强制禁用工具）",
+          "kind": "confirm",
+          "reason": "missing_marker"
+        },
+        {
+          "time": 1798119688041,
+          "session": "session-d81fa764-023d-423d-a57f-89c9cc73ec7c",
+          "task": "C",
+          "generation": 1,
+          "action": "补询确认完成并通过验收",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0
+    }
+  ],
+  "retry": {
+    "enabled": true,
+    "maxAttempts": 3,
+    "delaysSeconds": [10, 30, 60],
+    "maxSameSessionFailures": 2,
+    "maxSessionReplacements": 2,
+    "autoReplaceSession": true,
+    "idleTimeoutMinutes": 0
+  },
+  "confirmation": {
+    "enabled": true,
+    "formatTolerance": true,
+    "timeoutSeconds": 0,
+    "maxAttempts": 1
+  },
+  "unattended": {
+    "enabled": false,
+    "onFailure": "fallback_then_defer",
+    "sessionMinutes": 0,
+    "taskMinutes": 0,
+    "inputMinutes": 0,
+    "sameErrorLimit": 3,
+    "primary": {
+      "attempts": 2,
+      "minutes": 0
+    },
+    "fallbacks": [],
+    "allowCloud": false,
+    "dailyCloudLimit": 10,
+    "consecutiveFailures": 5
+  },
+  "root": "/private/tmp/dsh-flow-queue-e2e.Nj3Rur",
+  "health": {
+    "consecutiveFailures": 0,
+    "failedIds": [],
+    "lastResult": {
+      "ok": true
+    }
+  }
+}

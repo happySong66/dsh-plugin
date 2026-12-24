@@ -1,0 +1,268 @@
+{
+  "formatVersion": 2,
+  "tasks": [
+    {
+      "id": "R1",
+      "title": "旧版自动重试验证",
+      "prompt": "只回答，不调用工具：1 加 1 等于 2。请在最后一行输出要求的完成标记。",
+      "state": "done",
+      "generation": 3,
+      "plan": {
+        "mode": "legacy",
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798120172186
+      },
+      "log": [
+        {
+          "time": 1798120172186,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120176182,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 1,
+          "action": "本轮验收未通过：模型报告未完成（FLOW_INCOMPLETE）",
+          "kind": "acceptance",
+          "reason": "模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120176182,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 1,
+          "action": "Error: 模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120180187,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "继续原会话",
+          "kind": "retry"
+        },
+        {
+          "time": 1798120184185,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "本轮验收未通过：模型报告未完成（FLOW_INCOMPLETE）",
+          "kind": "acceptance",
+          "reason": "模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120184185,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "Error: 模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120206863,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "手动接管"
+        },
+        {
+          "time": 1798120208188,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 3,
+          "action": "切换会话"
+        },
+        {
+          "time": 1798120208188,
+          "session": "session-0b1e2ba4-fae5-4ffd-82d9-97c4aa3ffd62",
+          "task": "R1",
+          "generation": 3,
+          "action": "创建会话",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120208188,
+          "session": "session-0b1e2ba4-fae5-4ffd-82d9-97c4aa3ffd62",
+          "task": "R1",
+          "generation": 3,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120212192,
+          "session": "session-0b1e2ba4-fae5-4ffd-82d9-97c4aa3ffd62",
+          "task": "R1",
+          "generation": 3,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "elapsedMs": 0,
+      "confirmUsed": 0,
+      "dispatchedCount": 3,
+      "evidenceBefore": null
+    }
+  ],
+  "rules": "只回答，不要调用工具或读写文件。",
+  "cursor": 1,
+  "enabled": false,
+  "phase": "done",
+  "history": [
+    {
+      "id": "R1",
+      "session": "session-0b1e2ba4-fae5-4ffd-82d9-97c4aa3ffd62",
+      "finished": 1798120212192,
+      "log": [
+        {
+          "time": 1798120172186,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120176182,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 1,
+          "action": "本轮验收未通过：模型报告未完成（FLOW_INCOMPLETE）",
+          "kind": "acceptance",
+          "reason": "模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120176182,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 1,
+          "action": "Error: 模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120180187,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "继续原会话",
+          "kind": "retry"
+        },
+        {
+          "time": 1798120184185,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "本轮验收未通过：模型报告未完成（FLOW_INCOMPLETE）",
+          "kind": "acceptance",
+          "reason": "模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120184185,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "Error: 模型报告未完成（FLOW_INCOMPLETE）"
+        },
+        {
+          "time": 1798120206863,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 2,
+          "action": "手动接管"
+        },
+        {
+          "time": 1798120208188,
+          "session": "session-94d56706-ae01-4063-a69e-a45f8298e390",
+          "task": "R1",
+          "generation": 3,
+          "action": "切换会话"
+        },
+        {
+          "time": 1798120208188,
+          "session": "session-0b1e2ba4-fae5-4ffd-82d9-97c4aa3ffd62",
+          "task": "R1",
+          "generation": 3,
+          "action": "创建会话",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120208188,
+          "session": "session-0b1e2ba4-fae5-4ffd-82d9-97c4aa3ffd62",
+          "task": "R1",
+          "generation": 3,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120212192,
+          "session": "session-0b1e2ba4-fae5-4ffd-82d9-97c4aa3ffd62",
+          "task": "R1",
+          "generation": 3,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 3,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0
+    }
+  ],
+  "retry": {
+    "enabled": true,
+    "maxAttempts": 1,
+    "delaysSeconds": [1],
+    "maxSameSessionFailures": 2,
+    "maxSessionReplacements": 2,
+    "autoReplaceSession": true,
+    "idleTimeoutMinutes": 0
+  },
+  "confirmation": {
+    "enabled": true,
+    "formatTolerance": true,
+    "timeoutSeconds": 0,
+    "maxAttempts": 1
+  },
+  "unattended": {
+    "enabled": false,
+    "onFailure": "fallback_then_defer",
+    "sessionMinutes": 0,
+    "taskMinutes": 0,
+    "inputMinutes": 0,
+    "sameErrorLimit": 3,
+    "primary": {
+      "attempts": 2,
+      "minutes": 0
+    },
+    "fallbacks": [],
+    "allowCloud": false,
+    "dailyCloudLimit": 10,
+    "consecutiveFailures": 5
+  },
+  "root": "/private/tmp/dsh-flow-queue-e2e.Nj3Rur",
+  "health": {
+    "consecutiveFailures": 0,
+    "failedIds": [],
+    "lastResult": {
+      "ok": true
+    }
+  }
+}

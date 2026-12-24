@@ -1,0 +1,362 @@
+{
+  "formatVersion": 2,
+  "tasks": [
+    {
+      "id": "F_BOLD",
+      "title": "末尾成对加粗",
+      "prompt": "请只输出下面这一行，逐字照抄，必须包含成对双星号：\n**FLOW_DONE F_BOLD**",
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "legacy",
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798120252201
+      },
+      "evidenceBefore": null,
+      "dispatchedCount": 1,
+      "confirmUsed": 0,
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "log": [
+        {
+          "time": 1798120252201,
+          "session": "session-e1bb4359-2bbc-4e0c-a00f-c474eea446cd",
+          "task": "F_BOLD",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120256201,
+          "session": "session-e1bb4359-2bbc-4e0c-a00f-c474eea446cd",
+          "task": "F_BOLD",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "elapsedMs": 0
+    },
+    {
+      "id": "F_FENCE",
+      "title": "单行独立代码围栏",
+      "prompt": "请只输出下面三行，不要添加解释：\n```\nFLOW_DONE F_FENCE\n```",
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "legacy",
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798120260203
+      },
+      "evidenceBefore": null,
+      "dispatchedCount": 1,
+      "confirmUsed": 0,
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "log": [
+        {
+          "time": 1798120260203,
+          "session": "session-e7a8ff91-f492-4f52-b898-f7847b823475",
+          "task": "F_FENCE",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120264204,
+          "session": "session-e7a8ff91-f492-4f52-b898-f7847b823475",
+          "task": "F_FENCE",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "elapsedMs": 0
+    },
+    {
+      "id": "F_EMOJI",
+      "title": "DONE 前绿色勾容错",
+      "prompt": "请只输出下面这一行，逐字照抄：\n✅ FLOW_DONE F_EMOJI",
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "legacy",
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798120268205
+      },
+      "evidenceBefore": null,
+      "dispatchedCount": 1,
+      "confirmUsed": 0,
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "log": [
+        {
+          "time": 1798120268205,
+          "session": "session-83aa9294-5273-40bf-b158-51938ce5ec37",
+          "task": "F_EMOJI",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120272202,
+          "session": "session-83aa9294-5273-40bf-b158-51938ce5ec37",
+          "task": "F_EMOJI",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "elapsedMs": 0
+    },
+    {
+      "id": "F_FENCE2",
+      "title": "围栏状态重试",
+      "prompt": "只回答，不调用工具。最终回复只能是三行：第一行是三个反引号，第二行是 FLOW_DONE F_FENCE2，第三行是三个反引号。不要加解释，必须保留代码围栏。",
+      "state": "done",
+      "generation": 1,
+      "plan": {
+        "mode": "legacy",
+        "confirmation": {
+          "enabled": true,
+          "formatTolerance": true,
+          "timeoutSeconds": 0,
+          "maxAttempts": 1
+        },
+        "createdAt": 1798120300210
+      },
+      "evidenceBefore": null,
+      "dispatchedCount": 1,
+      "confirmUsed": 0,
+      "actualModel": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "log": [
+        {
+          "time": 1798120300210,
+          "session": "session-91c39ddf-24fe-496f-8e98-d424073b9ee9",
+          "task": "F_FENCE2",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120304211,
+          "session": "session-91c39ddf-24fe-496f-8e98-d424073b9ee9",
+          "task": "F_FENCE2",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "elapsedMs": 0
+    }
+  ],
+  "rules": "只回答，不调用工具，不读写文件。",
+  "cursor": 4,
+  "enabled": false,
+  "phase": "done",
+  "history": [
+    {
+      "id": "F_BOLD",
+      "session": "session-e1bb4359-2bbc-4e0c-a00f-c474eea446cd",
+      "finished": 1798120256201,
+      "log": [
+        {
+          "time": 1798120252201,
+          "session": "session-e1bb4359-2bbc-4e0c-a00f-c474eea446cd",
+          "task": "F_BOLD",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120256201,
+          "session": "session-e1bb4359-2bbc-4e0c-a00f-c474eea446cd",
+          "task": "F_BOLD",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0
+    },
+    {
+      "id": "F_FENCE",
+      "session": "session-e7a8ff91-f492-4f52-b898-f7847b823475",
+      "finished": 1798120264204,
+      "log": [
+        {
+          "time": 1798120260203,
+          "session": "session-e7a8ff91-f492-4f52-b898-f7847b823475",
+          "task": "F_FENCE",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120264204,
+          "session": "session-e7a8ff91-f492-4f52-b898-f7847b823475",
+          "task": "F_FENCE",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0
+    },
+    {
+      "id": "F_EMOJI",
+      "session": "session-83aa9294-5273-40bf-b158-51938ce5ec37",
+      "finished": 1798120272202,
+      "log": [
+        {
+          "time": 1798120268205,
+          "session": "session-83aa9294-5273-40bf-b158-51938ce5ec37",
+          "task": "F_EMOJI",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120272202,
+          "session": "session-83aa9294-5273-40bf-b158-51938ce5ec37",
+          "task": "F_EMOJI",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0
+    },
+    {
+      "id": "F_FENCE2",
+      "session": "session-91c39ddf-24fe-496f-8e98-d424073b9ee9",
+      "finished": 1798120304211,
+      "log": [
+        {
+          "time": 1798120300210,
+          "session": "session-91c39ddf-24fe-496f-8e98-d424073b9ee9",
+          "task": "F_FENCE2",
+          "generation": 1,
+          "action": "已派发",
+          "kind": "dispatch"
+        },
+        {
+          "time": 1798120304211,
+          "session": "session-91c39ddf-24fe-496f-8e98-d424073b9ee9",
+          "task": "F_FENCE2",
+          "generation": 1,
+          "action": "验收通过",
+          "kind": "acceptance",
+          "model": "deepseek-account / deepseek-flash · high"
+        }
+      ],
+      "generation": 1,
+      "model": {
+        "provider": "deepseek-account",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "remote": false,
+      "durationMs": 0,
+      "takeovers": 0
+    }
+  ],
+  "retry": {
+    "enabled": true,
+    "maxAttempts": 5,
+    "delaysSeconds": [10, 30, 60, 180, 300],
+    "maxSameSessionFailures": 2,
+    "maxSessionReplacements": 2,
+    "autoReplaceSession": true,
+    "idleTimeoutMinutes": 0
+  },
+  "confirmation": {
+    "enabled": true,
+    "formatTolerance": true,
+    "timeoutSeconds": 0,
+    "maxAttempts": 1
+  },
+  "unattended": {
+    "enabled": false,
+    "onFailure": "fallback_then_defer",
+    "sessionMinutes": 0,
+    "taskMinutes": 0,
+    "inputMinutes": 0,
+    "sameErrorLimit": 3,
+    "primary": {
+      "attempts": 2,
+      "minutes": 0
+    },
+    "fallbacks": [],
+    "allowCloud": false,
+    "dailyCloudLimit": 10,
+    "consecutiveFailures": 5
+  },
+  "root": "/private/tmp/dsh-flow-queue-e2e.Nj3Rur",
+  "health": {
+    "consecutiveFailures": 0,
+    "failedIds": [],
+    "lastResult": {
+      "ok": true
+    }
+  }
+}

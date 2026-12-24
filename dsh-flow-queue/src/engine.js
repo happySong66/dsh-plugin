@@ -2075,7 +2075,7 @@ async function maybeSendConfirmation(q, task, api, save, snapshot, host, now, s,
   q.confirm.prompt = confirmationPrompt(task.id);
   q.confirm.requestKind = 'confirm';
   task.state = 'confirming';
-  record(q, '发送补询（' + (mode === 'enforced' ? '已强制禁用工具' : '仅提示约束') + '）', now, {
+  record(q, '发送补询（' + (mode === 'enforced' ? '已限制可禁用工具' : '仅提示约束') + '）', now, {
     kind: 'confirm',
     reason: 'missing_marker',
   });
@@ -2948,6 +2948,7 @@ async function dispatchLegacy(q, task, api, save, now, s, plan) {
     task.evidenceBefore = Object.hasOwn(q, 'before') ? q.before : api.evidence(task.evidence);
   }
   q.before = task.evidenceBefore;
+  if (task.firstStartedAt === undefined) task.firstStartedAt = now;
   q.settings = {
     model: task.modelSelection || q.modelSelection || normalizeModel(api.defaultModel?.()) || null,
     permission: task.permission || api.defaultPermission?.() || 'danger-full-access',

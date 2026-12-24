@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Flow queue",
-    "description": "Run tasks in order or by dependency with short confirmation for missing markers, unattended model takeover, dependency-aware scheduling, workspace protection and a daily cloud budget, all configured in Queue settings."
+    "description": "Run tasks in order or by dependency with short confirmation for missing markers, unattended model takeover, dependency-aware scheduling, workspace protection, a daily cloud budget and archived queue viewing."
   }
 }

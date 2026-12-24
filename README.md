@@ -1,6 +1,6 @@
 # DeepSeek Harness 插件
 
-- [任务队列](dsh-flow-queue/README.md)按顺序或依赖运行同一工作区的任务。每项使用独立会话，支持漏标补询、无人值守多模型接管、等待输入超时、现场保护、云端每日预算与健康检查。操作示例见[使用手册](dsh-flow-queue/docs/使用手册.md)，交付与宿主能力说明见[交付说明](dsh-flow-queue/docs/交付说明-无人值守与完成确认.md)。
+- [任务队列](dsh-flow-queue/README.md)按顺序或依赖运行同一工作区的任务。每项使用独立会话，支持漏标补询、无人值守多模型接管、等待输入超时、现场保护、云端每日预算、健康检查与已归档队列查看。操作示例见[使用手册](dsh-flow-queue/docs/使用手册.md)，0.4.0 历史交付与宿主能力说明见[交付说明](dsh-flow-queue/docs/交付说明-无人值守与完成确认.md)。
 - [AgentBridge](agent-bridge/README.md)在 Codex、DSH 和 WorkBuddy 之间传递文字对话。Codex 无法发消息时，也可以从桌面应用选中聊天，切到 DSH 或 WorkBuddy。
 
 两个插件可以单独安装。下面的 npm 包和发现页索引只提供任务队列。AgentBridge 需要本机命令行程序，安装步骤见 [macOS](agent-bridge/README.md#macos-安装) 和 [Windows](agent-bridge/README.md#windows-安装)。

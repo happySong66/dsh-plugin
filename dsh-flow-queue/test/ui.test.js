@@ -1722,6 +1722,35 @@ function sceneRuntime(patch, options = {}) {
   ]);
 }
 
+test('UI 回归：未启动且仅等待依赖时显示开始调度，不显示继续调度', () => {
+  const rt = sceneRuntime((raw) => {
+    raw.tasks[0].state = 'pending';
+    raw.tasks[1].dependsOn = ['A'];
+    raw.tasks[1].state = 'waiting_dependency';
+  });
+  const buttons = rt
+    .nodes(rt.renderPage())
+    .filter((n) => n.type?.name === 'Button')
+    .map((n) => rt.textOf(n));
+  assert.notEqual(rt.states[2].workspaces[0].queue.enabled, true);
+  assert.equal(rt.states[2].workspaces[0].queue.phase, 'ready');
+  assert.ok(buttons.includes(rt.dict.start), '从未启动、仅有等待依赖任务时应显示开始调度');
+  assert.equal(buttons.includes(rt.dict.resume), false, '不应把尚未开始的等待依赖当成已开始过');
+});
+
+test('UI 回归：任务成功变更会清除旧的失败提示', () => {
+  const rt = sceneRuntime(() => {});
+  const row = rt.nodes(rt.renderPage()).find((n) => n.type?.name === 'TaskRow');
+  assert.ok(row, '存在任务行');
+  rt.states[5] = { kind: 'error', text: '编号无效或重复' };
+  row.props.onChanged();
+  assert.equal(rt.states[5], null, '成功编辑（无消息）应清除旧的失败提示');
+  rt.states[5] = { kind: 'error', text: '旧错误' };
+  row.props.onChanged(rt.dict.deleteSuccess);
+  assert.equal(rt.states[5].kind, 'success');
+  assert.equal(rt.states[5].text, rt.dict.deleteSuccess);
+});
+
 test('第二批：暂停/阻塞/安全暂停/重试等待/运行结束的介入提示与确认', () => {
   // 安全暂停 + 当前任务挂起：区分待处理与人工介入，展示原因/问题/文件。
   const safety = sceneRuntime((raw) => {
@@ -1956,6 +1985,18 @@ test('第二批：加载、空队列、首次失败、刷新失败保留快照�
   assert.ok(emptyText.includes(empty.dict.headlineEmpty));
   assert.ok(emptyText.includes(empty.dict.emptyHint));
   assert.ok(emptyTree.some((n) => n.props?.className?.includes('fq-ws--empty')));
+  const entryTabs = emptyTree.filter((n) => n.type === 'button' && n.props?.role === 'tab');
+  assert.deepEqual(
+    entryTabs.map((n) => empty.textOf(n)),
+    [empty.dict.tabAdd, empty.dict.tabImport],
+    '空队列第二个入口应明确显示“批量导入”，不能复用主界面的“任务计划”文案',
+  );
+  entryTabs[1].props.onClick();
+  const importTree = empty.nodes(empty.renderPage());
+  assert.ok(
+    importTree.some((n) => n.type?.name === 'Button' && empty.textOf(n) === empty.dict.loadPlan),
+    '点击批量导入后出现计划 JSON 与加载按钮',
+  );
 });
 
 test('第三批：当前任务耗时口径、最近事件、重试计划倒计时与次数', () => {
@@ -2692,7 +2733,7 @@ test('手动改状态：任务行快捷标记完成、详情状态选项与请�
 });
 
 // V1.2：Tab 拆分、公共区域、状态持久化与调度生命周期隔离
-function mountV12(initialPageState, storage = {}) {
+function mountV12(initialPageState, storage = {}, extra = {}, pageProps = {}) {
   const source = fs.readFileSync(new URL('../src/client.js', import.meta.url), 'utf8');
   const store = { ...storage };
   const fakeStorage = {
@@ -2716,6 +2757,7 @@ function mountV12(initialPageState, storage = {}) {
       },
       localStorage: fakeStorage,
     },
+    ...extra,
   });
   let main;
   let dict;
@@ -2752,7 +2794,7 @@ function mountV12(initialPageState, storage = {}) {
         },
       },
     });
-  const page = main({ t: (key) => dict[key] });
+  const page = main({ t: (key) => dict[key], ...pageProps });
   const renderPage = () => {
     index = 0;
     return page.type(page.props);
@@ -2788,7 +2830,7 @@ function mountV12(initialPageState, storage = {}) {
       topbar: tree.find((n) => n.props?.className === 'fq-topbar'),
     };
   };
-  return { dict, source, states, store, parts, nodes, textOf };
+  return { dict, source, states, store, parts, nodes, textOf, renderPage };
 }
 
 test('V1.2：仅两个原生风格 Tab、默认运行概览、恢复上次选择与切换工作区保持 Tab', () => {
@@ -3125,4 +3167,265 @@ test('V1.2：任务列表与当前任务展示完整任务名称，不只显示�
     rt.nodes(rt.parts().overview).some((n) => n.props?.className === 'fq-currentName--clamped'),
     false,
   );
+});
+
+test('已归档队列：顶栏入口、范围筛选、任务原文、历史会话与错误回退', async () => {
+  const q = singleTaskQueue('当前队列', { state: 'pending', phase: 'ready', enabled: false });
+  const archivedAt = 1798118040565;
+  const hash = 'a'.repeat(64);
+  const first = {
+    id: `${hash}.json.${archivedAt}.bak`,
+    archivedAt,
+    workspacePath: '/work/one',
+    workspaceId: 'w1',
+    workspaceTitle: 'one',
+    phase: 'done',
+    enabled: false,
+    total: 2,
+    completed: 1,
+  };
+  const second = {
+    id: `${'b'.repeat(64)}.json.${archivedAt - 1000}.bak`,
+    archivedAt: archivedAt - 1000,
+    workspacePath: '/work/two-archive',
+    workspaceId: null,
+    workspaceTitle: null,
+    phase: 'blocked',
+    enabled: false,
+    total: 1,
+    completed: 0,
+  };
+  const detail = {
+    ...first,
+    rules: '归档规则内容',
+    tasks: [
+      {
+        id: 'A',
+        title: '归档任务 A',
+        prompt: '归档时保存的任务 A 原文',
+        state: 'done',
+        session: 'sess-archive-a',
+        finished: archivedAt - 1000,
+        durationMs: 1234,
+        actualModel: { provider: 'local', model: 'L' },
+        evidence: 'docs/a.md',
+      },
+      {
+        id: 'B',
+        title: '归档任务 B',
+        prompt: '归档时保存的任务 B 原文',
+        state: 'pending',
+        session: 'sess-archive-b',
+      },
+    ],
+  };
+  const fetched = [];
+  const mockFetch = async (url, options) => {
+    fetched.push({ url, options });
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, archive: detail }),
+    };
+  };
+  const rt = mountV12(
+    [
+      'w1',
+      0,
+      {
+        now: 1000,
+        workspaces: [{ id: 'w1', title: 'one', path: '/work/one', queue: q }],
+        archives: [first, second],
+      },
+      null,
+      false,
+    ],
+    {},
+    { fetch: mockFetch },
+    {
+      useWorkspaces: (selector) => selector({ archivedSessionIds: ['sess-archive-a'] }),
+    },
+  );
+
+  let p = rt.parts();
+  const entry = rt
+    .nodes(p.topbar)
+    .find((n) => n.type?.name === 'Button' && rt.textOf(n).includes(rt.dict.archivesButton));
+  assert.ok(entry, '顶栏提供已归档入口');
+  assert.equal(rt.textOf(entry), rt.dict.archivesButton + ' 2');
+  assert.ok(entry.props.className.includes('fq-archiveTrigger'), '归档入口使用醒目的强调按钮');
+  assert.ok(rt.nodes(entry).some((n) => n.props?.className === 'fq-archiveBtnCount' && rt.textOf(n) === '2'));
+  entry.props.onClick();
+
+  let tree = rt.nodes(rt.renderPage());
+  let drawer = tree.find((n) => n.props?.id === 'fq-archives');
+  assert.ok(drawer, '打开归档抽屉');
+  assert.equal(rt.states[27], true);
+  assert.ok(rt.textOf(drawer).includes(rt.dict.archivesHint));
+  assert.ok(rt.textOf(drawer).includes('one'));
+  assert.ok(rt.textOf(drawer).includes('two-archive'), '工作区标题为空时显示路径末段');
+  let filters = rt.nodes(drawer).filter((n) => n.props?.className === 'fq-filter');
+  assert.equal(filters.length, 2);
+  assert.ok(rt.textOf(filters[0]).includes('2'));
+  assert.ok(rt.textOf(filters[1]).includes('1'));
+  assert.equal(filters[0].props['aria-pressed'], 'true');
+
+  filters.find((n) => rt.textOf(n).includes(rt.dict.archivesFilterWorkspace)).props.onClick();
+  tree = rt.nodes(rt.renderPage());
+  drawer = tree.find((n) => n.props?.id === 'fq-archives');
+  assert.equal(rt.states[28], 'workspace');
+  assert.ok(rt.textOf(drawer).includes('one'));
+  assert.equal(rt.textOf(drawer).includes('two-archive'), false, '当前工作区筛选不混入其他归档');
+  const items = rt.nodes(drawer).filter((n) => n.props?.className === 'fq-archiveItem');
+  assert.equal(items.length, 1);
+  assert.equal(items[0].props['data-fq-archive-id'], first.id);
+
+  await items[0].props.onClick();
+  assert.equal(fetched.length, 1);
+  assert.ok(fetched[0].url.includes('archive?id='));
+  assert.ok(fetched[0].url.includes(encodeURIComponent(first.id)));
+  tree = rt.nodes(rt.renderPage());
+  drawer = tree.find((n) => n.props?.id === 'fq-archives');
+  const detailText = rt.textOf(drawer);
+  assert.ok(detailText.includes('归档时保存的任务 A 原文'));
+  assert.ok(detailText.includes('归档时保存的任务 B 原文'));
+  assert.ok(detailText.includes('归档规则内容'));
+  assert.ok(detailText.includes(rt.dict.taskStateDone));
+  assert.ok(detailText.includes(rt.dict.openSession));
+  assert.ok(detailText.includes(rt.dict.archivesTaskSessionArchived));
+  const detailRows = rt.nodes(drawer).filter((n) => n.type === 'details' && n.props?.className === 'fq-archiveTask');
+  assert.equal(detailRows.length, 2, '归档任务默认折叠，避免长队列铺满整屏');
+  assert.equal(detailRows[0].props.open, undefined);
+  assert.ok(rt.textOf(detailRows[0]).includes(rt.dict.archivesTaskSessionArchived));
+  assert.equal(rt.textOf(detailRows[0]).includes(rt.dict.openSession), false);
+  assert.ok(
+    rt
+      .nodes(drawer)
+      .find((n) => n.type === 'header')
+      .props.children.flat()
+      .map(rt.textOf)
+      .join('')
+      .includes(rt.dict.archivesBack),
+    '返回列表入口固定在抽屉头部',
+  );
+  assert.equal(rt.nodes(drawer).find((n) => n.props?.className === 'fq-sessionId').props.title, 'sess-archive-a');
+
+  const search = rt.nodes(drawer).find((n) => n.type === 'input' && n.props?.type === 'search');
+  assert.ok(search, '归档详情支持搜索长队列');
+  assert.equal(search.props.placeholder, rt.dict.archivesTaskSearch);
+  search.props.onChange({ target: { value: '任务 B' } });
+  tree = rt.nodes(rt.renderPage());
+  drawer = tree.find((n) => n.props?.id === 'fq-archives');
+  assert.equal(
+    rt.nodes(drawer).filter((n) => n.type === 'details' && n.props?.className === 'fq-archiveTask').length,
+    1,
+  );
+  assert.ok(rt.textOf(drawer).includes('归档时保存的任务 B 原文'));
+  assert.equal(rt.textOf(drawer).includes('归档时保存的任务 A 原文'), false);
+  rt.nodes(drawer)
+    .find((n) => n.props?.['aria-label'] === rt.dict.clearTaskSearch)
+    .props.onClick();
+  tree = rt.nodes(rt.renderPage());
+  drawer = tree.find((n) => n.props?.id === 'fq-archives');
+  assert.equal(
+    rt.nodes(drawer).filter((n) => n.type === 'details' && n.props?.className === 'fq-archiveTask').length,
+    2,
+  );
+
+  rt.nodes(drawer)
+    .find((n) => n.type === 'button' && rt.textOf(n).includes(rt.dict.archivesBack))
+    .props.onClick();
+  tree = rt.nodes(rt.renderPage());
+  drawer = tree.find((n) => n.props?.id === 'fq-archives');
+  assert.ok(drawer, '返回后仍显示归档列表');
+  assert.ok(rt.nodes(drawer).some((n) => n.props?.className === 'fq-archiveItem'));
+
+  // 详情读取失败时展示错误与重试入口，不丢弃归档列表。
+  const failed = mountV12(
+    [
+      'w1',
+      0,
+      {
+        now: 1000,
+        workspaces: [{ id: 'w1', title: 'one', path: '/work/one', queue: q }],
+        archives: [first],
+      },
+      null,
+      false,
+    ],
+    {},
+    { fetch: async () => Promise.reject(new Error('archive unavailable')) },
+  );
+  failed
+    .nodes(failed.renderPage())
+    .find((n) => n.type?.name === 'Button' && failed.textOf(n).includes(failed.dict.archivesButton))
+    .props.onClick();
+  await failed
+    .nodes(failed.renderPage())
+    .find((n) => n.props?.className === 'fq-archiveItem')
+    .props.onClick();
+  const failedText = failed.textOf(failed.renderPage());
+  assert.ok(failedText.includes(failed.dict.archivesLoadFailed), '错误在详情抽屉内呈现');
+  assert.ok(failedText.includes('archive unavailable'));
+  assert.ok(failedText.includes(failed.dict.retryLoad));
+
+  rt.nodes(rt.renderPage())
+    .find((n) => n.props?.['aria-label'] === rt.dict.archivesClose)
+    .props.onClick();
+  assert.equal(
+    rt.nodes(rt.renderPage()).some((n) => n.props?.id === 'fq-archives'),
+    false,
+  );
+});
+
+test('归档空态：当前工作区有归档时给出入口并只列该工作区的记录', () => {
+  const archivedAt = 1798118040565;
+  const first = {
+    id: `${'c'.repeat(64)}.json.${archivedAt}.bak`,
+    archivedAt,
+    workspacePath: '/work/empty',
+    workspaceId: 'w1',
+    workspaceTitle: 'empty-project',
+    phase: 'ready',
+    enabled: false,
+    total: 3,
+    completed: 0,
+  };
+  const second = {
+    id: `${'d'.repeat(64)}.json.${archivedAt - 1000}.bak`,
+    archivedAt: archivedAt - 1000,
+    workspacePath: '/work/other',
+    workspaceId: null,
+    workspaceTitle: null,
+    phase: 'done',
+    enabled: false,
+    total: 1,
+    completed: 1,
+  };
+  const withArchives = mountRuntime([
+    'w1',
+    0,
+    {
+      now: 1000,
+      workspaces: [{ id: 'w1', title: 'empty-project', path: '/work/empty', queue: null }],
+      archives: [first, second],
+    },
+    null,
+    false,
+  ]);
+  let tree = withArchives.nodes(withArchives.renderPage());
+  const callout = tree.find((n) => n.props?.className === 'fq-archiveCallout');
+  assert.ok(callout, '空队列时直接暴露已归档入口');
+  assert.ok(withArchives.textOf(callout).includes(withArchives.dict.archivesWorkspaceHint.replace('{n}', '1')));
+  const openButton = withArchives
+    .nodes(callout)
+    .find((n) => n.type?.name === 'Button' && withArchives.textOf(n) === withArchives.dict.archivesOpenWorkspace);
+  assert.ok(openButton);
+  openButton.props.onClick();
+  tree = withArchives.nodes(withArchives.renderPage());
+  const drawer = tree.find((n) => n.props?.id === 'fq-archives');
+  assert.ok(drawer);
+  assert.equal(withArchives.states[28], 'workspace');
+  assert.ok(withArchives.textOf(drawer).includes('empty-project'));
+  assert.equal(withArchives.textOf(drawer).includes('/work/other'), false);
 });

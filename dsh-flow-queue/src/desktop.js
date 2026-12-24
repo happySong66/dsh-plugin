@@ -122,7 +122,13 @@ export function restrictTools(ctx, sessionId) {
   } catch {
     return { mode: 'prompt-only', release() {} };
   }
-  names = [...new Set(names.filter((name) => typeof name === 'string' && name && name !== 'run_code'))];
+  // The host reserves run_code/cua_run_code and may keep them outside `restrictable`.
+  // Never deny them here. `enforced` means these deniable tools were restricted, not that no tool remains.
+  names = [
+    ...new Set(
+      names.filter((name) => typeof name === 'string' && name && name !== 'run_code' && name !== 'cua_run_code'),
+    ),
+  ];
   if (!names.length) return { mode: 'enforced', release() {} };
   try {
     const release = tools.restrict({ deny: names });

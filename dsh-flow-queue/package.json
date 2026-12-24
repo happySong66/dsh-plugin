@@ -1,6 +1,6 @@
 {
   "name": "dsh-flow-queue",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -8,7 +8,7 @@
     "directory": "dsh-flow-queue"
   },
   "homepage": "https://github.com/happySong66/dsh-plugin#readme",
-  "description": "在 DeepSeek Harness 中逐项执行任务，支持依赖调度、漏标补询、无人值守多模型接管、云端预算与现场保护。",
+  "description": "在 DeepSeek Harness 中逐项执行任务，支持依赖调度、漏标补询、无人值守多模型接管、云端预算、现场保护与已归档队列查看。",
   "type": "module",
   "exports": {
     ".": "./src/index.js",

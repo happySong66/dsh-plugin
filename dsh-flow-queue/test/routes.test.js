@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { initial } from '../src/engine.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const pluginDir = path.resolve(dir, '..');
@@ -123,6 +125,7 @@ test('全部 HTTP 路由仅注册一次且均声明 auth: required', () => {
   const { routes, uninstall } = createFakeContext();
   const expected = [
     '/state',
+    '/archive',
     '/task',
     '/edit',
     '/queue-model',
@@ -148,7 +151,10 @@ test('未授权与非所有者 Peer 对所有路由均返回 403 且不触碰队
     for (const peer of [null, GUEST]) {
       const result = await callRoute(route, {
         method:
-          route.path.endsWith('/state') || route.path.endsWith('/catalog') || route.path.endsWith('/task')
+          route.path.endsWith('/state') ||
+          route.path.endsWith('/archive') ||
+          route.path.endsWith('/catalog') ||
+          route.path.endsWith('/task')
             ? 'GET'
             : 'POST',
         body: JSON.stringify({ workspaceId: 'ws-1', index: 0, input: 'status' }),
@@ -195,13 +201,98 @@ test('所有者请求可正常访问只读路由与命令，错误方法与非�
   uninstall();
 });
 
+test('状态快照列出已归档队列摘要，归档详情保留任务、会话与归档时耗时', async () => {
+  const { routes, workspaces, uninstall } = createFakeContext();
+  const dir = path.join(tempHome, '.dsh', 'flow-queue');
+  fs.mkdirSync(dir, { recursive: true });
+  const hash = createHash('sha256').update(workspaces[0].path).digest('hex');
+  const archivedAt = 1798118040565;
+  const name = `${hash}.json.${archivedAt}.bak`;
+  const q = initial({
+    tasks: [
+      { id: 'A', prompt: '归档任务 A' },
+      { id: 'B', prompt: '归档任务 B' },
+    ],
+  });
+  Object.assign(q, {
+    root: workspaces[0].path,
+    phase: 'done',
+    enabled: false,
+    cursor: 1,
+  });
+  q.tasks[0].state = 'done';
+  q.tasks[0].elapsedMs = 1000;
+  q.tasks[0].firstStartedAt = archivedAt - 50000;
+  q.tasks[1].state = 'done';
+  q.history.push(
+    { id: 'A', session: 'sess-a', finished: archivedAt - 2000, durationMs: 1234, remote: false },
+    { id: 'B', session: 'sess-b', finished: archivedAt - 1000, durationMs: 2345, remote: true },
+  );
+  fs.writeFileSync(path.join(dir, name), JSON.stringify(q));
+  // Migration / upgrade backups stay excluded from the user-visible archive index.
+  fs.writeFileSync(path.join(dir, `${hash}.json.${archivedAt}.upgrade.bak`), JSON.stringify(q));
+  fs.writeFileSync(path.join(dir, `${hash}.json.before-unlimit-${archivedAt}.bak`), JSON.stringify(q));
+  try {
+    const snapshot = await callRoute(routes.get(API_BASE + '/state'), { method: 'GET' });
+    assert.equal(snapshot.status, 200);
+    assert.equal(snapshot.body.archives.length, 1);
+    const archive = snapshot.body.archives[0];
+    assert.equal(archive.id, name);
+    assert.equal(archive.archivedAt, archivedAt);
+    assert.equal(archive.workspaceId, workspaces[0].id);
+    assert.equal(archive.workspaceTitle, workspaces[0].title);
+    assert.equal(archive.workspacePath, workspaces[0].path);
+    assert.equal(archive.phase, 'done');
+    assert.equal(archive.total, 2);
+    assert.equal(archive.completed, 2);
+    assert.equal(archive.tasks, undefined, 'summary omits task payloads and prompts');
+
+    const detail = await callRoute(routes.get(API_BASE + '/archive'), {
+      method: 'GET',
+      url: '/?id=' + encodeURIComponent(name),
+    });
+    assert.equal(detail.status, 200);
+    assert.equal(detail.body.ok, true);
+    assert.deepEqual(
+      detail.body.archive.tasks.map((task) => task.prompt),
+      ['归档任务 A', '归档任务 B'],
+    );
+    assert.equal(detail.body.archive.tasks[0].session, 'sess-a');
+    assert.equal(detail.body.archive.tasks[1].session, 'sess-b');
+    assert.equal(detail.body.archive.tasks[1].remote, true);
+    assert.equal(detail.body.archive.tasks[0].elapsedMs, archivedAt - q.tasks[0].firstStartedAt + 1000);
+
+    for (const bad of ['../' + name, name.replace('.bak', '.upgrade.bak'), 'not-an-archive']) {
+      const rejected = await callRoute(routes.get(API_BASE + '/archive'), {
+        method: 'GET',
+        url: '/?id=' + encodeURIComponent(bad),
+      });
+      assert.equal(rejected.status, 400);
+      assert.equal(rejected.body.ok, false);
+    }
+    const missing = await callRoute(routes.get(API_BASE + '/archive'), {
+      method: 'GET',
+      url: '/?id=' + encodeURIComponent(`${hash}.json.${archivedAt + 1}.bak`),
+    });
+    assert.equal(missing.status, 404);
+  } finally {
+    for (const file of [
+      name,
+      `${hash}.json.${archivedAt}.upgrade.bak`,
+      `${hash}.json.before-unlimit-${archivedAt}.bak`,
+    ])
+      fs.rmSync(path.join(dir, file), { force: true });
+    uninstall();
+  }
+});
+
 test('卸载后重新安装可再次注册全部受准入保护的路由', () => {
   const host = createFakeContext();
-  assert.equal(host.routes.size, 9);
+  assert.equal(host.routes.size, 10);
   host.uninstall();
   assert.equal(host.routes.size, 0);
   host.reinstall();
-  assert.equal(host.routes.size, 9);
+  assert.equal(host.routes.size, 10);
   for (const route of host.routes.values()) assert.equal(route.auth, 'required');
   host.uninstall();
 });
